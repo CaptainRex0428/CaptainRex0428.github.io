@@ -31,29 +31,39 @@ https://github.com/CaptainRex0428/RestArtEngine
 
 审计和实现是分开进行的。七份只读审计沿提交历史核对事实，按 A/B/C 标注证据等级；实现和验证在另一条线上跑，不依赖审计结论。正文只保留实际执行过并观察到的部分。
 
-# 1. 渲染管线抽象：从顺序调用到声明式帧
+# 1. 渲染管线抽象与双后端
 
 上一期的一帧渲染是一条几百行的顺序函数，阴影、G-buffer、光照、后处理按固定顺序写死，Pass 之间的读写关系只能靠阅读代码推断。这种结构在单后端、特性较少时还能维持，但每新增一个特性就要改动执行顺序，文档也很难和代码保持同步。
 
 这一版把一帧拆成两部分：`RenderPipeline.h` 只描述这一帧有哪些 Pass、按什么顺序执行、每个 Pass 读写哪些资源；执行器按照声明执行。当前有 17 种 Pass 和 20 个资源位，`validatePipeline` 会检查每个读取是否能在更早的位置找到写入。特性状态在 `RenderFeatures.h` 里单独建模，分成请求、设备能力和实际有效状态三层，共六种状态（`Off`、`Active`、`Degraded`、`UnavailableInBuild`、`UnsupportedByDevice`、`BlockedByDependency`）。能力检查不会改写用户在项目里保存的请求，只报告实际状态和阻塞原因，这样“配置了但没有生效”和“根本没有实现”可以被区分开。
 
-RHI 接口位于 `include/RestArtEngine/Renderer/Rhi.h`，约 140 行，不包含 D3D 类型，也没有 Compute 和资源屏障的概念。`D3D11Rhi.cpp` 六百多行、`D3D12Rhi.cpp` 一千二百多行，分别实现同一份接口。后端选择放在项目设置的 Rendering 页，有四个选项：`D3D11 + D3D12 ray tracing`、`Auto`、`D3D11 (strict)`、`D3D12 (native DXR)`。回退逻辑只覆盖设备与窗口目标创建失败；Shader 编译、资产加载和普通渲染错误仍然直接报告，不会因为换一个 API 就被吞掉。原生 D3D12 启动成功时会断言没有创建 D3D11 设备，这也是“原生”这个说法可以验证的依据。
+RHI 接口位于 `include/RestArtEngine/Renderer/Rhi.h`，约 140 行，不包含 D3D 类型，也没有 Compute 和资源屏障的概念。`D3D11Rhi.cpp` 六百多行、`D3D12Rhi.cpp` 一千二百多行，分别实现同一份接口。原生 D3D12 后端不创建 D3D11 设备，光栅和后面的硬件光追共用同一个 `ID3D12Device5` 与命令队列；启动成功时程序会断言这一点，因此“原生”是一个可以检查的条件，而不是界面上的说法。
+
+后端选择放在项目设置的 Rendering 页，有四个选项：`D3D11 + D3D12 ray tracing`、`Auto`、`D3D11 (strict)`、`D3D12 (native DXR)`。回退逻辑只覆盖设备与窗口目标创建失败；Shader 编译、资产加载和普通渲染错误仍然直接报告，不会因为换一个 API 就被吞掉。
 
 ![图1：项目设置中的主后端选择。下拉框包含四个执行方式，回退选项只对原生 D3D12 可编辑，切换后需要保存并重启。](/blog/restarengine-devlog-03/13-backend-settings.png)
 
-图1：`Current main backend: d3d11` 与 `This launch requested: d3d11Dxr` 不一致时，窗口底部会提示重启。本次原生 D3D12 自测 8 项 PASS、`validationErrors: 0`，启动日志为 `D3D11 device created: no`。
+图1：`Current main backend: d3d11` 与 `This launch requested: d3d11Dxr` 不一致时，窗口底部会提示重启。
 
 ![图2：编辑器全貌。视口显示软件 DDGI 的结果，顶部状态栏标注 GI 方法、后端、显卡和帧率；左侧面板中的本机工程路径已做遮挡。](/blog/restarengine-devlog-03/18-editor-overview.png)
 
 图2：默认六面板布局，窗口尺寸 2064×1191。视口和右侧 Viewport settings 是实际运行状态；Scene 面板中的本机工程路径做了高斯模糊处理。
 
-这个抽象的边界也需要说明。它仍然是固定顺序执行，没有 Render Graph 的图编译、瞬态资源别名和多队列调度；RHI 接口目前只有 Vertex 和 Pixel 阶段，没有 Compute。DXR 没有进入公共接口，而是通过 D3D12 后端派生出的原生互操作接入，`SceneRenderer` 中因此保留了 `if (native12)` 这类分支。
+D3D12 后端在提交侧也做了一轮调整。原先每帧在提交前等待上一次 GPU 完成，UI 和主场景共用一条提交路径，常量缓冲每次 Draw 都单独创建上传资源。现在主队列使用两个提交槽，每槽有独立的命令分配器、命令列表和 fence，`beginFrame` 只等待两帧之前的那个槽；所有 Draw 的常量写进 64 KiB 上传页，按 256 字节切片复用。分离 Pass 的附件和次级 UI 纹理 ID 也有明确的归属记录，避免异步提交后资源被提前释放。
 
-# 2. 原生 D3D12 后端与 DXR 接入
+这一项的累计读数来自 2026-11-29 的任务记录（基线 `0131419` 到 `0058576`）：VSync 关闭时从 76.73 FPS 提升到 467.66 FPS，帧时间中位数 12.93 ms 降到 1.89 ms；VSync 开启时稳定在桌面合成频率 32 Hz。这些是单场景、Debug 构建、RTX 5060 上的整帧读数，不能归到某一个提交，也不是 GPU 独立执行时间；本轮没有重新测量。
 
-混合模式的结构是 D3D11 负责光栅，另建一个 D3D12 Device5 执行 DXR，两边通过共享纹理和 fence 传图。原生 D3D12 则不再创建第二套设备：DXR 直接复用光栅的 `ID3D12Device5` 和命令队列，输出是普通的 D3D12 UAV，RHI 通过 `importTexture` 把它包装成可采样纹理或复制源。
+这个抽象的边界需要说明：它仍然是固定顺序执行，没有 Render Graph 的图编译、瞬态资源别名和多队列调度；RHI 接口目前只有 Vertex 和 Pixel 阶段，没有 Compute。硬件光追没有进入公共接口，而是通过 D3D12 后端派生出的原生互操作接入，`SceneRenderer` 中因此保留了 `if (native12)` 这类分支。
+
+# 2. 硬件光追：从硬件预览到渐进路径追踪
+
+硬件光追的接入分两种执行方式。混合模式以 D3D11 作为主光栅后端，另外创建一个 D3D12 Device5 专门执行 DXR，两边通过共享纹理和 fence 传图；原生 D3D12 则复用已有的光栅设备和队列，DXR 的输出是普通 D3D12 UAV，RHI 通过 `importTexture` 把它包装成可采样纹理或复制源，不再需要共享纹理和共享 fence。
 
 DXR 的可用条件比“显卡支持光追”更细：需要 DXR tier 1.1、Shader Model 6.5、RGBA8 支持 UAV typed store、RGBA32F 和 RGBA16F 满足对应的 UAV 与格式要求，可执行文件旁边还要有版本匹配的 `dxcompiler.dll` 和 `dxil.dll`。任何一项不满足就保留光栅画面并报告原因，不会静默降级。
+
+几何侧，所有可见网格都会转换成世界空间三角形并构建 GPU 加速结构：BLAS 按网格几何构建，TLAS 每帧按实例变换更新。几何内容变化时重建加速结构，材质和法线变化只更新对应数据；双面材质、镜像缩放、材质草稿等语义与场景保持一致。着色器入口在 `HardwareRayTracing.hlsl`，使用内联 `RayQuery`，没有走 `DispatchRays` 和 SBT；路径追踪的积分逻辑在 `PathTracing.hlsli`，支持 Lambert 漫反射、GGX 粗糙镜面和最多 12 次表面反弹。
+
+根据用途不同，硬件通道有几种输出。GI 关闭时，它逐帧输出一次反射与阴影的硬件预览；Path tracing 的 Progressive 模式输出完整的路径追踪画面并累积历史；Realtime 模式只输出线性 HDR 的间接光照，交给 Forward 或 Deferred 在直接光之后合成。这三条路径的纹理格式、历史和解析方式不同，切换时会重置对应的历史。
 
 ![图3：原生 D3D12 后端上的 DXR 实时间接光照，1440×900。](/blog/restarengine-devlog-03/11-dxr-realtime.png)
 
@@ -63,9 +73,15 @@ DXR 的可用条件比“显卡支持光追”更细：需要 DXR tier 1.1、Sha
 
 图4：同一条原生 DXR 通道的输出。铜球下半部分的倒影来自 DXR 对场景几何的求交结果，不是环境贴图或屏幕空间近似。
 
-编辑器视口偏移的问题值得完整记录一次。编辑器里的 Scene Viewport 并不是整张 scene target，而是由面板布局计算出的子矩形；第一版原生合成把 DXR 输出统一复制到 `(0, 0)`，于是 DXR 图像始终贴在左上角，而编辑器按 `viewportX/Y` 去采样，右侧就留下一条没有更新的浅色竖带。修复方式是给复制接口增加目标偏移，让合成落在 `(viewportX, viewportY)`。回归测试在同一个 target 上分别按 `(0,0,200,140)` 和 `(64,48,200,140)` 渲染再比较平移后的像素：AA 关闭时要求 0 个像素差，FXAA 允许不超过 8 个。实测结果是 `{disabled: 0, fxaa: 2}`；把修复临时还原后，同一个测试报出 18007 个错位像素，说明这个测试确实能捕获该回归。
+硬件图像的合成位置是一个容易被忽略的细节。编辑器里的 Scene Viewport 并不是整张 scene target，而是由面板布局计算出的子矩形；第一版原生合成把 DXR 输出统一复制到 `(0, 0)`，于是 DXR 图像始终贴在左上角，而编辑器按 `viewportX/Y` 去采样，右侧就留下一条没有更新的浅色竖带。修复方式是给复制接口增加目标偏移，让合成落在 `(viewportX, viewportY)`。回归测试在同一个 target 上分别按 `(0,0,200,140)` 和 `(64,48,200,140)` 渲染再比较平移后的像素：AA 关闭时要求 0 个像素差，FXAA 允许不超过 8 个。实测结果是 `{disabled: 0, fxaa: 2}`；把修复临时还原后，同一个测试报出 18007 个错位像素。
 
-另一个较隐蔽的问题是资源状态。RHI 用一个弱引用列表记录被采样过的纹理，每帧把这些纹理统一转换到 `PIXEL_SHADER_RESOURCE | NON_PIXEL_SHADER_RESOURCE`。DXR 间接光最初以 `sampled=true` 导入，下一帧 DXR 自己按 `PIXEL_SHADER_RESOURCE` 作为起始状态提交，两边记录的初始状态不一致，validation layer 直接报错。现在的做法是 DXR 资源只作为复制源导入，间接光每帧复制到 RHI 自己持有的 RGBA16F 纹理后再参与采样，两套资源状态机不再共享同一张图。
+另一个问题出在资源状态上。RHI 用一个弱引用列表记录被采样过的纹理，每帧把这些纹理统一转换到 `PIXEL_SHADER_RESOURCE | NON_PIXEL_SHADER_RESOURCE`。DXR 间接光最初以 `sampled=true` 导入，下一帧 DXR 自己按 `PIXEL_SHADER_RESOURCE` 作为起始状态提交，两边记录的初始状态不一致，validation layer 直接报错。现在的做法是 DXR 资源只作为复制源导入，间接光每帧复制到 RHI 自己持有的 RGBA16F 纹理后再参与采样，两套资源状态机不再共享同一张图。
+
+资源开销也需要交代。按当前实现，硬件通道按视口分配一张 RGBA8 显示图像、三张 RGBA32_FLOAT 内部图像和一张 RGBA16_FLOAT 间接光输出，合计约 60 字节/像素；3840×2160 时约 475 MiB，还不包含加速结构、上传缓冲和原有光栅目标。实时模式的历史用有界权重持续更新，Progressive 模式按目标样本数停止，目前没有渐进模式的降噪器。
+
+这一节的实测来自三组自测：原生 D3D12 的硬件预览与实时间接光 8 项 PASS、`validationErrors: 0`；路径追踪套件 20 项 PASS、1117 次 DXR dispatch、图形错误 0；混合硬件光追套件 15 项 PASS、223 次 dispatch、图形错误 0。
+
+边界方面，当前使用的是内联 `RayQuery`，没有实现 `DispatchRays`、SBT、透明和 alpha-test 几何、蒙皮加速结构以及多视图历史；DOF、选中描边和解析光追尚未迁移到原生 D3D12；DXR 不可用时保留光栅画面并报告原因，不会把未执行的硬件能力算作通过。
 
 # 3. 实时全局光照：五种方法与回退
 
