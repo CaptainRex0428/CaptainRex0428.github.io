@@ -1,15 +1,15 @@
 ---
-title: "重启 RestArtEngine DevLog 03｜渲染器抽象、硬件光追与实时全局光照（预览）"
-description: "RestArtEngine 第 03 期预览：渲染帧从顺序调用改为声明式管线，同一套 RHI 接口覆盖 D3D11、混合 DXR 与原生 D3D12；实时 GI 扩到五种方法并完成一轮稳定性修复；另外补齐 FXAA/TAA、4096² 阴影与材质图。"
+title: "重启 RestArtEngine DevLog 03｜渲染器抽象、硬件光追与实时全局光照"
+description: "RestArtEngine 第 03 期：渲染帧从顺序调用改为声明式管线，同一套 RHI 接口覆盖 D3D11、混合 DXR 与原生 D3D12；实时 GI 扩到五种方法并完成一轮稳定性修复；另外补齐 FXAA/TAA、4096² 阴影与材质图。"
 category: tools
-tags: ['RestArtEngine', '引擎开发', '实时渲染', '硬件光追', 'GI', '预览']
+tags: ['RestArtEngine', '引擎开发', '实时渲染', '硬件光追', 'GI']
 date: 2026-11-30
 readTime: 9
 heroImage: /blog/series/restarengine-devlog/banner.webp
 published: true
 ---
 
-预览稿。正文和版式还没有定稿；截图来自 2026-11-30 的构建（HEAD `9aa4e87`），两条操作 GIF 录制于 2026-12-02，使用的是同一个可执行文件。GI 质量修复和材质图在这之后还有提交，定稿时会替换旧图并补上代码段。
+截图来自 2026-11-30 的构建（HEAD `9aa4e87`），两条操作 GIF 录制于 2026-12-02，使用的是同一个可执行文件。GI 质量修复和材质图在这之后还有提交，配图和个别代码说明会在下一版更新。
 
 Section 03｜2026-11-30
 
