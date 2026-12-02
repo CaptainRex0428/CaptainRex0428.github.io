@@ -1,15 +1,15 @@
 ---
-title: "重启 RestArtEngine DevLog 03｜RHI、硬件光追与实时 GI（预览）"
-description: "RestArtEngine 第 03 期预览：一帧变成声明 + RHI 契约，同一份契约跑 D3D11、混合 DXR 和原生 D3D12；GI 从只有路径追踪扩到五种方法；FXAA/TAA、4096² 阴影和材质图。"
+title: "重启 RestArtEngine DevLog 03｜渲染器抽象、硬件光追与实时全局光照（预览）"
+description: "RestArtEngine 第 03 期预览：渲染帧从顺序调用改为声明式管线，同一套 RHI 接口覆盖 D3D11、混合 DXR 与原生 D3D12；实时 GI 扩到五种方法并完成一轮稳定性修复；另外补齐 FXAA/TAA、4096² 阴影与材质图。"
 category: tools
 tags: ['RestArtEngine', '引擎开发', '实时渲染', '硬件光追', 'GI', '预览']
 date: 2026-11-30
-readTime: 8
+readTime: 9
 heroImage: /blog/series/restarengine-devlog/banner.webp
 published: true
 ---
 
-预览稿。正文和版式还没定；截图来自 2026-11-30 的构建（HEAD `9aa4e87`），两张操作 GIF 录制于 2026-12-02，同一个可执行文件。GI 质量轮和材质图之后还有提交，定稿时会换掉旧图和补代码段。
+预览稿。正文和版式还没有定稿；截图来自 2026-11-30 的构建（HEAD `9aa4e87`），两条操作 GIF 录制于 2026-12-02，使用的是同一个可执行文件。GI 质量修复和材质图在这之后还有提交，定稿时会替换旧图并补上代码段。
 
 Section 03｜2026-11-30
 
@@ -19,158 +19,162 @@ Commit：from 4193f55 to 21f06ed
 
 https://github.com/CaptainRex0428/RestArtEngine
 
-上期把编辑器做成了工作区。这一期往渲染层走：一帧从顺序代码变成声明和 RHI 契约，同一份契约跑 D3D11、混合 DXR 和原生 D3D12；GI 从只有路径追踪扩到五种方法，并做了一轮质量修复；抗锯齿、阴影和材质图也在这一阶段补上。
+上一期完成的是可编辑工作区，渲染器沿用的还是单后端、顺序调用的写法。这一阶段的改动集中在渲染层：先建立一套与图形 API 解耦的渲染抽象，再让同一套描述分别跑在 D3D11、混合 DXR 和原生 D3D12 上；随后把实时全局光照从单一的路径追踪扩展到五种方法，并针对稳定性做了一轮修复；抗锯齿、阴影和材质图也在这个阶段补齐。
 
-# 0. 这期是怎么和 AI 一起做的
+# 0. 阶段目标与协作方式
 
-渲染这块没法一次给一个大目标。任务拆成 M1–M5：先选后端，再用 D3D11 证明一条真实调用链，然后实现原生 D3D12，最后把 DXR 搬进同一个 device/queue。每个阶段单独构建、跑 GPU 自测、看截图，通过后再进下一步。
+渲染层的改动很难一次给出完整目标，所以按后端和特性拆成了几个阶段：先做启动时的后端选择，再用 D3D11 实现 RHI 适配层，接着实现原生 D3D12，最后把 DXR 接入同一个设备和队列。每个阶段都单独构建、跑 GPU 自测、检查截图，确认通过之后再进入下一阶段。
 
-「先证明一条链」不是口号。D3D11 适配器接进 RHI 之后，迁移前后 13 张非 UI 图逐字节一致，才继续写 D3D12；否则画面对不上时，分不清是新 API 的问题还是调用链本身就没接通。
+迁移顺序是有意安排的。RHI 适配层接上之后，并没有立刻去写 D3D12，而是先比较迁移前后的画面：13 张非 UI 图逐字节一致，说明新的调用链确实执行到了同样的结果，然后才开始第二套后端。否则一旦画面出现差异，无法判断问题来自新 API 还是来自中间层本身。
 
-这一步里踩的坑都很具体：FXAA 把交换链目标存进了跨帧成员，原生 D3D12 resize 时 backbuffer 一直被借用，`ResizeBuffers` 直接拒绝；DXR 输出合成写死 `(0, 0)`，编辑器视口多了右侧一条浅色竖带；DXR 间接光以 `sampled=true` 导入，被 UI 的状态机改成 `0x80|0xC0`，和 DXR 自己按 `0x80` 起跳冲突。每一个都是先有失败截图或 validation 报错，再定位。
+这一过程中遇到几个典型问题，后面各节会展开：FXAA 在跨帧成员里保存了交换链目标，导致原生 D3D12 调整窗口大小时 `ResizeBuffers` 一直失败；DXR 输出合成时把目标位置写死为 `(0, 0)`，编辑器视口右侧因此出现一条未更新的竖带；DXR 间接光以采样纹理的方式导入，被 UI 的状态机改写成另一组资源状态，与 DXR 自身期望的起始状态冲突。
 
-审计是分开做的：七份只读审计按提交历史核对事实，实现和验证在另一边跑；审计不构建、不截图，结论标 A/B/C，正文只写跑过的部分。
+审计和实现是分开进行的。七份只读审计沿提交历史核对事实，按 A/B/C 标注证据等级；实现和验证在另一条线上跑，不依赖审计结论。正文只保留实际执行过并观察到的部分。
 
-# 1. RHI：一帧先写成声明
+# 1. 渲染管线抽象：从顺序调用到声明式帧
 
-上一期渲染还是一条几百行的顺序函数：阴影、G-buffer、光照、后处理按顺序写死，Pass 之间的读写关系只能靠读代码。
+上一期的一帧渲染是一条几百行的顺序函数，阴影、G-buffer、光照、后处理按固定顺序写死，Pass 之间的读写关系只能靠阅读代码推断。这种结构在单后端、特性较少时还能维持，但每新增一个特性就要改动执行顺序，文档也很难和代码保持同步。
 
-现在先声明这一帧要跑哪些 Pass、每个 Pass 读写哪些资源，再让执行器按声明跑。HEAD 上有 17 种 Pass、20 个资源位；特性状态单独一层，分请求、能力、有效六个状态（`Off`、`Active`、`Degraded`、`UnavailableInBuild`、`UnsupportedByDevice`、`BlockedByDependency`）。能力检查不改写用户请求，只报告实际状态和原因。
+这一版把一帧拆成两部分：`RenderPipeline.h` 只描述这一帧有哪些 Pass、按什么顺序执行、每个 Pass 读写哪些资源；执行器按照声明执行。当前有 17 种 Pass 和 20 个资源位，`validatePipeline` 会检查每个读取是否能在更早的位置找到写入。特性状态在 `RenderFeatures.h` 里单独建模，分成请求、设备能力和实际有效状态三层，共六种状态（`Off`、`Active`、`Degraded`、`UnavailableInBuild`、`UnsupportedByDevice`、`BlockedByDependency`）。能力检查不会改写用户在项目里保存的请求，只报告实际状态和阻塞原因，这样“配置了但没有生效”和“根本没有实现”可以被区分开。
 
-RHI 契约是 `include/RestArtEngine/Renderer/Rhi.h`，约 140 行，没有 D3D 类型，也没有 Compute 和 barrier 概念。`D3D11Rhi.cpp` 六百多行，`D3D12Rhi.cpp` 一千二百多行，各自实现同一份接口。
+RHI 接口位于 `include/RestArtEngine/Renderer/Rhi.h`，约 140 行，不包含 D3D 类型，也没有 Compute 和资源屏障的概念。`D3D11Rhi.cpp` 六百多行、`D3D12Rhi.cpp` 一千二百多行，分别实现同一份接口。后端选择放在项目设置的 Rendering 页，有四个选项：`D3D11 + D3D12 ray tracing`、`Auto`、`D3D11 (strict)`、`D3D12 (native DXR)`。回退逻辑只覆盖设备与窗口目标创建失败；Shader 编译、资产加载和普通渲染错误仍然直接报告，不会因为换一个 API 就被吞掉。原生 D3D12 启动成功时会断言没有创建 D3D11 设备，这也是“原生”这个说法可以验证的依据。
 
-后端选择在项目设置里，四个选项：`D3D11 + D3D12 ray tracing`、`Auto`、`D3D11 (strict)`、`D3D12 (native DXR)`。回退只包设备与窗口目标创建失败；Shader 编译、资产和普通渲染错误不允许用换 API 藏掉。原生 D3D12 启动成功时会断言没有创建 D3D11 device，「原生」是可验证的条件。
+![图1：项目设置中的主后端选择。下拉框包含四个执行方式，回退选项只对原生 D3D12 可编辑，切换后需要保存并重启。](/blog/restarengine-devlog-03/13-backend-settings.png)
 
-![图1：项目设置里的主后端选择。下拉是四个执行方式，回退只对原生 D3D12 可编辑，切换要保存并重启。](/blog/restarengine-devlog-03/13-backend-settings.png)
+图1：`Current main backend: d3d11` 与 `This launch requested: d3d11Dxr` 不一致时，窗口底部会提示重启。本次原生 D3D12 自测 8 项 PASS、`validationErrors: 0`，启动日志为 `D3D11 device created: no`。
 
-图1：`Current main backend: d3d11`、`This launch requested: d3d11Dxr`，两者不同时会提示重启。本次原生 D3D12 自测 8 项 PASS、validation 0，启动日志为 `D3D11 device created: no`。
+![图2：编辑器全貌。视口显示软件 DDGI 的结果，顶部状态栏标注 GI 方法、后端、显卡和帧率；左侧面板中的本机工程路径已做遮挡。](/blog/restarengine-devlog-03/18-editor-overview.png)
 
-![图2：编辑器全貌。视口里是软件 DDGI，顶部状态栏显示 GI: DDGI、D3D11 和帧率；左侧工程路径已遮挡。](/blog/restarengine-devlog-03/18-editor-overview.png)
+图2：默认六面板布局，窗口尺寸 2064×1191。视口和右侧 Viewport settings 是实际运行状态；Scene 面板中的本机工程路径做了高斯模糊处理。
 
-图2：默认六面板布局。这一帧是 2064×1191 的窗口截图，视口和右侧 Viewport settings 是实际运行状态；Scene 面板里的本机工程路径做了遮挡。
+这个抽象的边界也需要说明。它仍然是固定顺序执行，没有 Render Graph 的图编译、瞬态资源别名和多队列调度；RHI 接口目前只有 Vertex 和 Pixel 阶段，没有 Compute。DXR 没有进入公共接口，而是通过 D3D12 后端派生出的原生互操作接入，`SceneRenderer` 中因此保留了 `if (native12)` 这类分支。
 
-# 2. 原生 D3D12 与原生 DXR
+# 2. 原生 D3D12 后端与 DXR 接入
 
-混合模式是 D3D11 光栅加一个独立的 D3D12 Device5 做 DXR，两边用共享纹理和 fence 传图。原生 D3D12 不再建第二套设备：DXR 直接复用光栅的 `ID3D12Device5` 和队列，输出是普通 D3D12 UAV，RHI 用 `importTexture` 采样或复制。
+混合模式的结构是 D3D11 负责光栅，另建一个 D3D12 Device5 执行 DXR，两边通过共享纹理和 fence 传图。原生 D3D12 则不再创建第二套设备：DXR 直接复用光栅的 `ID3D12Device5` 和命令队列，输出是普通的 D3D12 UAV，RHI 通过 `importTexture` 把它包装成可采样纹理或复制源。
 
-DXR 门槛比「设备支持光追」多几项：tier ≥ 1.1、SM ≥ 6.5、RGBA8 支持 UAV typed store、RGBA32F/RGBA16F 满足 UAV 与格式要求，exe 旁边还要有匹配的 `dxcompiler.dll` 和 `dxil.dll`。少一项就保留光栅画面并报原因。
+DXR 的可用条件比“显卡支持光追”更细：需要 DXR tier 1.1、Shader Model 6.5、RGBA8 支持 UAV typed store、RGBA32F 和 RGBA16F 满足对应的 UAV 与格式要求，可执行文件旁边还要有版本匹配的 `dxcompiler.dll` 和 `dxil.dll`。任何一项不满足就保留光栅画面并报告原因，不会静默降级。
 
-![图3：原生 D3D12 + 原生 DXR 的实时 GI，1440×900。](/blog/restarengine-devlog-03/11-dxr-realtime.png)
+![图3：原生 D3D12 后端上的 DXR 实时间接光照，1440×900。](/blog/restarengine-devlog-03/11-dxr-realtime.png)
 
-图3：不经过 D3D11、不建共享纹理；DXR 与光栅在同一个 device/queue 上。本次原生 D3D12 DXR 自测 8 项 PASS，`validationErrors: 0`。
+图3：渲染过程不经过 D3D11，也没有共享纹理；DXR 与光栅在同一个 device/queue 上执行。本次原生 D3D12 DXR 自测 8 项 PASS，`validationErrors: 0`。
 
-![图4：DXR 硬件预览（关闭 GI，只开反射和阴影）。](/blog/restarengine-devlog-03/12-dxr-preview.png)
+![图4：关闭 GI、只开反射和阴影时的 DXR 硬件预览。](/blog/restarengine-devlog-03/12-dxr-preview.png)
 
-图4：同一条原生 DXR 通道，GI 关闭时的硬件预览。铜球下半部分的倒影是 DXR 命中场景几何的结果，不是环境贴图。
+图4：同一条原生 DXR 通道的输出。铜球下半部分的倒影来自 DXR 对场景几何的求交结果，不是环境贴图或屏幕空间近似。
 
-视口偏移那个 bug 值得单独说。编辑器里的 Scene Viewport 只是整张 scene target 的子矩形，位置由面板布局算出来；第一版原生合成却把 DXR 输出复制到 `(0, 0)`。于是 DXR 图像永远贴在左上角，而编辑器按 `viewportX/Y` 去采，右边就留下一条没更新的浅色竖带。修复是把目标偏移传进去，回归测试在同一个 target 上分别按 `(0,0,200,140)` 和 `(64,48,200,140)` 渲染再比较：AA 关闭要求 0 个像素差，FXAA 允许 ≤8。实测 `{disabled: 0, fxaa: 2}`；把修复临时还原，同一个测试报 18007 个错位像素。
+编辑器视口偏移的问题值得完整记录一次。编辑器里的 Scene Viewport 并不是整张 scene target，而是由面板布局计算出的子矩形；第一版原生合成把 DXR 输出统一复制到 `(0, 0)`，于是 DXR 图像始终贴在左上角，而编辑器按 `viewportX/Y` 去采样，右侧就留下一条没有更新的浅色竖带。修复方式是给复制接口增加目标偏移，让合成落在 `(viewportX, viewportY)`。回归测试在同一个 target 上分别按 `(0,0,200,140)` 和 `(64,48,200,140)` 渲染再比较平移后的像素：AA 关闭时要求 0 个像素差，FXAA 允许不超过 8 个。实测结果是 `{disabled: 0, fxaa: 2}`；把修复临时还原后，同一个测试报出 18007 个错位像素，说明这个测试确实能捕获该回归。
 
-# 3. 五种 GI
+另一个较隐蔽的问题是资源状态。RHI 用一个弱引用列表记录被采样过的纹理，每帧把这些纹理统一转换到 `PIXEL_SHADER_RESOURCE | NON_PIXEL_SHADER_RESOURCE`。DXR 间接光最初以 `sampled=true` 导入，下一帧 DXR 自己按 `PIXEL_SHADER_RESOURCE` 作为起始状态提交，两边记录的初始状态不一致，validation layer 直接报错。现在的做法是 DXR 资源只作为复制源导入，间接光每帧复制到 RHI 自己持有的 RGBA16F 纹理后再参与采样，两套资源状态机不再共享同一张图。
 
-GI 的配置从「开/关」变成五个选项：
+# 3. 实时全局光照：五种方法与回退
 
-| 方法 | 需要什么 | 算法 |
+GI 的配置从原来的开/关，扩展成五种可选方法：
+
+| 方法 | 依赖 | 实现方式 |
 | --- | --- | --- |
-| Path tracing | 硬件光追（原生 D3D12 或混合） | 逐样本路径积分，Progressive 累积完整画面，Realtime 只输出间接光 |
-| Screen space (SSGI) | 不需 DXR，只限 Deferred | 屏幕空间 march，trace/composite 两个 Pass，时域混合 |
-| Probe grid (DDGI) | 只限 Deferred | probe atlas；DXR 时逐 probe 光线追踪，无 DXR 时 8 方向×≤8 步软件 march |
-| Software world GI | 只限 Deferred | 场景网格体素化，静态世界探针，屏外几何也能供光 |
-| Disabled | — | 只有直接光 |
+| Path tracing | 硬件光追（原生 D3D12 或混合模式） | 逐样本路径积分；Progressive 累积完整画面，Realtime 只输出间接光 |
+| Screen space (SSGI) | 不需要 DXR，只支持 Deferred | 屏幕空间 march，拆成 trace 和 composite 两个 Pass，再做时域混合 |
+| Probe grid (DDGI) | 只支持 Deferred | probe atlas；有 DXR 时逐 probe 光线追踪，无 DXR 时用 8 方向、最多 8 步的软件 march |
+| Software world GI | 只支持 Deferred | 场景网格体素化，用静态世界探针，屏幕外几何也能提供间接光 |
+| Disabled | — | 只计算直接光 |
 
-反射单独一层：DXR 优先，没有 DXR 就用屏幕空间 SSR 加不超过 12 个软件 primitive，再不行退到世界体素。状态区显示上一帧实际用的哪一层。
+反射作为独立的一层处理：优先走 DXR，没有 DXR 时用屏幕空间 SSR 加不超过 12 个软件 primitive 求交，再退到世界体素。状态区会显示上一帧实际使用的是哪一层，方便判断当前画面来自哪条路径。
 
-下面三张是同一个 Cornell Box、同一机位、1281×721、FXAA、Debug 构建，只换 GI 方法。
+下面三张图是同一个 Cornell Box、同一机位、1281×721、FXAA、Debug 构建，唯一的变化是 GI 方法。
 
-![图5：GI 关闭，只有直接光。](/blog/restarengine-devlog-03/01-gi-off.png)
+![图5：关闭 GI，仅保留直接光。](/blog/restarengine-devlog-03/01-gi-off.png)
 
-图5：地板没有红绿墙的颜色，金属球只有直接高光，没有互相反射。
+图5：地板没有红绿墙的颜色渗透，金属球只有直接高光，球面之间没有互相反射。
 
 ![图6：软件 DDGI，第 64 帧。](/blog/restarengine-devlog-03/02-gi-ddgi.png)
 
-图6：红绿墙的颜色落到地板和金属球上，球面能看到对面的墙和另一个球。probe 网格按场景包围盒自动拟合，medium 档 12×6×12、每 probe 16 rays、SH-L1。
+图6：红绿墙的颜色落到地板和金属球上，球面能看到对面的墙和另一个球。probe 网格按场景包围盒自动拟合，medium 档为 12×6×12、每个 probe 16 条光线、SH-L1。
 
 ![图7：软件 SSGI，第 64 帧。](/blog/restarengine-devlog-03/03-gi-ssgi.png)
 
-图7：同样的机位。SSGI 只在屏幕可见范围内追踪，屏幕外信息拿不到；墙角和球体边缘的互染比 DDGI 保守。
+图7：同一机位下的 SSGI。它只在屏幕可见范围内追踪，屏幕外信息无法参与计算，因此墙角和球体边缘的互染比 DDGI 保守。
 
-![图8：绕 Cornell Box 转相机。](/blog/restarengine-devlog-03/16-orbit.gif)
+![图8：在 Cornell Box 中转动相机，观察 DDGI 的稳定性。](/blog/restarengine-devlog-03/16-orbit.gif)
 
-图8：真实桌面连续录制，1000×422，5.4 秒。软件 DDGI 下转动相机，红绿墙的互染和金属球的互相反射跟着视角变化；没有加速，也没有剪成离散帧。
+图8：真实桌面连续录制，1000×422，5.4 秒。软件 DDGI 下转动相机时，红绿墙的互染和金属球的互相反射随视角变化，画面没有出现闪烁或黑屏；没有加速，也没有用离散截图拼接。
 
-![图9：SSGI 的间接光通道（GI indirect 视图，+3 EV）。](/blog/restarengine-devlog-03/04-gi-indirect-ssgi.png)
+![图9：SSGI 的间接光通道，GI indirect 视图，+3 EV。](/blog/restarengine-devlog-03/04-gi-indirect-ssgi.png)
 
-图9：关掉直接光，只看 GI 贡献。金属球是黑的，因为这里只显示间接漫反射；地板和天花板上的红绿渐变来自两侧墙。
+图9：关闭直接光后只看 GI 贡献。金属球是黑的，因为这个视图只显示间接漫反射；地板和天花板上的红绿渐变来自两侧墙面。
 
-![图10：DDGI 的间接光通道（+3 EV）。](/blog/restarengine-devlog-03/05-gi-indirect-ddgi.png)
+![图10：DDGI 的间接光通道，+3 EV。](/blog/restarengine-devlog-03/05-gi-indirect-ddgi.png)
 
-图10：同一机位、同一视图的 DDGI 间接光。probe 分布更均匀，墙角的过渡比 SSGI 宽。
+图10：同一机位、同一视图下的 DDGI 间接光。probe 分布更均匀，墙角的过渡比 SSGI 更宽。
 
-![图11：DDGI 模式下，SSR 加软件 primitive 的金属反射。](/blog/restarengine-devlog-03/06-gi-reflections.png)
+![图11：DDGI 模式下使用 SSR 加软件 primitive 的金属反射。](/blog/restarengine-devlog-03/06-gi-reflections.png)
 
-图11：关闭 DXR 反射后，金属球仍然能照出对面的墙和球。这条路径先用屏幕空间 SSR，再对屏外部分补软件 primitive 求交。
+图11：关闭 DXR 反射后，金属球仍然能照出对面的墙和球。这条路径先做屏幕空间 SSR，再对屏幕外部分补充软件 primitive 求交。
 
-实测（D3D11，1281×721，Debug）：DDGI 中位 GPU 帧 2.339 ms（DDGI composite 0.778、probe SH 滤波 0.261、屏幕空间 probe 射线 0.308），SSGI 2.637 ms（GI lighting 0.689、SSGI composite 0.775、SSGI trace 0.419）。质量档 low/medium/high：SSGI 1.326 / 1.757 / 3.698 ms，DDGI 0.583 / 0.591 / 0.867 ms。
+这一组调用的实测数据都用 D3D11、1281×721、Debug 构建测得。DDGI 的中位 GPU 帧时间为 2.339 ms，其中 DDGI composite 0.778 ms、probe SH 滤波 0.261 ms、屏幕空间 probe 射线 0.308 ms；SSGI 为 2.637 ms，其中 GI lighting 0.689 ms、SSGI composite 0.775 ms、SSGI trace 0.419 ms。质量档 low/medium/high 下，SSGI 分别为 1.326 / 1.757 / 3.698 ms，DDGI 为 0.583 / 0.591 / 0.867 ms。
 
-![图12：项目设置里的软件世界 GI 状态。](/blog/restarengine-devlog-03/07-gi-settings-world.png)
+![图12：项目设置中的软件世界 GI 状态。](/blog/restarengine-devlog-03/07-gi-settings-world.png)
 
-图12：软件世界 GI 用体素和世界探针，支持屏外供光；这一页同时显示实际生效的方法、反射来源、质量档和 probe 网格。
+图12：软件世界 GI 使用体素和世界探针，支持屏幕外几何供光。这一页同时显示实际生效的方法、反射来源、质量档和 probe 网格。
 
-# 4. GI 质量轮
+这些方法的适用范围并不相同。SSGI、DDGI 和软件世界 GI 都只在 Deferred 路径下启用，Forward 会报告不可用；DDGI 的首帧没有有效 atlas，贡献从第二帧开始；软件 DDGI 的回退仍然依赖屏幕可见表面，被遮挡或位于屏幕外的 probe 会保留旧值。`Indirect specular` 不参与 DDGI。
 
-GI 能跑起来之后，问题变成了「画面稳不稳」。2026-11-22～11-29 的提交几乎都在修这个，分三类。
+# 4. GI 稳定性的三类问题
 
-时域：SSGI 拆成 trace/composite，trace 采样当前帧的 direct-lit 副本，避免自己给自己供能；composite 做 3×3 几何加权空域滤波、重投影上一帧 indirect history、clamp 到当前邻域再混合。DDGI 把 probe 平铺到世界格点，逐表面重投影，静止时逐步扩大历史窗口。
+GI 能够运行之后，主要问题变成了画面是否稳定。2026-11-22 到 11-29 的提交大部分都在处理这一类，大致可以分成三组。
 
-空间误差：天花板的固定弧带、曲面接收面的暗斑、平面白斑和格纹，一开始被当成噪声去调时域参数，压完时间极差仍然看得见。后来靠分通道和逐个屏蔽供光体定位，才确认是空间采样和重建的问题。DDGI 后来换成逐轴拟合、可见性加权二次 B 样条和非负 SH-L1 重建。
+时域上的问题最直接。SSGI 最初把追踪和合成放在同一个 Pass 里，采样场景颜色时会把自身输出算进去，形成能量反馈。后来拆成 trace 和 composite 两步：trace 采样当前帧 direct-lit 颜色的副本，composite 做 3×3 几何加权空间滤波，再用上一帧 indirect history 重投影、clamp 到当前邻域后混合。DDGI 则把 probe 对齐到世界格点，按接收表面做重投影，静止时逐步扩大历史窗口。
 
-资源生命周期：probe 图集重建后，采样进度没有一起重置，旧收敛计数被缓存成斑块；迟滞滑块拖一次整卷历史重置。现在的规则是采样进度绑定图集生命周期，静态探针复用前先校验。
+空间误差更容易被误判。天花板上出现过固定的弧带，曲面接收面上有暗斑，平面接收面有白斑和格纹。最初把它们当作噪声去调时域参数，时间极差压下去了，弧带和暗斑依然存在。后来通过分通道显示、逐个屏蔽供光体的方式定位，才确认问题出在空间采样和重建上。DDGI 之后改成了逐轴拟合、可见性加权二次 B 样条和非负 SH-L1 重建。
 
-任务记录里的数字（11-23～11-29 的构建，本次没有重跑）：SSGI + DXR 反射下，8×8 天花板色块的时间极差 P95 从 12.43 降到 0.77；DXR DDGI 从 9.27 降到 0.81；天花板弧带落差 P90 从 6.31 降到 1.73；世界 GI 的天花残差 RMS 从 7.02 降到 2.20（1 帧）、0.72（280 帧）。三后端专项 validation 0。
+第三类是资源生命周期。probe 图集重建后，采样进度没有一起重置，旧的收敛计数被缓存下来，表现为固定形状的斑块；拖动一次迟滞滑块也会导致整卷历史重置。现在的规则是采样进度绑定图集生命周期，静态探针在复用前先校验图集，能量上限也不再通过简单乘以固定系数来处理。
 
-# 5. 抗锯齿与阴影
+下面这些数字来自 11-23 到 11-29 的任务记录，本轮没有重新运行，引用时按历史构建处理：SSGI 加 DXR 反射下，8×8 天花板色块的时间极差 P95 从 12.43 降到 0.77；DXR DDGI 从 9.27 降到 0.81；天花板弧带落差 P90 从 6.31 降到 1.73；世界 GI 的天花残差 RMS 从 7.02 降到 2.20（1 帧）、0.72（280 帧）。三后端专项的 validation 均为 0。
 
-抗锯齿有三档：Off、FXAA、TAA。工程默认 FXAA，切换在 Project Settings → Rendering → Anti-aliasing，下一帧生效。
+# 5. 抗锯齿与阴影的取舍
 
-TAA 只依赖相机重投影：用当前深度反投影到世界，再乘上一帧 VP；3×3 最近表面深度膨胀处理轮廓和遮挡；3×3 邻域颜色 clamp 拒绝失效历史。它没有逐物体运动矢量，物体、材质或灯光一改，历史直接重置。所以现在的 TAA 服务的是静止场景和相机运动，不是完整的动态场景 TAA。
+抗锯齿提供 Off、FXAA、TAA 三档，工程默认 FXAA，入口在 Project Settings → Rendering → Anti-aliasing，切换后下一帧生效。
 
-![图13：AA 三种模式的边缘对比。](/blog/restarengine-devlog-03/08-aa-modes.png)
+TAA 只使用相机重投影：用当前深度反投影到世界空间，再乘上一帧的 VP 矩阵；轮廓和遮挡处用 3×3 最近表面深度膨胀处理；历史颜色限制在当前邻域的范围内。它没有逐物体运动矢量，物体、材质或灯光发生变化时，历史会直接重置。因此当前的 TAA 服务于静止场景和相机运动，还不能算完整的动态场景 TAA。
 
-图13：Off / FXAA / TAA（48 帧）同一测试夹具，192×144，最近邻放大 3× 便于看边缘。左图三角边缘是阶梯状的，中间 FXAA 平滑，右边 TAA 在细条状高频上更稳，但会软一点。
+![图13：三种抗锯齿模式的边缘对比。](/blog/restarengine-devlog-03/08-aa-modes.png)
 
-![图14：1281×721 画面里的边缘裁剪（Off / FXAA / TAA）。](/blog/restarengine-devlog-03/09-aa-crop.png)
+图13：Off / FXAA / TAA（48 帧）使用同一测试夹具，192×144，最近邻放大 3 倍以便观察边缘。左侧三角边缘呈阶梯状，中间 FXAA 将其平滑，右侧 TAA 在细条状高频上更稳定，但会略微变软。
 
-图14：同一机位、只换 AA 模式，2× 放大。全尺寸下边缘差异比夹具小，实际观感受场景对比度影响。
+![图14：1281×721 画面中的边缘裁剪，Off / FXAA / TAA。](/blog/restarengine-devlog-03/09-aa-crop.png)
 
-本次 AA 专项（D3D11）8 项 PASS。边缘 ROI 的 RGB MAE（0..255，参考为 4× 超采样）：Off 23.329、FXAA 15.782、TAA（48 帧）5.368；移动相机一组 TAA 16.624，Off 23.266。TAA resolve 0.023 ms、present 0.009 ms。
+图14：同一机位、只更换 AA 模式，2 倍放大。全尺寸下边缘差异比测试夹具更小，实际观感受场景对比度影响。
 
-回退规则写在 `AntiAliasing.inl` 里：实时 DXR GI 或硬件全图 resolve 时，请求 TAA 会实际使用 FXAA——DXR 的光照历史依赖稳定投影，不能接受光栅每帧的相机抖动；离屏预览请求 TAA 也用 FXAA，不消费主场景历史；数据视图和渐进路径追踪则直接关掉 AA。
+本次 AA 专项在 D3D11 上 8 项 PASS。边缘 ROI 的 RGB MAE（0..255，参考为 4 倍超采样）：Off 23.329、FXAA 15.782、TAA（48 帧）5.368；移动相机的一组 TAA 为 16.624，Off 为 23.266。TAA resolve 耗时 0.023 ms，present 0.009 ms。
 
-阴影默认换成 4096² 深度图上的 4×4 PCF：16 次 `SampleCmpLevelZero`，固定偏移，静态画面不抖。代价是每像素 16 次比较，4096²×2 的深度数组约 128 MiB。
+回退规则集中在 `AntiAliasing.inl`：实时 DXR GI 或硬件全图 resolve 时，请求 TAA 会实际使用 FXAA，因为 DXR 的光照历史依赖稳定投影，无法接受光栅每帧的相机抖动；离屏预览请求 TAA 时同样使用 FXAA，不消费主场景历史；数据视图和渐进路径追踪则直接关闭 AA。
 
-# 6. 材质图与其他
+阴影默认方案换成了 4096² 深度图上的 4×4 PCF：16 次 `SampleCmpLevelZero`，固定偏移，静态画面不会抖动。代价是每个像素 16 次比较，4096²×2 的深度数组约占 128 MiB。这一项目前没有实测帧时间，正文不给出性能结论。
 
-这期最后一天补上了材质图。独立材质窗口多了一个 Surface graph 页签：可以加贴图节点（Image / Browse，工程外的图复制进 `Content/Textures`）、标量/颜色/乘法等节点，把任一节点接到 Base color、Roughness 或 Metallic；节点可以命名成材质参数；每节点可以写自定义 HLSL 函数体，只写函数，签名是 `float4 A, B, C -> float4`，点 Compile & preview 才生效，报错留在页内并保留上一次成功的代码。
+# 6. 材质图与其他改动
 
-上限是 16 个节点、4 次贴图采样、16 KiB 代码、3 个输出。没有自定义代码时走共享的 `MaterialGraph.hlsli` 解释器，不重编共享 shader；有代码时只为 Forward 和 GBuffer 两个 PS 候选编译，并按代码集合缓存。Forward、Deferred 和材质球共用同一份图结果。
+这个阶段的最后一天补上了材质图。独立材质窗口新增 Surface graph 页签，可以添加贴图节点（Image / Browse，工程外的图片会复制进 `Content/Textures`）、标量、颜色和乘法等节点，把任一节点接到 Base color、Roughness 或 Metallic；节点可以命名成材质参数；每个节点还可以写自定义 HLSL 函数体，只需要写函数本身，签名为 `float4 A, B, C -> float4`，点击 Compile & preview 后才生效，编译错误留在页内，并保留上一次成功的代码。
 
-图材质一旦可见，硬件 DXR/GI 和画面解析光追会让位给光栅（状态里写 "A visible material graph requires raster shading."），请求保留，取消后自动恢复。严格 D3D11 和原生 D3D12 的读回图逐字节一致。
+上限是 16 个节点、4 次贴图采样、16 KiB 代码和 3 个输出。没有自定义代码时走共享的 `MaterialGraph.hlsli` 解释器，不重新编译共享 Shader；有自定义代码时只为 Forward 和 GBuffer 两个 PS 候选编译，并按代码集合缓存。Forward、Deferred 和材质球共用同一份图结果。
 
-![图15：材质图编辑器，3 个节点和一段自定义 HLSL。](/blog/restarengine-devlog-03/10-material-graph.png)
+图材质一旦出现在可见对象上，硬件 DXR/GI 和画面解析光追会让位给光栅（状态栏显示 "A visible material graph requires raster shading."），请求会保留，取消后自动恢复。严格 D3D11 和原生 D3D12 的读回图逐字节一致。
 
-图15：贴图 → Multiply → Custom HLSL，输出接到 Base color，函数体是 `return float4(A.bgr, 1);`，Compilation succeeded。这张截图来自 11-30 01:38 的构建，之后编辑器又加了输入声明和 HLSL 提示，定稿时重拍。
+![图15：材质图编辑器，三个节点和一段自定义 HLSL。](/blog/restarengine-devlog-03/10-material-graph.png)
 
-其余变化一句话：内容浏览器能浏览/搜索/筛选/拖放/导入/重导入并安全删除，资产有 GUID 和自包含 `.rasset`，引擎内容只读挂载、需要时 Copy to Project；选中描边有外轮廓和遮挡虚线；Details 和 Scene 的职责分开；加载页显示真实 Shader 编译进度和耗时。
+图15：贴图 → Multiply → Custom HLSL，输出接到 Base color，函数体为 `return float4(A.bgr, 1);`，编译成功。该截图来自 11-30 01:38 的构建，之后编辑器又增加了输入声明和 HLSL 提示，定稿时会重拍。
 
-![图16：拖动 Exposure 滑块，画面即时变化。](/blog/restarengine-devlog-03/17-exposure.gif)
+其余改动不单独展开：内容浏览器支持浏览、搜索、筛选、拖放、导入与重导入，并能安全删除；资产使用 GUID 和自包含的 `.rasset`；引擎内容以只读方式挂载，需要时 Copy to Project；选中对象有外轮廓和遮挡虚线；Details 与 Scene 的职责做了拆分；加载页显示真实的 Shader 编译进度和耗时。
 
-图16：真实桌面连续录制，1000×372，5.6 秒。右侧 Viewport settings 里把 Exposure 从 1.7 拖到 2.9，视口亮度跟着变，光照和材质没有重新编译。
+![图16：拖动 Exposure 滑块时画面即时变化。](/blog/restarengine-devlog-03/17-exposure.gif)
 
-![图17：加载页在编译 Shader。](/blog/restarengine-devlog-03/14-loading-screen.png)
+图16：真实桌面连续录制，1000×372，5.6 秒。在右侧 Viewport settings 中把 Exposure 从 1.7 拖到 2.9，视口亮度随之变化，光照和材质没有重新编译。
 
-图17：右下角 10% 是整份 Shader 编译的进度，这一帧正在进行 PSForward（3/24），已用 9.3 秒。进度来自实际编译列表，不是按时间估的。
+![图17：加载页正在编译 Shader。](/blog/restarengine-devlog-03/14-loading-screen.png)
 
-![图18：启动编译进度的连续录制。](/blog/restarengine-devlog-03/15-shader-loading.gif)
+图17：右下角的 10% 是整份 Shader 编译的进度，这一帧正在编译 PSForward（3/24），已用 9.3 秒。进度来自实际编译列表，不是按时间估算。
 
-图18：真实窗口录制，18 秒，716×402，2.18 MB。启动变慢主要因为编译的 Shader 变多：这一阶段有 6 个重 Shader 加起来约 39 秒。
+![图18：启动阶段 Shader 编译进度的连续录制。](/blog/restarengine-devlog-03/15-shader-loading.gif)
 
-边界：没有 MSAA，没有渲染缩放和 HDR 时间重建；TAA 没有逐物体运动矢量；阴影的 4×4 PCF 没有实测帧时间，10M 三角形基准是 2×2 PCF + 2048² 阴影的旧配置；GI 的时域修复还没有做动态角色验收；材质图不支持纹理压缩、父子层级和文件操作 Undo；构建助手还在本地实验，没有提交。
+图18：真实窗口录制，18 秒，716×402，2.18 MB。启动变慢主要因为编译的 Shader 变多：这一阶段有 6 个重 Shader，合计约 39 秒。
+
+当前边界如下：没有 MSAA，没有渲染缩放和 HDR 时间重建；TAA 没有逐物体运动矢量；4×4 PCF 没有实测帧时间，10M 三角形基准使用的是 2×2 PCF 加 2048² 阴影的旧配置；GI 的时域修复还没有做动态角色验收；材质图不支持纹理压缩、父子层级和文件操作 Undo；构建助手仍处于本地实验阶段，尚未提交。
