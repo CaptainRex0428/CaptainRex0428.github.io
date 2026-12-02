@@ -73,6 +73,16 @@ DXR 的可用条件比“显卡支持光追”更细：需要 DXR tier 1.1、Sha
 
 图4：同一条原生 DXR 通道的输出。铜球下半部分的倒影来自 DXR 对场景几何的求交结果，不是环境贴图或屏幕空间近似。
 
+为了单独验证反射这一项，下面用同一机位分别捕获关闭和开启 DXR 反射的两帧；GI 关闭，其他设置不变。
+
+![图5：关闭 DXR 反射时的硬件预览。](/blog/restarengine-devlog-03/19-dxr-reflections-off.png)
+
+图5：Cornell Box，GI 关闭，硬件光追开启，只关闭反射开关。金属球只剩直接高光，球面没有房间的倒影；地面和墙面的阴影来自同一条硬件通道。
+
+![图6：开启 DXR 反射后的同一机位。](/blog/restarengine-devlog-03/20-dxr-reflections-on.png)
+
+图6：同一相机、同一帧数，只打开 DXR 反射。三颗金属球的球面能看到对面的红墙、绿墙和相邻的球，倒影随粗糙度变化；两张图都是 2064×1158 的窗口画面，已裁掉标题栏。
+
 硬件图像的合成位置是一个容易被忽略的细节。编辑器里的 Scene Viewport 并不是整张 scene target，而是由面板布局计算出的子矩形；第一版原生合成把 DXR 输出统一复制到 `(0, 0)`，于是 DXR 图像始终贴在左上角，而编辑器按 `viewportX/Y` 去采样，右侧就留下一条没有更新的浅色竖带。修复方式是给复制接口增加目标偏移，让合成落在 `(viewportX, viewportY)`。回归测试在同一个 target 上分别按 `(0,0,200,140)` 和 `(64,48,200,140)` 渲染再比较平移后的像素：AA 关闭时要求 0 个像素差，FXAA 允许不超过 8 个。实测结果是 `{disabled: 0, fxaa: 2}`；把修复临时还原后，同一个测试报出 18007 个错位像素。
 
 另一个问题出在资源状态上。RHI 用一个弱引用列表记录被采样过的纹理，每帧把这些纹理统一转换到 `PIXEL_SHADER_RESOURCE | NON_PIXEL_SHADER_RESOURCE`。DXR 间接光最初以 `sampled=true` 导入，下一帧 DXR 自己按 `PIXEL_SHADER_RESOURCE` 作为起始状态提交，两边记录的初始状态不一致，validation layer 直接报错。现在的做法是 DXR 资源只作为复制源导入，间接光每帧复制到 RHI 自己持有的 RGBA16F 纹理后再参与采样，两套资源状态机不再共享同一张图。
@@ -99,39 +109,39 @@ GI 的配置从原来的开/关，扩展成五种可选方法：
 
 下面三张图是同一个 Cornell Box、同一机位、1281×721、FXAA、Debug 构建，唯一的变化是 GI 方法。
 
-![图5：关闭 GI，仅保留直接光。](/blog/restarengine-devlog-03/01-gi-off.png)
+![图7：关闭 GI，仅保留直接光。](/blog/restarengine-devlog-03/01-gi-off.png)
 
-图5：地板没有红绿墙的颜色渗透，金属球只有直接高光，球面之间没有互相反射。
+图7：地板没有红绿墙的颜色渗透，金属球只有直接高光，球面之间没有互相反射。
 
-![图6：软件 DDGI，第 64 帧。](/blog/restarengine-devlog-03/02-gi-ddgi.png)
+![图8：软件 DDGI，第 64 帧。](/blog/restarengine-devlog-03/02-gi-ddgi.png)
 
-图6：红绿墙的颜色落到地板和金属球上，球面能看到对面的墙和另一个球。probe 网格按场景包围盒自动拟合，medium 档为 12×6×12、每个 probe 16 条光线、SH-L1。
+图8：红绿墙的颜色落到地板和金属球上，球面能看到对面的墙和另一个球。probe 网格按场景包围盒自动拟合，medium 档为 12×6×12、每个 probe 16 条光线、SH-L1。
 
-![图7：软件 SSGI，第 64 帧。](/blog/restarengine-devlog-03/03-gi-ssgi.png)
+![图9：软件 SSGI，第 64 帧。](/blog/restarengine-devlog-03/03-gi-ssgi.png)
 
-图7：同一机位下的 SSGI。它只在屏幕可见范围内追踪，屏幕外信息无法参与计算，因此墙角和球体边缘的互染比 DDGI 保守。
+图9：同一机位下的 SSGI。它只在屏幕可见范围内追踪，屏幕外信息无法参与计算，因此墙角和球体边缘的互染比 DDGI 保守。
 
-![图8：在 Cornell Box 中转动相机，观察 DDGI 的稳定性。](/blog/restarengine-devlog-03/16-orbit.gif)
+![图10：在 Cornell Box 中转动相机，观察 DDGI 的稳定性。](/blog/restarengine-devlog-03/16-orbit.gif)
 
-图8：真实桌面连续录制，1000×422，5.4 秒。软件 DDGI 下转动相机时，红绿墙的互染和金属球的互相反射随视角变化，画面没有出现闪烁或黑屏；没有加速，也没有用离散截图拼接。
+图10：真实桌面连续录制，1000×422，5.4 秒。软件 DDGI 下转动相机时，红绿墙的互染和金属球的互相反射随视角变化，画面没有出现闪烁或黑屏；没有加速，也没有用离散截图拼接。
 
-![图9：SSGI 的间接光通道，GI indirect 视图，+3 EV。](/blog/restarengine-devlog-03/04-gi-indirect-ssgi.png)
+![图11：SSGI 的间接光通道，GI indirect 视图，+3 EV。](/blog/restarengine-devlog-03/04-gi-indirect-ssgi.png)
 
-图9：关闭直接光后只看 GI 贡献。金属球是黑的，因为这个视图只显示间接漫反射；地板和天花板上的红绿渐变来自两侧墙面。
+图11：关闭直接光后只看 GI 贡献。金属球是黑的，因为这个视图只显示间接漫反射；地板和天花板上的红绿渐变来自两侧墙面。
 
-![图10：DDGI 的间接光通道，+3 EV。](/blog/restarengine-devlog-03/05-gi-indirect-ddgi.png)
+![图12：DDGI 的间接光通道，+3 EV。](/blog/restarengine-devlog-03/05-gi-indirect-ddgi.png)
 
-图10：同一机位、同一视图下的 DDGI 间接光。probe 分布更均匀，墙角的过渡比 SSGI 更宽。
+图12：同一机位、同一视图下的 DDGI 间接光。probe 分布更均匀，墙角的过渡比 SSGI 更宽。
 
-![图11：DDGI 模式下使用 SSR 加软件 primitive 的金属反射。](/blog/restarengine-devlog-03/06-gi-reflections.png)
+![图13：DDGI 模式下使用 SSR 加软件 primitive 的金属反射。](/blog/restarengine-devlog-03/06-gi-reflections.png)
 
-图11：关闭 DXR 反射后，金属球仍然能照出对面的墙和球。这条路径先做屏幕空间 SSR，再对屏幕外部分补充软件 primitive 求交。
+图13：关闭 DXR 反射后，金属球仍然能照出对面的墙和球。这条路径先做屏幕空间 SSR，再对屏幕外部分补充软件 primitive 求交。
 
 这一组调用的实测数据都用 D3D11、1281×721、Debug 构建测得。DDGI 的中位 GPU 帧时间为 2.339 ms，其中 DDGI composite 0.778 ms、probe SH 滤波 0.261 ms、屏幕空间 probe 射线 0.308 ms；SSGI 为 2.637 ms，其中 GI lighting 0.689 ms、SSGI composite 0.775 ms、SSGI trace 0.419 ms。质量档 low/medium/high 下，SSGI 分别为 1.326 / 1.757 / 3.698 ms，DDGI 为 0.583 / 0.591 / 0.867 ms。
 
-![图12：项目设置中的软件世界 GI 状态。](/blog/restarengine-devlog-03/07-gi-settings-world.png)
+![图14：项目设置中的软件世界 GI 状态。](/blog/restarengine-devlog-03/07-gi-settings-world.png)
 
-图12：软件世界 GI 使用体素和世界探针，支持屏幕外几何供光。这一页同时显示实际生效的方法、反射来源、质量档和 probe 网格。
+图14：软件世界 GI 使用体素和世界探针，支持屏幕外几何供光。这一页同时显示实际生效的方法、反射来源、质量档和 probe 网格。
 
 这些方法的适用范围并不相同。SSGI、DDGI 和软件世界 GI 都只在 Deferred 路径下启用，Forward 会报告不可用；DDGI 的首帧没有有效 atlas，贡献从第二帧开始；软件 DDGI 的回退仍然依赖屏幕可见表面，被遮挡或位于屏幕外的 probe 会保留旧值。`Indirect specular` 不参与 DDGI。
 
@@ -153,13 +163,13 @@ GI 能够运行之后，主要问题变成了画面是否稳定。2026-11-22 到
 
 TAA 只使用相机重投影：用当前深度反投影到世界空间，再乘上一帧的 VP 矩阵；轮廓和遮挡处用 3×3 最近表面深度膨胀处理；历史颜色限制在当前邻域的范围内。它没有逐物体运动矢量，物体、材质或灯光发生变化时，历史会直接重置。因此当前的 TAA 服务于静止场景和相机运动，还不能算完整的动态场景 TAA。
 
-![图13：三种抗锯齿模式的边缘对比。](/blog/restarengine-devlog-03/08-aa-modes.png)
+![图15：三种抗锯齿模式的边缘对比。](/blog/restarengine-devlog-03/08-aa-modes.png)
 
-图13：Off / FXAA / TAA（48 帧）使用同一测试夹具，192×144，最近邻放大 3 倍以便观察边缘。左侧三角边缘呈阶梯状，中间 FXAA 将其平滑，右侧 TAA 在细条状高频上更稳定，但会略微变软。
+图15：Off / FXAA / TAA（48 帧）使用同一测试夹具，192×144，最近邻放大 3 倍以便观察边缘。左侧三角边缘呈阶梯状，中间 FXAA 将其平滑，右侧 TAA 在细条状高频上更稳定，但会略微变软。
 
-![图14：1281×721 画面中的边缘裁剪，Off / FXAA / TAA。](/blog/restarengine-devlog-03/09-aa-crop.png)
+![图16：1281×721 画面中的边缘裁剪，Off / FXAA / TAA。](/blog/restarengine-devlog-03/09-aa-crop.png)
 
-图14：同一机位、只更换 AA 模式，2 倍放大。全尺寸下边缘差异比测试夹具更小，实际观感受场景对比度影响。
+图16：同一机位、只更换 AA 模式，2 倍放大。全尺寸下边缘差异比测试夹具更小，实际观感受场景对比度影响。
 
 本次 AA 专项在 D3D11 上 8 项 PASS。边缘 ROI 的 RGB MAE（0..255，参考为 4 倍超采样）：Off 23.329、FXAA 15.782、TAA（48 帧）5.368；移动相机的一组 TAA 为 16.624，Off 为 23.266。TAA resolve 耗时 0.023 ms，present 0.009 ms。
 
@@ -175,22 +185,22 @@ TAA 只使用相机重投影：用当前深度反投影到世界空间，再乘�
 
 图材质一旦出现在可见对象上，硬件 DXR/GI 和画面解析光追会让位给光栅（状态栏显示 "A visible material graph requires raster shading."），请求会保留，取消后自动恢复。严格 D3D11 和原生 D3D12 的读回图逐字节一致。
 
-![图15：材质图编辑器，三个节点和一段自定义 HLSL。](/blog/restarengine-devlog-03/10-material-graph.png)
+![图17：材质图编辑器，三个节点和一段自定义 HLSL。](/blog/restarengine-devlog-03/10-material-graph.png)
 
-图15：贴图 → Multiply → Custom HLSL，输出接到 Base color，函数体为 `return float4(A.bgr, 1);`，编译成功。该截图来自 11-30 01:38 的构建，之后编辑器又增加了输入声明和 HLSL 提示，定稿时会重拍。
+图17：贴图 → Multiply → Custom HLSL，输出接到 Base color，函数体为 `return float4(A.bgr, 1);`，编译成功。该截图来自 11-30 01:38 的构建，之后编辑器又增加了输入声明和 HLSL 提示，定稿时会重拍。
 
 其余改动不单独展开：内容浏览器支持浏览、搜索、筛选、拖放、导入与重导入，并能安全删除；资产使用 GUID 和自包含的 `.rasset`；引擎内容以只读方式挂载，需要时 Copy to Project；选中对象有外轮廓和遮挡虚线；Details 与 Scene 的职责做了拆分；加载页显示真实的 Shader 编译进度和耗时。
 
-![图16：拖动 Exposure 滑块时画面即时变化。](/blog/restarengine-devlog-03/17-exposure.gif)
+![图18：拖动 Exposure 滑块时画面即时变化。](/blog/restarengine-devlog-03/17-exposure.gif)
 
-图16：真实桌面连续录制，1000×372，5.6 秒。在右侧 Viewport settings 中把 Exposure 从 1.7 拖到 2.9，视口亮度随之变化，光照和材质没有重新编译。
+图18：真实桌面连续录制，1000×372，5.6 秒。在右侧 Viewport settings 中把 Exposure 从 1.7 拖到 2.9，视口亮度随之变化，光照和材质没有重新编译。
 
-![图17：加载页正在编译 Shader。](/blog/restarengine-devlog-03/14-loading-screen.png)
+![图19：加载页正在编译 Shader。](/blog/restarengine-devlog-03/14-loading-screen.png)
 
-图17：右下角的 10% 是整份 Shader 编译的进度，这一帧正在编译 PSForward（3/24），已用 9.3 秒。进度来自实际编译列表，不是按时间估算。
+图19：右下角的 10% 是整份 Shader 编译的进度，这一帧正在编译 PSForward（3/24），已用 9.3 秒。进度来自实际编译列表，不是按时间估算。
 
-![图18：启动阶段 Shader 编译进度的连续录制。](/blog/restarengine-devlog-03/15-shader-loading.gif)
+![图20：启动阶段 Shader 编译进度的连续录制。](/blog/restarengine-devlog-03/15-shader-loading.gif)
 
-图18：真实窗口录制，18 秒，716×402，2.18 MB。启动变慢主要因为编译的 Shader 变多：这一阶段有 6 个重 Shader，合计约 39 秒。
+图20：真实窗口录制，18 秒，716×402，2.18 MB。启动变慢主要因为编译的 Shader 变多：这一阶段有 6 个重 Shader，合计约 39 秒。
 
 当前边界如下：没有 MSAA，没有渲染缩放和 HDR 时间重建；TAA 没有逐物体运动矢量；4×4 PCF 没有实测帧时间，10M 三角形基准使用的是 2×2 PCF 加 2048² 阴影的旧配置；GI 的时域修复还没有做动态角色验收；材质图不支持纹理压缩、父子层级和文件操作 Undo；构建助手仍处于本地实验阶段，尚未提交。
