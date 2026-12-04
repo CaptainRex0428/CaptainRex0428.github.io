@@ -9,8 +9,6 @@ heroImage: /blog/series/restarengine-devlog/banner.webp
 published: true
 ---
 
-截图来自 2026-11-30 的构建（HEAD `9aa4e87`），两条操作 GIF 录制于 2026-12-02，使用的是同一个可执行文件。GI 质量修复和材质图在这之后还有提交，配图和个别代码说明会在下一版更新。
-
 Section 03｜2026-11-30
 
 RestArtEngine v0.4.0
