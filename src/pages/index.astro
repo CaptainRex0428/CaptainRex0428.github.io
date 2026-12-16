@@ -1,6 +1,7 @@
 ---
 import Base from '@/layouts/Base.astro';
 import Card from '@/components/Card.astro';
+import GameCard from '@/components/GameCard.astro';
 import { getCollection } from 'astro:content';
 import { useTranslations, getLocaleFromUrl } from '@/i18n';
 import { formatDateShort } from '@/utils/formatDate';
@@ -68,15 +69,15 @@ const latestWorks = allWorks
         <a href="/works" class="link">{t.works.all} &rarr;</a>
       </div>
 
-      <div class="grid grid-3">
+      <div class="grid grid-3 gap-6">
         {latestWorks.map((work, i) => (
           <div data-reveal data-reveal-delay={String((i + 1) * 100)}>
-            <Card
+            {work.data.category === 'games' ? <GameCard work={work} /> : <Card
               href={`/works/${work.slug}`}
               badge={work.data.category}
               title={work.data.title}
               description={work.data.description}
-            />
+            />}
           </div>
         ))}
       </div>

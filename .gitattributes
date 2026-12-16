@@ -1,0 +1,2 @@
+# Preserve the audited standalone build byte for byte on all platforms.
+/public/games/orbital-post/index.html -text

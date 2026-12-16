@@ -1,0 +1,49 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import GameCard from '@/components/GameCard.astro';
+import { getLocaleFromUrl, getLocalizedPath, useTranslations } from '@/i18n';
+
+interface Props {
+  items: CollectionEntry<'works'>[];
+  categoryPage?: boolean;
+}
+
+const { items, categoryPage = false } = Astro.props;
+const locale = getLocaleFromUrl(Astro.url);
+const t = useTranslations(locale).works;
+---
+
+{items.length > 0 && (
+  <section class="games" aria-labelledby="game-heading">
+    {categoryPage ? (
+      <>
+        <a class="back" href={getLocalizedPath('/works/', locale)}>← {t.title}</a>
+        <h1 id="game-heading">{t.games}</h1>
+      </>
+    ) : (
+      <h2 id="game-heading">
+        <a href={getLocalizedPath('/works/games/', locale)}>
+          {t.games} <span aria-hidden="true">→</span>
+        </a>
+      </h2>
+    )}
+    {items.map(work => <GameCard work={work} heading={categoryPage ? 'h2' : 'h3'} />)}
+  </section>
+)}
+
+<style>
+  .games {
+    display: grid;
+    gap: var(--space-4);
+    margin-bottom: var(--space-12);
+  }
+  h2 { font-size: var(--text-xl); }
+  h2 a {
+    display: inline-flex;
+    gap: var(--space-2);
+    color: var(--text-primary);
+  }
+  h2 span { color: var(--accent); }
+  h2 a:hover { color: var(--accent-light); }
+  .back { justify-self: start; }
+</style>

@@ -7,7 +7,9 @@ const works = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
-    category: z.enum(['frontend', '3d', 'design-tools', 'other']),
+    category: z.enum(['frontend', '3d', 'design-tools', 'games', 'other']),
+    en: z.object({ title: z.string(), description: z.string() }).optional(),
+    aiAssisted: z.boolean().optional(),
     tags: z.array(z.string()).default([]),
     heroImage: z.string().optional(),
     cover: z.string().optional(),

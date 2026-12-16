@@ -1,5 +1,6 @@
 ---
 import Base from '@/layouts/Base.astro';
+import GameShelf from '@/components/GameShelf.astro';
 import SeriesCard from '@/components/SeriesCard.astro';
 import DynamicTagFilter from '@/components/DynamicTagFilter.astro';
 import ContentCollection from '@/components/ContentCollection.astro';
@@ -55,6 +56,8 @@ const seriesTags = [...new Set(sortedSeries.flatMap(series => series.data.tags |
         <p class="page-subtitle">{t.works.subtitle}</p>
       </div>
 
+      <GameShelf items={standaloneWorks.filter(work => work.data.category === 'games')} />
+
       <!-- Series Section -->
       {sortedSeries.length > 0 && (
         <section class="series-section">
@@ -93,7 +96,7 @@ const seriesTags = [...new Set(sortedSeries.flatMap(series => series.data.tags |
       )}
 
       <ContentCollection
-        items={standaloneWorks}
+        items={standaloneWorks.filter(work => work.data.category !== 'games')}
         type="works"
         title="作品"
         emptyText={t.works.empty}

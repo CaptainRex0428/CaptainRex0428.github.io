@@ -1,0 +1,17 @@
+---
+import Base from '@/layouts/Base.astro';
+import GameShelf from '@/components/GameShelf.astro';
+import { getCollection } from 'astro:content';
+import { getLocaleFromUrl, useTranslations } from '@/i18n';
+
+const t = useTranslations(getLocaleFromUrl(Astro.url));
+const games = await getCollection('works', ({ data }) => data.category === 'games');
+---
+
+<Base title={t.works.games}>
+  <div class="section">
+    <div class="container">
+      <GameShelf items={games} categoryPage />
+    </div>
+  </div>
+</Base>

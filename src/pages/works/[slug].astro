@@ -6,7 +6,8 @@ import { getHeroImage } from '@/utils/heroImage';
 import { getContentSlug } from '@/utils/contentSlug';
 
 export async function getStaticPaths() {
-  const works = await getCollection('works');
+  // Playable works open their own static page in /games/ instead of a post.
+  const works = await getCollection('works', ({ data }) => data.category !== 'games');
   return works.map(work => ({
     params: { slug: getContentSlug(work) },
     props: { work },
