@@ -1,0 +1,167 @@
+---
+import '@/styles/global.css';
+import 'katex/dist/katex.min.css';
+import '@/styles/hub.css';
+import Articles from '@/components/hub/Articles.astro';
+import { items } from '@/data/hub';
+
+const icons = {
+  cloud: 'M6 18a4 4 0 0 1-.9-7.9 6.7 6.7 0 0 1 13.1-.8A4.4 4.4 0 0 1 18 18ZM9 13l2 2 4-4',
+  workflow: 'M3 3h7v7H3zM14 14h7v7h-7zM10 6h7v5M14 18H6v-5',
+  component: 'M3 3h7v7H3zM14 14h7v7h-7zM3 14h7v7H3zM14 7l4-4 4 4-4 4z',
+  home: 'M3 3h7v8H3zM14 3h7v5h-7zM3 15h7v6H3zM14 12h7v9h-7z',
+  clock: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M12 6v6l4 2',
+  menu: 'M3 5h18M3 12h18M3 19h18',
+  list: 'M8 5h13M8 12h13M8 19h13M3 5h.4M3 12h.4M3 19h.4',
+  file: 'M5 2h9l5 5v15H5z M14 2v5h5M9 12h6M9 16h5',
+  library: 'M12 2 2 7l10 5 10-5z M2 12l10 5 10-5M2 17l10 5 10-5',
+  folder: 'M2 6v12q0 2 2 2h16q2 0 2-2V8H11l-2-4H4q-2 0-2 2z',
+  arrow: 'M4 12h16M14 6l6 6-6 6',
+  chevron: 'M9 6l6 6-6 6',
+  link: 'M8 10l-3 3a4.25 4.25 0 0 0 6 6l3-3M10 8l3-3a4.25 4.25 0 0 1 6 6l-3 3 M9 15l6-6',
+  search: 'M17 17l5 5 M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0',
+  add: 'M12 5v14M5 12h14',
+  close: 'M6 6l12 12M18 6L6 18',
+  external: 'M5 19L19 5M6 5h13v13',
+  star: 'M12 2l3 6.6 7 1-5 5 1.2 7L12 18l-6.2 3.6L7 14.6l-5-5 7-1Z',
+  upload: 'M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5',
+  download: 'M12 3v13m-5-5 5 5 5-5M4 15v5h16v-5',
+  copy: 'M9 9h12v12H9z M5 15H3V3h12v2',
+  skill: 'M14 2 4 14h7l-1 8 10-12h-7Z',
+  plugin: 'M8 3v5m8-5v5M5 8h14v3a7 7 0 0 1-14 0zm7 10v4',
+  tool: 'M3 4h18v16H3z M7 9l3 3-3 3m6 0h4',
+  project: 'M12 2 2 7v10l10 5 10-5V7z M2 7l10 5 10-5m-10 5v10M7 4.5l10 5',
+  graph: 'M15 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M8 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0M8 18h8M6.5 15.5l4-8M17.5 15.5l-4-8',
+  knowledge: 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14',
+};
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>知识库 | CaptainRex</title>
+  <meta name="description" content="阅读 CaptainRex 的开发笔记，查找项目、技能、插件和工具。" />
+  <link rel="icon" href="/favicon.svg" />
+</head>
+<body>
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute">
+    {Object.entries(icons).map(([key,d]) => <symbol id={'ico-'+key} viewBox="0 0 24 24"><path d={d}/></symbol>)}
+  </svg>
+  <aside id="side" aria-label="知识库导航">
+    <nav>
+      {[
+        ['home','home','工作台'],['search','search','搜索资料'],['favorites','star','我的收藏'],
+        ['recent','clock','最近阅读'],['library','library','资源库'],['projects','project','项目库'],
+        ['public','cloud','公开记录'],['graph','graph','关联网络'],['repositories','link','仓库引用'],
+      ].map(([path,icon,name]) => <a href={'#'+path}><svg><use href={'#ico-'+icon}/></svg>{name}<span></span></a>)}
+    </nav>
+    <div class="side-label">知识树<a href="#articles" title="全部文章" aria-label="全部文章"><svg><use href="#ico-list"/></svg></a></div>
+    <div id="tree"></div>
+    <div class="side-tools">
+      <button id="import" title="导入 JSON"><svg><use href="#ico-upload"/></svg>导入</button>
+      <input id="file" type="file" accept=".json,application/json" hidden/>
+      <button id="export" title="导出 JSON"><svg><use href="#ico-download"/></svg>导出</button>
+    </div>
+  </aside>
+  <button id="mask" aria-label="收起侧栏"></button>
+  <header>
+    <button id="menu-btn" aria-label="打开导航" aria-controls="side"><svg><use href="#ico-menu"/></svg></button>
+    <a class="brand" href="/" aria-label="CaptainRex"><img src="/favicon.svg" width="36" height="36" alt=""/><span>CaptainRex</span></a>
+    <nav id="crumb" aria-label="面包屑"></nav>
+    <label class="search">
+      <svg><use href="#ico-search"/></svg>
+      <input type="search" id="query" aria-label="搜索资料" placeholder="搜索文章、资源和记录" autocomplete="off"/>
+      <kbd>/</kbd>
+    </label>
+    <button id="new" class="primary" aria-label="添加引用"><svg><use href="#ico-add"/></svg><span>添加引用</span></button>
+    <button id="toc-btn" aria-controls="rail" hidden><svg><use href="#ico-list"/></svg>目录</button>
+  </header>
+  <div class="layout">
+    <main>
+      <div class="mast">
+        <div id="intro"></div>
+        <svg class="terrain" aria-hidden="true" width="420" height="76" viewBox="0 0 420 76">
+          <defs>
+            <linearGradient id="contour">
+              <stop stop-color="#ff8c00" stop-opacity="0"/>
+              <stop offset=".57" stop-color="#ffa733"/>
+              <stop offset="1" stop-color="#ff8c00" stop-opacity=".04"/>
+            </linearGradient>
+          </defs>
+          <g fill="none" stroke="url(#contour)" stroke-width=".8">
+            {Array.from({length:16},(_,i)=><path d={`M0 ${36+i*2} Q90 ${24+i*3} ${144+i*2} ${35+i*2} C${211+i*2} ${62+i} ${210+i*3} ${-32+i*4} ${284+i*3} ${25+i*2} T435 ${14+i*3}`}/>)}
+          </g>
+          <g stroke="#ff8c00"><path d="M101 20h8m-4-4v8M352 20h8m-4-4v8M159 55h8m-4-4v8" /></g>
+        </svg>
+      </div>
+      <div id="desk" hidden>
+        <div class="section-title"><h2>精选页面</h2><a href="#articles">全部文章<svg><use href="#ico-arrow"/></svg></a></div>
+        <div id="features"></div>
+        <div class="section-title"><h2>常用入口</h2></div>
+        <div class="portals">
+          {[
+            ['library','library','资源库','技能、插件和工具'],['projects','project','项目库','工程和示例文件'],
+            ['articles','knowledge','文章','开发日志和教程'],['repositories','link','仓库引用','查看哪些文章提到它'],
+          ].map(([path,icon,name,desc]) => <a href={'#'+path}><svg><use href={'#ico-'+icon}/></svg><span><strong>{name}</strong><small>{desc}</small></span><svg><use href="#ico-chevron"/></svg></a>)}
+        </div>
+        <div id="synced"></div>
+        <div id="resume"></div>
+      </div>
+      <div id="reader" hidden>
+        <div id="read-tools"></div>
+        <Articles/>
+        <section id="links"></section>
+      </div>
+      <div id="asset-list" hidden>
+        <details id="refine">
+          <summary>筛选<svg><use href="#ico-chevron"/></svg></summary>
+          <div id="scopes" role="group" aria-label="按来源筛选"></div>
+        <div id="filters" role="group" aria-label="按类型筛选"></div>
+        </details>
+        <div class="summary">
+          <span id="count" role="status"></span>
+          <span>收藏和新增引用只保存在当前浏览器，可导出 JSON 备份。</span>
+        </div>
+        <div id="grid"></div>
+        <div id="empty" hidden><p></p><button id="reset">查看全部资源</button></div>
+      </div>
+      <noscript>启用 JavaScript 后可以搜索和收藏。{items.map(i => <p><a href={i.url}>{i.title}</a></p>)}</noscript>
+    </main>
+    <aside id="rail"></aside>
+  </div>
+
+  <dialog id="viewer" aria-labelledby="name">
+    <button class="close" aria-label="关闭"><svg><use href="#ico-close"/></svg></button>
+    <div id="byline" class="eyebrow"></div>
+    <h2 id="name"></h2>
+    <p id="description"></p>
+    <div class="tags"></div>
+    <a id="source" target="_blank" rel="noopener noreferrer"></a>
+    <h3 id="action"></h3>
+    <textarea id="prompt" readonly aria-labelledby="action" rows="5"></textarea>
+    <p class="hint">复制后粘贴到 Codex。网页不会执行安装。</p>
+    <div class="actions">
+      <button id="delete">删除</button><button id="edit">编辑</button>
+      <button id="copy-prompt" class="primary"><svg><use href="#ico-copy"/></svg>复制提示词</button>
+    </div>
+    <div role="status"></div>
+  </dialog>
+  <dialog id="editor" aria-labelledby="heading">
+    <button class="close" aria-label="关闭"><svg><use href="#ico-close"/></svg></button>
+    <h2 id="heading">添加引用</h2>
+    <p>粘贴 GitHub 仓库或其中的文件、目录链接。引用只保存在当前浏览器。</p>
+    <form>
+      <label>GitHub 链接<input type="url" name="url" required maxlength="600" placeholder="https://github.com/owner/repo" /></label>
+      <label>名称<input name="title" maxlength="90" placeholder="留空时使用仓库名" /></label>
+      <label>类型<select name="type"></select></label>
+      <label>简介<textarea name="description" maxlength="400" rows="2" placeholder="记下它的用途（选填）"></textarea></label>
+      <label>标签<input name="tags" maxlength="200" placeholder="用逗号分隔，最多 8 个（选填）"/></label>
+      <div role="alert"></div>
+      <div class="actions"><button class="primary" type="submit">保存引用</button></div>
+    </form>
+  </dialog>
+  <div id="toast" role="status"></div>
+  <script>import '@/scripts/hub';</script>
+</body>
+</html>

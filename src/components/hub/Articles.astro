@@ -1,0 +1,30 @@
+---
+import { render } from 'astro:content';
+import { getHubContent } from '@/data/hub-content';
+import ArticleBody from './ArticleBody.astro';
+
+const articles = await getHubContent();
+---
+{articles.map(async ({ post, id, path, date, project, series, image, references, featured }) => {
+  const Content = featured ? (await render(post)).Content : null;
+  return (
+    <article
+      class="reading"
+      hidden
+      data-id={id}
+      data-title={post.data.title}
+      data-date={date}
+      data-url={new URL(path, Astro.site).href}
+      data-project={project}
+      data-series={series}
+      data-tags={post.data.tags.join(',')}
+      data-refs={JSON.stringify(references)}
+      data-description={post.data.description}
+      data-image={image}
+      data-featured={featured ? '1' : undefined}
+    >
+      <h1>{post.data.title}</h1>
+      <div class="prose">{Content && <ArticleBody id={id}><Content /></ArticleBody>}</div>
+    </article>
+  );
+})}

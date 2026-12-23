@@ -1,0 +1,12 @@
+---
+interface Props { id: string }
+const { id } = Astro.props;
+
+// Keep the original Markdown as the sole source. Only this page needs namespaced headings
+// and lazy loading for the legacy GIFs and screenshots that use absolute public URLs.
+const html = (await Astro.slots.render('default'))
+  .replace(/<(\/?)h([1-5])\b/g, (_, end, level) => `<${end}h${Number(level) + 1}`)
+  .replace(/(<h[2-6] id=")/g, `$1${id}-`)
+  .replace(/<img\b(?![^>]*\bloading=)/g, '<img loading="lazy"');
+---
+<Fragment set:html={html} />
