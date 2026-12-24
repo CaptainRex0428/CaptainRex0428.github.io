@@ -8,6 +8,7 @@ type Project = { id:string; name:string; group:string; level:string };
 type Relation = { name:string; type:string; id:string; projectId:string; evidence:string; url?:string };
 export type GraphOptions = {
   records?: RecordRow[];
+  onRecord?: (row:RecordRow) => void;
   pages: Article[];
   items: HubItem[];
   projects: Project[];
@@ -17,7 +18,7 @@ export type GraphOptions = {
   onImport?: () => void;
   onItem?: (item:HubItem) => void;
 };
-type Vertex = { id:string; name:string; type:string; home?:boolean; code?:string; href?:string; item?:HubItem };
+type Vertex = { id:string; name:string; type:string; home?:boolean; code?:string; href?:string; item?:HubItem; record?:RecordRow };
 type Edge = { from:Vertex; to:Vertex; label:string; evidence:string; mutual?:boolean };
 type Point = { v:Vertex; x:number; y:number; z:number };
 type Hit = { v:Vertex; x:number; y:number; radius:number };
@@ -59,16 +60,17 @@ function network(opts:GraphOptions) {
   }
   const pathKey=(s:string)=>s.replace(/^https?:\/\/captainrex0428\.github\.io/i,'').replace(/\/$/,'');
   const site=opts.items.find(i=>i.scope==='site' && i.type==='project');
+  const articles=new Set(opts.pages.map(p=>pathKey(p.url)));
   const publicItems=new Map<string,Vertex>();
   for(const item of opts.items) {
-    if(item.type!=='project' && item.scope!=='site' && item.scope!=='maintenance') continue;
+    if(articles.has(pathKey(item.url))||index.has(pathKey(item.url)))continue;
     const v=add({id:'item:'+item.id,name:item.title,type:kinds[item.type],home:item.type==='project',item});
     publicItems.set(item.id,v); index.set(pathKey(item.url),v);
   }
   const base=site && publicItems.get(site.id);
   if(base) for(const v of publicItems.values()) {
     const item=v.item!;
-    const label=item.scope==='site'?'本站使用':item.scope==='maintenance'?'维护记录':item.scope==='reference'?'外部示例':'站内作品';
+    const label=item.scope==='site'?'本站使用':item.scope==='maintenance'?'维护记录':item.scope==='reference'?'外部引用':'站内作品';
     link(base,v,label,item.description);
   }
   const series=new Map<string,Vertex>();
@@ -97,24 +99,47 @@ function network(opts:GraphOptions) {
     link(owner,v,localLabel(r.evidence),r.evidence);
   }
   // An imported local ID cannot silently acquire the public project's relationships.
-  for(const {id,projectId,entry} of opts.records??[]) {
+  const capabilities=new Map<string,Vertex[]>();
+  for(const record of opts.records??[]) {
+    const {id,projectId,entry}=record;
     const owner=add({id:'public:'+projectId,name:projectId,type:'公开项目',home:true,code:projectId});
-    if(entry.type==='note') {
-      const v=add({id:'note:'+id,name:entry.summary,type:'公开记录',code:entry.eventId});
+    if(entry.type==='knowledge'){
+      const code=entry.knowledgeId;
+      const v=add({id:'knowledge:'+projectId+'/'+code,name:entry.title,type:'知识',code,record});
+      link(owner,v,'公开知识','v'+entry.version+' · '+entry.section+' · '+entry.summary);
+    }else if(entry.type==='note') {
+      const v=add({id:'note:'+id,name:entry.summary,type:'公开记录',code:entry.eventId,record});
       link(owner,v,'公开记录',entry.evidence.join(' · '));
     } else {
       const name=entry.id+(entry.version?' · '+entry.version:'');
       const type=entry.kind==='plugin'?'插件':entry.kind==='skill'?'Skill':'Agent';
-      const v=add({id:'snapshot:'+JSON.stringify([entry.kind,entry.id,entry.version,entry.digest]),name,type,code:entry.id});
+      const v=add({id:'asset:'+id,name,type,code:entry.id,record});
+      const key=projectId+'/'+entry.id;
+      const refs=capabilities.get(key)??[];
+      refs.push(v);
+      capabilities.set(key,refs);
       link(owner,v,'资源快照','SHA-256 · '+entry.digest);
+    }
+  }
+  // A relationship must explicitly point to a visible ID in the same project.
+  for(const {projectId,entry} of opts.records??[]){
+    if(entry.type!=='knowledge')continue;
+    const prefix='knowledge:'+projectId+'/';
+    const v=nodes.get(prefix+entry.knowledgeId)!;
+    for(const id of entry.related){
+      const target=nodes.get(prefix+id);
+      if(target)link(v,target,'关联知识',entry.knowledgeId+' · v'+entry.version);
+    }
+    for(const id of entry.capabilities){
+      for(const target of capabilities.get(projectId+'/'+id)??[])link(v,target,'能力引用','记录引用了 '+id+'，没有指定版本。');
     }
   }
   const projects=[...new Set([...local.values(),...Array.from(nodes.values()).filter(v=>v.home)])];
   const hasSkill=(v:Vertex)=>adjacency.get(v)!.some(e=>e.to.type==='Skill');
   const focus=opts.focus||'';
-  const initial=(focus.startsWith('public:')&&nodes.get(focus))||local.get(focus)||publicItems.get(focus)||series.get(focus)||
-    projects.find(v=>hasSkill(v) && adjacency.get(v)!.length<=8 && adjacency.get(v)!.some(e=>e.to.type==='工具'))||
-    projects.find(hasSkill)||base||projects[0];
+  const initial=nodes.get(focus)||local.get(focus)||publicItems.get(focus)||series.get(focus)||
+    projects.find(v=>v.id.startsWith('local:') && hasSkill(v) && adjacency.get(v)!.length<=8 && adjacency.get(v)!.some(e=>e.to.type==='工具'))||
+    projects.find(v=>v.id.startsWith('local:')&&hasSkill(v))||base||projects[0];
   return {nodes:[...nodes.values()],edges:[...edges.values()],adjacency,projects,initial};
 }
 
@@ -266,6 +291,7 @@ export function renderGraph(root:HTMLElement, opts:GraphOptions) {
       a.href=v.href;actions.append(a);
     }
     if(v?.item && opts.onItem)actions.append(button('资源详情',()=>opts.onItem!(v.item!)));
+    if(v?.record && opts.onRecord)actions.append(button('查看记录',()=>opts.onRecord!(v.record!)));
     if(actions.childElementCount)detail.append(actions);
     const candidates=overview?g.nodes.filter(n=>matches(n)&&(n.home||query.value.trim()||type.value)):
       v===center?points.map(p=>p.v).filter(n=>n!==v&&matches(n)):

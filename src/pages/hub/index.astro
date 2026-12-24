@@ -51,12 +51,12 @@ const icons = {
   <aside id="side" aria-label="知识库导航">
     <nav>
       {[
-        ['home','home','工作台'],['search','search','搜索资料'],['favorites','star','我的收藏'],
+        ['home','home','知识工作台'],['search','search','搜索资料'],['favorites','star','我的收藏'],
         ['recent','clock','最近阅读'],['library','library','资源库'],['projects','project','项目库'],
-        ['public','cloud','公开记录'],['graph','graph','关联网络'],['repositories','link','仓库引用'],
+        ['public','cloud','Git 公开记录'],['graph','graph','关联网络'],['repositories','link','仓库引用'],
       ].map(([path,icon,name]) => <a href={'#'+path}><svg><use href={'#ico-'+icon}/></svg>{name}<span></span></a>)}
     </nav>
-    <div class="side-label">知识树<a href="#articles" title="全部文章" aria-label="全部文章"><svg><use href="#ico-list"/></svg></a></div>
+    <div class="side-label">文章目录<a href="#articles" title="全部文章" aria-label="全部文章"><svg><use href="#ico-list"/></svg></a></div>
     <div id="tree"></div>
     <div class="side-tools">
       <button id="import" title="导入 JSON"><svg><use href="#ico-upload"/></svg>导入</button>
@@ -96,6 +96,7 @@ const icons = {
         </svg>
       </div>
       <div id="desk" hidden>
+        <div id="catalog"></div>
         <div class="section-title"><h2>精选页面</h2><a href="#articles">全部文章<svg><use href="#ico-arrow"/></svg></a></div>
         <div id="features"></div>
         <div class="section-title"><h2>常用入口</h2></div>
@@ -105,7 +106,6 @@ const icons = {
             ['articles','knowledge','文章','开发日志和教程'],['repositories','link','仓库引用','查看哪些文章提到它'],
           ].map(([path,icon,name,desc]) => <a href={'#'+path}><svg><use href={'#ico-'+icon}/></svg><span><strong>{name}</strong><small>{desc}</small></span><svg><use href="#ico-chevron"/></svg></a>)}
         </div>
-        <div id="synced"></div>
         <div id="resume"></div>
       </div>
       <div id="reader" hidden>
@@ -131,6 +131,7 @@ const icons = {
     <aside id="rail"></aside>
   </div>
 
+  <dialog id="record-dialog" aria-labelledby="record-heading"></dialog>
   <dialog id="viewer" aria-labelledby="name">
     <button class="close" aria-label="关闭"><svg><use href="#ico-close"/></svg></button>
     <div id="byline" class="eyebrow"></div>

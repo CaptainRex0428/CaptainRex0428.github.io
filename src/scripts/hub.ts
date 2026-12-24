@@ -1,5 +1,6 @@
 import { readProjects,type ProjectRow,type Relation } from './hub-projects';
-import { publicRecords, summaryLink, ready, snapshot } from './hub-public';
+import { summaryLink, ready, snapshot } from './hub-public';
+import { workspace, searchRecords, openRecord } from './hub-catalog';
 import { items, type HubItem } from '@/data/hub';
 
 const kinds = {skill:'技能',plugin:'插件',tool:'工具',project:'项目',knowledge:'知识',workflow:'工作流',component:'组件'};
@@ -13,6 +14,7 @@ const storageKey = 'captainrex.hub.v1';
 const el = <T extends HTMLElement = HTMLElement>(selector: string, root: ParentNode = document) =>
   root.querySelector<T>(selector)!;
 const input = el<HTMLInputElement>('#query');
+let filterWorkspace:(()=>void)|undefined;
 
 const results = el('#grid');
 const viewer = el<HTMLDialogElement>('#viewer');
@@ -498,6 +500,7 @@ for (const [type,title] of Object.entries({all:'全部',...kinds})) {
 for (const dialog of [viewer,editor]) el('.close',dialog).onclick=()=>dialog.close();
 el('#reset').onclick=()=>{location.hash='#library';};
 input.oninput=()=>{
+  if(filterWorkspace){filterWorkspace();return;}
   const value=input.value;
   const pos=input.selectionStart;
   const next='#search';
@@ -507,7 +510,7 @@ input.oninput=()=>{
   input.setSelectionRange(pos,pos);
 };
 document.addEventListener('keydown',event=>{
-  if (event.key==='/' && !viewer.open && !editor.open && !document.activeElement?.matches('input,select,textarea') && !event.ctrlKey && !event.metaKey) {
+  if (event.key==='/' && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,select,textarea') && !event.ctrlKey && !event.metaKey) {
     event.preventDefault();
     input.focus();
   }
@@ -579,7 +582,7 @@ function renderTree() {
     const series=pages.filter(p=>p.project===key);
     const summary=node('summary');
     group.open=key==='restartengine';
-    summary.append(icon('chevron'),icon('folder'),node('span',key==='restartengine'?'RestArtEngine':title),node('small',String(series.length)));
+    summary.append(icon('chevron'),icon('folder'),node('span',key==='restartengine'?'RestArtEngine':title),node('small',series.length+' 篇'));
     group.append(summary);
     for (const p of series) {
       const row=link(readPath(p));
@@ -600,11 +603,10 @@ function overview() {
   for (const [tag] of [...counts].sort((a,b)=>b[1]-a[1]).slice(0,12)) topics.append(link('#search/'+encodeURIComponent(tag),tag));
   rail.append(topics);
 }
+const catalogOptions={items,pages,open:openItem,graph:graphButton,input,icon};
 function home() {
   el('#desk').hidden=false;
-  const synced=el('#synced');
-  synced.replaceChildren();
-  summaryLink(synced);
+  filterWorkspace=workspace(el('#catalog'),rail,catalogOptions);
   const features=el('#features');
   features.replaceChildren();
   const featured=[pages.find(p=>p.id==='restartengine-devlog-03')||pages[0]];
@@ -728,7 +730,7 @@ async function article(p:Page, section:string, serial:number) {
     highlight();
   });
 }
-const titles:Record<string,string>={home:'工作台',projects:'项目库',public:'公开记录',graph:'关联网络',articles:'全部文章',recent:'最近阅读',favorites:'我的收藏',library:'资源库',search:'搜索资料',repositories:'仓库引用'};
+const titles:Record<string,string>={home:'知识工作台',projects:'项目库',public:'Git 公开记录',graph:'关联网络',articles:'全部文章',recent:'最近阅读',favorites:'我的收藏',library:'资源库',search:'搜索资料',repositories:'仓库引用'};
 function updateNav(){
   el('a[href="#favorites"] span').textContent=String(state.favorites.length);
   el('a[href="#library"] span').textContent=String(all().length);
@@ -747,6 +749,9 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer();});
 const articleMatches=new Set<string>();
 function route(query?:string) {
+  filterWorkspace=undefined;
+  el('#catalog').replaceChildren();
+  el<HTMLDialogElement>('#record-dialog').close();
   disposeGraph?.();
   disposeGraph=undefined;
   articleMatches.clear();
@@ -755,6 +760,7 @@ function route(query?:string) {
   const p=path==='read'?pages.find(i=>i.id===key):undefined;
   const ref=path==='repo'?repos.find(r=>r.title.toLowerCase()===key?.toLowerCase()):undefined;
   const view=Object.hasOwn(titles,path)||p||ref?path:'home';
+  input.placeholder=view==='home'?'搜索标题、来源或标签':view==='public'?'搜索 Git 公开记录':'搜索文章、资源和记录';
   const title=p?.title || ref?.title || titles[view];
   const crumb=el('#crumb');
   document.title=title+' | CaptainRex';
@@ -790,15 +796,15 @@ function route(query?:string) {
     void Promise.all([import('./hub-graph'),grace]).then(([{renderGraph}])=>{
       if(serial!==epoch)return;
       disposeGraph=renderGraph(host,{pages,items,projects:privateRows,relations,records:snapshot(),focus:graphFocus,
-        onClear:clearProjects,onImport:()=>csvPicker.click(),onItem:openItem});
+        onClear:clearProjects,onImport:()=>csvPicker.click(),onItem:openItem,onRecord:row=>openRecord(row,catalogOptions)});
     }).catch(()=>{if(serial===epoch)host.textContent='关联网络加载失败，请刷新重试。';});
     return;
   }
   graphFocus='';
   if(view==='public'){
-    publicRecords(intro,graphButton);
-    rail.append(node('h2','来源'),node('p','这里只展示已确认公开并推送到 GitHub 的记录。导入的清单、收藏和搜索内容都留在浏览器里。'));
-    rail.append(link('https://github.com/CaptainRex0428/CaptainRex0428.github.io/tree/codex/knowledge/hub','在 GitHub 查看 ↗','public-source'));
+    const host=node('div');
+    intro.append(host);
+    filterWorkspace=workspace(host,rail,catalogOptions,true);
     return;
   }
   if(view==='home')return home();
@@ -840,7 +846,7 @@ function route(query?:string) {
     const words=input.value.toLowerCase().trim().split(/\s+/);
     const found=pages.filter(i=>onlyStars?state.favorites.includes(i.url):words.every(w=>[i.title,i.description,i.series,...i.tags].join(' ').toLowerCase().includes(w)));
     if(view==='search'&&privateRows.length&&input.value.trim())projectPanel(intro,input.value);
-    if(view==='search'&&input.value.trim())publicRecords(intro,graphButton,input.value);
+    if(view==='search'&&input.value.trim())searchRecords(intro,input.value,catalogOptions);
     if(found.length){
       found.forEach(p=>articleMatches.add(p.url));
       const matches=groupSection(intro,'匹配文章',found.length,found.length<10);
