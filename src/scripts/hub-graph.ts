@@ -1,5 +1,5 @@
 import type { HubItem } from '../data/hub';
-import type { RecordRow } from './hub-public';
+import { nativeKey, type RecordRow } from './hub-public';
 import '../styles/hub-graph.css';
 
 type Ref = { title:string; url:string };
@@ -100,12 +100,21 @@ function network(opts:GraphOptions) {
   }
   // An imported local ID cannot silently acquire the public project's relationships.
   const capabilities=new Map<string,Vertex[]>();
+  const byRecord=new Map<string,Vertex>();
   for(const record of opts.records??[]) {
     const {id,projectId,entry}=record;
+    const native=nativeKey(record);
+    const existing=native && (nodes.get('post:'+native) || publicItems.get(native));
+    if(existing){
+      existing.record=record;
+      byRecord.set('knowledge:'+projectId+'/'+native,existing);
+      continue;
+    }
     const owner=add({id:'public:'+projectId,name:projectId,type:'公开项目',home:true,code:projectId});
     if(entry.type==='knowledge'){
       const code=entry.knowledgeId;
       const v=add({id:'knowledge:'+projectId+'/'+code,name:entry.title,type:'知识',code,record});
+      byRecord.set(v.id,v);
       link(owner,v,'公开知识','v'+entry.version+' · '+entry.section+' · '+entry.summary);
     }else if(entry.type==='note') {
       const v=add({id:'note:'+id,name:entry.summary,type:'公开记录',code:entry.eventId,record});
@@ -125,9 +134,9 @@ function network(opts:GraphOptions) {
   for(const {projectId,entry} of opts.records??[]){
     if(entry.type!=='knowledge')continue;
     const prefix='knowledge:'+projectId+'/';
-    const v=nodes.get(prefix+entry.knowledgeId)!;
+    const v=byRecord.get(prefix+entry.knowledgeId)!;
     for(const id of entry.related){
-      const target=nodes.get(prefix+id);
+      const target=byRecord.get(prefix+id);
       if(target)link(v,target,'关联知识',entry.knowledgeId+' · v'+entry.version);
     }
     for(const id of entry.capabilities){
@@ -137,7 +146,7 @@ function network(opts:GraphOptions) {
   const projects=[...new Set([...local.values(),...Array.from(nodes.values()).filter(v=>v.home)])];
   const hasSkill=(v:Vertex)=>adjacency.get(v)!.some(e=>e.to.type==='Skill');
   const focus=opts.focus||'';
-  const initial=nodes.get(focus)||local.get(focus)||publicItems.get(focus)||series.get(focus)||
+  const initial=byRecord.get(focus)||nodes.get(focus)||local.get(focus)||publicItems.get(focus)||series.get(focus)||
     projects.find(v=>v.id.startsWith('local:') && hasSkill(v) && adjacency.get(v)!.length<=8 && adjacency.get(v)!.some(e=>e.to.type==='工具'))||
     projects.find(v=>v.id.startsWith('local:')&&hasSkill(v))||base||projects[0];
   return {nodes:[...nodes.values()],edges:[...edges.values()],adjacency,projects,initial};

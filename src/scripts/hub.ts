@@ -408,6 +408,7 @@ function render() {
   }
   el('#empty p').textContent=onlyStars&&!state.favorites.length?'点卡片右上角的星标，就能把资源收藏到这里。':'没有找到匹配的资源，试试其他关键词或分类。';
   groupedRows(shown);
+  return shown;
 }
 
 function clearFilters() {
@@ -730,7 +731,7 @@ async function article(p:Page, section:string, serial:number) {
     highlight();
   });
 }
-const titles:Record<string,string>={home:'知识工作台',projects:'项目库',public:'Git 公开记录',graph:'关联网络',articles:'全部文章',recent:'最近阅读',favorites:'我的收藏',library:'资源库',search:'搜索资料',repositories:'仓库引用'};
+const titles:Record<string,string>={home:'知识工作台',projects:'项目库',public:'公开索引',graph:'关联网络',articles:'全部文章',recent:'最近阅读',favorites:'我的收藏',library:'资源库',search:'搜索资料',repositories:'仓库引用'};
 function updateNav(){
   el('a[href="#favorites"] span').textContent=String(state.favorites.length);
   el('a[href="#library"] span').textContent=String(all().length);
@@ -760,7 +761,7 @@ function route(query?:string) {
   const p=path==='read'?pages.find(i=>i.id===key):undefined;
   const ref=path==='repo'?repos.find(r=>r.title.toLowerCase()===key?.toLowerCase()):undefined;
   const view=Object.hasOwn(titles,path)||p||ref?path:'home';
-  input.placeholder=view==='home'?'搜索标题、来源或标签':view==='public'?'搜索 Git 公开记录':'搜索文章、资源和记录';
+  input.placeholder=view==='home'?'搜索标题、来源或标签':view==='public'?'搜索公开索引':'搜索文章、资源和记录';
   const title=p?.title || ref?.title || titles[view];
   const crumb=el('#crumb');
   document.title=title+' | CaptainRex';
@@ -792,8 +793,8 @@ function route(query?:string) {
   if(view==='graph'){
     const host=node('div');
     intro.append(host);
-    const grace=Promise.race([ready(),new Promise<void>(resolve=>window.setTimeout(resolve,700))]);
-    void Promise.all([import('./hub-graph'),grace]).then(([{renderGraph}])=>{
+    host.textContent='正在读取本站索引…';
+    void Promise.all([import('./hub-graph'),ready()]).then(([{renderGraph}])=>{
       if(serial!==epoch)return;
       disposeGraph=renderGraph(host,{pages,items,projects:privateRows,relations,records:snapshot(),focus:graphFocus,
         onClear:clearProjects,onImport:()=>csvPicker.click(),onItem:openItem,onRecord:row=>openRecord(row,catalogOptions)});
@@ -846,7 +847,6 @@ function route(query?:string) {
     const words=input.value.toLowerCase().trim().split(/\s+/);
     const found=pages.filter(i=>onlyStars?state.favorites.includes(i.url):words.every(w=>[i.title,i.description,i.series,...i.tags].join(' ').toLowerCase().includes(w)));
     if(view==='search'&&privateRows.length&&input.value.trim())projectPanel(intro,input.value);
-    if(view==='search'&&input.value.trim())searchRecords(intro,input.value,catalogOptions);
     if(found.length){
       found.forEach(p=>articleMatches.add(p.url));
       const matches=groupSection(intro,'匹配文章',found.length,found.length<10);
@@ -857,7 +857,11 @@ function route(query?:string) {
   }
 
   el('#asset-list').hidden=false;
-  render();
+  const shown=render();
+  if(view==='search'&&input.value.trim()){
+    const urls=new Set([...articleMatches,...shown.filter(row=>items.includes(row)).map(row=>row.url)]);
+    searchRecords(intro,input.value,catalogOptions,urls);
+  }
 }
 try {
   const stored=localStorage.getItem(storageKey);

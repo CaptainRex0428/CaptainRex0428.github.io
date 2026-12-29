@@ -1,5 +1,6 @@
+import { category } from '../data/hub-categories.mjs'
 import type { HubItem } from '../data/hub'
-import { sections, scenarios, assetTypes, assetKinds, noteKinds, snapshot, ready, refreshRecords, unavailableNow, type RecordRow } from './hub-public'
+import { nativeKey, hubIndexUrl, sections, scenarios, assetTypes, assetKinds, noteKinds, snapshot, ready, refreshRecords, unavailableNow, type RecordRow } from './hub-public'
 import '../styles/hub-catalog.css'
 
 type Page={id:string;title:string;description:string;tags:string[];date:string;url:string;image:string;project:string;series:string}
@@ -16,7 +17,7 @@ type Mode='project'|'scenario'|'assetType'
 const modes:[Mode,string,string][]=[['project','项目','folder'],['scenario','用途场景','workflow'],['assetType','资产类型','library']]
 const iconSet=['star','folder','knowledge','clock','workflow','skill','tool','link','project','list']
 const labels={project:'项目',tool:'工具',skill:'Skill',plugin:'插件',knowledge:'知识',component:'组件',workflow:'工作流'}
-const gitOrigin='Git 公开'
+const indexOrigin='公开索引'
 const seriesName=(s:string)=>s.replace(/^重启\s*/,'')
 function make<K extends keyof HTMLElementTagNameMap>(tag:K,text='',cls=''){
   const el=document.createElement(tag)
@@ -40,11 +41,10 @@ function builtIn(pages:Page[],items:HubItem[]):Card[]{
     const url=p.url.replace(/\/$/,'')
     if(seen.has(url))continue
     seen.add(url)
-    const section=p.project==='restartengine'?sections[3]:p.project==='restart-projectsh'?sections[8]:sections[2]
-    const scenario=p.project==='projecta-cpp'?scenarios[5]:['easyta','restart-projectsh'].includes(p.project)?scenarios[2]:scenarios[3]
+    const {section,scenario,assetType}=category({type:'article',project:p.project})
     list.push({id:'post:'+p.id,title:p.title.replace(/^重启\s*RestArtEngine\s*/i,'').replace(/^重启\s*/,''),
       summary:p.description,project:p.project,projectName:seriesName(p.series),section,scenario,
-      assetType:assetTypes[1],badge:'文章',origin:'站内文章',icon:'file',image:p.image,stamp:p.date,
+      assetType,badge:'文章',origin:'站内文章',icon:'file',image:p.image,stamp:p.date,
       article:p,terms:[p.id,p.title,p.url,...p.tags].join(' ')})
   }
   for(const i of items){
@@ -52,16 +52,7 @@ function builtIn(pages:Page[],items:HubItem[]):Card[]{
     if(seen.has(url))continue
     seen.add(url)
     const ext=i.scope==='reference'
-    const ai=ext&&(i.type==='skill'||i.type==='plugin')
-    const section=i.id==='site-content'?sections[9]:i.id==='site-notes'?sections[3]:i.id==='site-game'?sections[8]:
-      ai?sections[5]:i.type==='project'?sections[1]:i.type==='workflow'?sections[4]:
-      i.type==='tool'||i.type==='plugin'?sections[6]:ext?sections[7]:sections[2]
-    const scenario=['figma','figma-implement-design','site-design','site-styles','site-layout','site-fonts'].includes(i.id)?scenarios[1]:
-      ['site-game','game-studio','godot-demos','renderdoc','gltf-validator','gltf-tutorials','gltf-samples','ray-tracing'].includes(i.id)?scenarios[2]:
-      ['remotion','transcribe'].includes(i.id)?scenarios[4]:i.id==='jupyter-notebook'?scenarios[5]:
-      ['site-content','site-published','site-images'].includes(i.id)?scenarios[6]:['pdf','site-readme','site-git','site-node','site-npm'].includes(i.id)?scenarios[0]:scenarios[3]
-    const assetType=ai?assetTypes[2]:i.type==='project'?assetTypes[0]:i.type==='component'||i.type==='workflow'?assetTypes[3]:
-      i.type==='tool'||i.type==='plugin'?assetTypes[4]:ext?assetTypes[5]:assetTypes[1]
+    const {section,scenario,assetType}=category(i)
     const own=i.type==='project'
     list.push({id:'item:'+i.id,title:i.title,summary:i.description,project:own?i.id:ext?'references':'site-portfolio',
       projectName:own?i.title:ext?'外部参考':'CaptainRex 个人站',section,scenario,assetType,badge:labels[i.type],
@@ -73,9 +64,9 @@ function builtIn(pages:Page[],items:HubItem[]):Card[]{
 
 function remoteCard(row:RecordRow):Card{
   const {entry:e,projectId}=row
-  const common={project:'public:'+projectId,projectName:projectId,origin:gitOrigin,record:row}
+  const common={project:'public:'+projectId,projectName:projectId,origin:indexOrigin,record:row}
   if(e.type==='knowledge')return {...common,id:knowledgeKey(projectId,e.knowledgeId),title:e.title,summary:e.summary,
-    section:e.section,scenario:e.scenario,assetType:e.assetType,badge:e.validation==='adopted'?'采用中':'已验证',
+    section:e.section,scenario:e.scenario,assetType:e.assetType,badge:nativeKey(row)?'本站收录':e.validation==='adopted'?'采用中':'已验证',
     icon:iconSet[sections.indexOf(e.section)],stamp:'v'+e.version,
     terms:[e.knowledgeId,e.source,e.body,e.createdAt,e.level==='reusable'?'可复用':'已审核',e.related.join(' '),e.capabilities.join(' ')].join(' ')}
   if(e.type==='asset')return {...common,id:'asset:'+row.id,title:e.id,summary:assetKinds[e.kind]+' · 公开资源快照',
@@ -93,7 +84,7 @@ export function openRecord(row:RecordRow,options:Options){
   const close=make('button','关闭','record-dismiss')
   close.onclick=()=>dialog.close()
   const label=make('div','','record-heading')
-  label.append(make('small',gitOrigin+'  /  '+row.projectId),close)
+  label.append(make('small',indexOrigin+'  /  '+row.projectId),close)
   const item=remoteCard(row)
   const title=make('h2',item.title)
   title.id='record-heading'
@@ -112,7 +103,10 @@ export function openRecord(row:RecordRow,options:Options){
     field('记录时间',e.createdAt.slice(0,10)+' UTC')
     field('分类',[e.section,e.scenario,e.assetType].join(' / '))
     field('知识编号',e.knowledgeId)
-    if(e.source)field('来源',e.source.startsWith('https://')?link(e.source,e.source+' ↗'):e.source)
+    const native=nativeKey(row)
+    const original=native&&options.items.find(i=>i.id===native)?.url
+    const source=original||e.source
+    if(source)field('来源',source.startsWith('https://')?link(source,source+' ↗'):source)
     if(e.supersedes){
       const previous=make('details','','record-previous')
       previous.append(make('summary','查看上版指纹'),make('code',e.supersedes))
@@ -147,7 +141,7 @@ export function openRecord(row:RecordRow,options:Options){
     graph.addEventListener('click',()=>dialog.close())
     actions.append(graph)
   }
-  actions.append(link('https://github.com/CaptainRex0428/CaptainRex0428.github.io/blob/codex/knowledge/hub/index.json','查看 Git 索引 ↗'))
+  actions.append(link(hubIndexUrl,'查看本站索引'))
   content.append(list,actions)
   dialog.replaceChildren(content)
   if(!dialog.open)dialog.showModal()
@@ -158,7 +152,7 @@ function card(c:Card,options:Options,usedImages?:Set<string>){
   const line=make('div','','catalog-row')
   line.dataset.entry=c.id
   const hit=c.article?link('#read/'+encodeURIComponent(c.article.id),''):make('button')
-  if(c.record)hit.onclick=()=>openRecord(c.record!,options)
+  if(c.record&&!c.article&&!c.item)hit.onclick=()=>openRecord(c.record!,options)
   if(c.item)hit.onclick=()=>options.open(c.item!)
   hit.className='catalog-hit'
   const cover=make('span','','catalog-media')
@@ -174,23 +168,55 @@ function card(c:Card,options:Options,usedImages?:Set<string>){
   const copy=make('span','','catalog-text')
   const title=make('strong',c.title)
   const info=make('small')
-  if(c.record)info.append(make('b',gitOrigin))
+  if(c.record&&!c.article&&!c.item)info.append(make('b',indexOrigin))
   info.append(make('span',c.badge),make('span',c.section))
   if(c.stamp)info.append(make('span',c.stamp))
-  if(!c.article&&!c.record)info.append(make('span',c.origin))
+  if(c.item)info.append(make('span',c.origin))
   copy.append(title)
   if(c.summary)copy.append(make('span',c.summary,'catalog-excerpt'))
   copy.append(info)
   hit.append(cover,copy)
   line.append(hit)
+  if(c.record&&(c.article||c.item)){
+    const detail=make('button','索引详情','catalog-detail')
+    detail.setAttribute('aria-label','查看索引详情 · '+c.title)
+    detail.onclick=()=>openRecord(c.record!,options)
+    line.append(detail)
+  }
   return line
 }
 
+// The site owns the article, prompt and original link. Match only its exact public
+// namespace and stable native ID. A different project may publish the same ID.
+function mergeCards(local:Card[],indexOnly:boolean){
+  const records=new Map<string,RecordRow>()
+  const extra:Card[]=[]
+  for(const row of snapshot()){
+    const id=nativeKey(row)
+    if(id)records.set(id,row)
+    else extra.push(remoteCard(row))
+  }
+  const cards:Card[]=[]
+  for(const native of local){
+    const id=native.article?.id??native.item!.id
+    const row=records.get(id)
+    if(!row){
+      if(!indexOnly)cards.push(native)
+      continue
+    }
+    records.delete(id)
+    const indexed=remoteCard(row)
+    cards.push({...native,terms:native.terms+' '+searchable(indexed),record:indexOnly?row:undefined})
+  }
+  for(const row of records.values())extra.push(remoteCard(row))
+  return [...extra,...cards].map(c=>({...c,terms:searchable(c)}))
+}
+
 // Both the public-only route and the workbench use the same entry IDs and index.
-export function workspace(host:HTMLElement,rail:HTMLElement,options:Options,gitOnly=false){
-  const local=gitOnly?[]:builtIn(options.pages,options.items)
+export function workspace(host:HTMLElement,rail:HTMLElement,options:Options,indexOnly=false){
+  const local=builtIn(options.pages,options.items)
   let all:Card[]=[]
-  let mode:Mode='project',section='',selection='',origin=gitOnly?'git':''
+  let mode:Mode='project',section='',selection='',origin=''
   let groupLimit=12
   const wrap=make('section','','hub-catalog')
   wrap.setAttribute('aria-label','知识分类浏览')
@@ -214,22 +240,23 @@ export function workspace(host:HTMLElement,rail:HTMLElement,options:Options,gitO
   const source=make('select')
   source.setAttribute('aria-label','筛选来源')
   source.add(new Option('全部来源',''))
-  source.add(new Option('原站收录','site'))
-  source.add(new Option('Git 公开','git'))
+  source.add(new Option('站内文章','article'))
+  source.add(new Option('资源与参考','item'))
+  source.add(new Option('其他公开记录','extra'))
   const count=make('small','','catalog-count')
   count.setAttribute('role','status')
   const browse=make('select','','catalog-mobile')
   browse.setAttribute('aria-label','选择板块')
   const clear=make('button','清空筛选','catalog-reset')
-  clear.onclick=()=>{section='';selection='';origin=gitOnly?'git':'';options.input.value='';reset()}
+  clear.onclick=()=>{section='';selection='';origin='';options.input.value='';reset()}
   bar.append(choose,browse)
-  if(!gitOnly)bar.append(source)
+  if(!indexOnly)bar.append(source)
   bar.append(count,clear)
   const board=make('div','','catalog-groups')
   const more=make('button','查看更多分组','catalog-more')
   more.onclick=()=>{groupLimit+=12;render()}
   const info=make('div','','catalog-info')
-  const hint=make('span','正在读取 Git 公开记录…')
+  const hint=make('span','正在读取本站索引…')
   const refresh=make('button','刷新','public-refresh')
   refresh.disabled=true
   info.append(hint,refresh)
@@ -240,8 +267,8 @@ export function workspace(host:HTMLElement,rail:HTMLElement,options:Options,gitO
   filters.setAttribute('aria-label','知识板块')
   panel.append(make('h2','内容板块'),filters,info)
   rail.prepend(panel)
-  if(gitOnly){
-    panel.append(make('p','这里只列出已确认公开的记录。导入的清单、收藏和搜索内容都留在浏览器里。'),link('https://github.com/CaptainRex0428/CaptainRex0428.github.io/tree/codex/knowledge/hub','在 GitHub 查看 ↗'))
+  if(indexOnly){
+    panel.append(make('p','点标题查看原文或资源，点「索引详情」查看来源和版本。导入的清单、收藏和搜索内容只留在浏览器里。'),link(hubIndexUrl,'查看索引文件'))
     wrap.append(link('#home','查看全部站内资料 →'))
   }
   const buttonsBySection=new Map<string,HTMLButtonElement>()
@@ -258,11 +285,11 @@ export function workspace(host:HTMLElement,rail:HTMLElement,options:Options,gitO
     if(!wrap.isConnected)return
     const term=words(options.input.value)
     for(const [key,tab] of buttons)tab.setAttribute('aria-pressed',String(mode===key))
-    const pool=all.filter(c=>(!origin||(origin==='git')===!!c.record)&&term.every(w=>c.terms.includes(w)))
+    const pool=all.filter(c=>(!origin||origin===(c.article?'article':c.item?'item':'extra'))&&term.every(w=>c.terms.includes(w)))
     const groupName=(c:Card)=>mode==='project'?c.projectName:c[mode]
     const groups=new Map<string,string>()
     if(mode!=='project')for(const g of mode==='scenario'?scenarios:assetTypes)groups.set(g,g)
-    else for(const c of all)groups.set(c.project,c.projectName+(c.record?' · Git':''))
+    else for(const c of all)groups.set(c.project,c.projectName)
     const label=modes.find(x=>x[0]===mode)![1]
     choose.setAttribute('aria-label','筛选'+label)
     choose.replaceChildren(new Option('全部'+label,''))
@@ -284,7 +311,7 @@ export function workspace(host:HTMLElement,rail:HTMLElement,options:Options,gitO
     const n=selected.reduce((total,[,entries])=>total+entries.length,0)
     const total=[...counts.values()].reduce((a,b)=>a+b,0)
     count.textContent=n+' 条'
-    clear.hidden=!(section||selection||(!gitOnly&&origin)||options.input.value)
+    clear.hidden=!(section||selection||(!indexOnly&&origin)||options.input.value)
     for(const [name,button] of buttonsBySection){
       const size=name?counts.get(name)??0:total
       button.lastElementChild!.textContent=String(size)
@@ -297,10 +324,10 @@ export function workspace(host:HTMLElement,rail:HTMLElement,options:Options,gitO
     more.hidden=selected.length<=groupLimit
     if(!n){
       const empty=make('div','','catalog-empty')
-      const onlyGit=origin==='git'&&!snapshot().length
-      empty.append(options.icon(onlyGit?'cloud':'search'),make('h3',onlyGit?(unavailableNow()?'暂时无法读取 GitHub 索引':refresh.disabled?'正在读取 GitHub 索引…':'还没有公开的 Git 记录'):'没有匹配的条目'))
-      empty.append(make('p',onlyGit?'你仍然可以浏览站内文章、项目和工具。':'试试其他关键词，或清空筛选重新选择。'))
-      if(onlyGit){
+      const noIndex=indexOnly&&!snapshot().length
+      empty.append(options.icon(noIndex?'cloud':'search'),make('h3',noIndex?(unavailableNow()?'暂时无法读取本站索引':refresh.disabled?'正在读取本站索引…':'暂无公开记录'):'没有匹配的条目'))
+      empty.append(make('p',noIndex?'你仍然可以浏览站内文章、项目和工具。':'试试其他关键词，或清空筛选重新选择。'))
+      if(noIndex){
         const retry=make('button','重新读取')
         retry.disabled=refresh.disabled
         retry.onclick=()=>refresh.click()
@@ -338,8 +365,7 @@ export function workspace(host:HTMLElement,rail:HTMLElement,options:Options,gitO
   }
   function update(){
     if(!wrap.isConnected)return
-    const remote=snapshot().map(remoteCard)
-    all=[...remote,...local].map(c=>({...c,terms:searchable(c)}))
+    all=mergeCards(local,indexOnly)
     if(mode==='project'&&selection&&!all.some(c=>c.project===selection))selection=''
     render()
   }
@@ -348,11 +374,11 @@ export function workspace(host:HTMLElement,rail:HTMLElement,options:Options,gitO
   choose.onchange=()=>{selection=choose.value;reset()}
   async function load(force=false){
     refresh.disabled=true
-    hint.textContent='正在读取 Git 公开记录…'
+    hint.textContent='正在读取本站索引…'
     await (force?refreshRecords():ready())
     if(!wrap.isConnected)return
     refresh.disabled=false
-    hint.textContent=unavailableNow()?'Git 索引暂不可用':'Git 公开 · '+snapshot().length+' 条'
+    hint.textContent=unavailableNow()?(indexOnly?'暂时无法读取本站索引':'索引暂不可用，仍可浏览站内资料'):'公开索引 · '+snapshot().length+' 条'
     update()
   }
   refresh.onclick=()=>{void load(true)}
@@ -360,18 +386,16 @@ export function workspace(host:HTMLElement,rail:HTMLElement,options:Options,gitO
   void load()
   return reset
 }
-export function searchRecords(parent:HTMLElement,search:string,options:Options){
+export function searchRecords(parent:HTMLElement,search:string,options:Options,shown:Set<string>){
   const section=make('section','','record-results')
   parent.append(section)
   const term=words(search)
   void ready().then(()=>{
     if(!section.isConnected)return
-    const list=snapshot().map(remoteCard).filter(c=>{
-      const text=searchable(c)
-      return term.every(w=>text.includes(w))
-    })
+    const list=mergeCards(builtIn(options.pages,options.items),true).filter(c=>
+      !shown.has(c.article?.url??c.item?.url??'') && term.every(w=>c.terms.includes(w)))
     if(!list.length)return
-    section.append(make('h2','Git 公开记录 · '+list.length))
+    section.append(make('h2','更多匹配项 · '+list.length))
     let cursor=0
     const button=make('button','查看更多记录','catalog-more')
     function append(){

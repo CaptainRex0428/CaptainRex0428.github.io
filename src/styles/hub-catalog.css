@@ -24,8 +24,10 @@
 .catalog-group[open] summary svg{transform:rotate(90deg)}
 .catalog-group summary small{font:13px var(--font-mono);margin-left:auto;color:var(--text-secondary)}
 .catalog-cards{background:#0f0f16}
-.catalog-row{border-top:1px solid var(--bg-border)}
-.catalog-hit{width:100%;justify-content:flex-start;text-align:left;gap:16px;padding:15px 18px;color:var(--text-primary)}
+.catalog-row{display:flex;align-items:center;border-top:1px solid var(--bg-border)}
+.catalog-detail{flex:none;margin-right:12px;color:var(--accent-light);font-size:12px}
+.catalog-detail:hover{text-decoration:underline}
+.catalog-hit{width:100%;min-width:0;justify-content:flex-start;text-align:left;gap:16px;padding:15px 18px;color:var(--text-primary)}
 .catalog-media{overflow:hidden;display:grid;place-items:center;flex:none;width:90px;height:62px;background:var(--bg-elevated-2);color:var(--accent-light);border-radius:6px}
 .catalog-media svg{width:24px;height:24px;stroke-width:1.5}
 .catalog-media img{object-fit:cover;width:100%;height:100%}

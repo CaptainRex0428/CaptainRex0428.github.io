@@ -1,8 +1,8 @@
-// The public Sync branch is an untrusted input. No local data or queries go into the request.
-const remote = 'https://raw.githubusercontent.com/CaptainRex0428/CaptainRex0428.github.io/refs/heads/codex/knowledge/hub/index.json'
-export const sections=['灵感库','项目库','知识库','经验库','工作流库','AI 能力库','工具库','参考资源库','作品与案例库','管理方法库'] as const
-export const scenarios=['基础能力','设计与创作','数字艺术与技术','工程与开发','影音与自媒体','教学与研究','机构与管理','简历与求职'] as const
-export const assetTypes=['项目与组合','知识与规范','AI 能力','工程实现','工具与模型','来源与参考','待核实来源'] as const
+// Read the site's own published index. Browser-only data never leaves this page.
+export const hubIndexUrl = '/hub/index.json'
+import { siteProject } from '../data/hub-identity.mjs'
+import { sections, scenarios, assetTypes } from '../data/hub-categories.mjs'
+export { sections, scenarios, assetTypes }
 export const noteKinds={decision:'决策',progress:'进度',fix:'修复',test:'测试',blocker:'待解决'}
 export const assetKinds={skill:'Skill',agent:'Agent',plugin:'插件'}
 type Note={type:'note';eventId:string;kind:keyof typeof noteKinds;summary:string;evidence:string[]}
@@ -14,6 +14,9 @@ type Knowledge={
   validation:'verified'|'adopted';visibility:'public';level:'reviewed'|'reusable';createdAt:string
 }
 export type RecordRow={id:string;projectId:string;entry:Note|Asset|Knowledge}
+export function nativeKey(row:RecordRow){
+  return row.projectId===siteProject&&row.entry.type==='knowledge'?row.entry.knowledgeId:undefined
+}
 const hex=(s:unknown)=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s)
 const sensitive=/(?:password|passwd|api[-_ ]?key|authorization|secret|token|cookie|密码|密钥|令牌)\s*[:=：]|\bbearer\s+\S+|-----BEGIN |\\|[a-z]:\/(?!\/)|(?:^|[\s"'(=：，。])\/|\/(?:Users|home|etc|root|var|tmp|private|mnt)\/|[\w.+-]+@[\w.-]+\.\w+|1[3-9]\d{9}|(?:sk-|gh[pousr]_|github_pat_)[\w-]{8,}|[\x00-\x09\x0b-\x1f\x7f\u202a-\u202e\u2066-\u2069]|<\/?(?:script|iframe|img|svg|style|form|object|embed|meta|html|link|a)\b/i
 const identifier=(s:unknown)=>typeof s==='string'&&/^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(s)&&!sensitive.test(s)
@@ -31,7 +34,7 @@ function validSource(s:string){
       &&!/(^|\.)(localhost|internal|local|lan|invalid)$/.test(u.hostname)
   }catch{return false}
 }
-function publishable(e:RecordRow['entry']){
+export function publishable(e:RecordRow['entry']){
   if(!e||typeof e!=='object')return false
   if(e.type==='knowledge'){
     return fields(e,'type,knowledgeId,version,supersedes,title,summary,section,scenario,assetType,body,source,related,capabilities,validation,visibility,level,createdAt')
@@ -55,7 +58,7 @@ async function matchesId({projectId,entry,id}:RecordRow){
   const hash=await crypto.subtle.digest('SHA-256',bytes)
   return id===Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('')
 }
-async function approved(data:{schema:number,items:RecordRow[]}){
+export async function approved(data:{schema:number,items:RecordRow[]}){
   if(data?.schema!==1||!Array.isArray(data.items)||data.items.length>5000||!fields(data,'schema,items'))throw Error('invalid')
   const versions=new Map<string,Map<number,string>>(), latest=new Map<string,RecordRow>()
   const events=new Set<string>(), eligible:RecordRow[]=[]
@@ -99,7 +102,7 @@ async function approved(data:{schema:number,items:RecordRow[]}){
   return eligible
 }
 async function loadIndex(){
-  const response=await fetch(remote,{signal:AbortSignal.timeout(10000),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'})
+  const response=await fetch(hubIndexUrl,{signal:AbortSignal.timeout(10000),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'})
   if(!response.ok||!response.body)throw Error('network')
   const reader=response.body.getReader()
   const decoder=new TextDecoder('utf-8',{fatal:true})
@@ -141,12 +144,12 @@ export function summaryLink(parent:HTMLElement){
   anchor.href='#public'
   const detail=document.createElement('small')
   const heading=document.createElement('b')
-  heading.textContent='公开记录'
+  heading.textContent='公开索引'
   const action=document.createElement('span')
   action.textContent='浏览 →'
   anchor.append(heading,detail,action)
   parent.append(anchor)
   void ready().then(()=>{
-    detail.textContent=unavailable?'暂时无法读取 GitHub':rows.length?new Set(rows.map(r=>r.projectId)).size+' 个项目 · '+rows.length+' 条记录':'还没有公开的 Git 记录'
+    detail.textContent=unavailable?'暂时无法读取本站索引':rows.length?rows.length+' 条公开资料':'暂无公开记录'
   })
 }
