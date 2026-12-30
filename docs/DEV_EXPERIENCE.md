@@ -74,3 +74,10 @@
 - **根因**　本项目的 Astro 编译器处理 `template` 中的动态列表时，在列表作用域外又生成了引用循环变量的节点。
 - **修法**　改用带 `hidden` 的普通容器。由 Astro 转义输出记录，浏览器只按当前构建的内容指纹匹配专页，链接由静态路由生成。
 - **边界**　针对当前编译器和模板写法。空集合和带样例的集合都应跑一次正式构建，查看入口、专页和公开索引，不能只检查其中一项。
+
+## EX-011 | Hub offline snapshots
+
+- Symptom: saving the Hub HTML and public index alone leaves the graph and most article bodies unavailable offline.
+- Cause: the reader fetches non-embedded articles on demand and imports the graph as a separate module. Astro assigns asset names at build time.
+- Fix: npm run build runs scripts/hub-offline.mjs against that build's dist. It follows Hub documents, reader content, images, styles, fonts and module imports. The schema 1 manifest at /hub/offline-manifest.json lists sorted URL paths, byte sizes and SHA-256 digests. Its version hashes JSON.stringify(files). The gzip stream at /hub/offline-bundle.bin contains file bytes in that order. Verify the bundle and every slice before activation.
+- Scope: local public assets only. External links, unrelated pages and raw input records stay out. Check new runtime fetches and preload conventions against scripts/hub-offline.test.mjs whenever the reader changes. Run node --test scripts/hub-index.test.mjs scripts/hub-offline.test.mjs after a normal build.

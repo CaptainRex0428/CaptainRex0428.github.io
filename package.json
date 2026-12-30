@@ -8,7 +8,8 @@
     "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "postbuild": "node scripts/hub-offline.mjs"
   },
   "dependencies": {
     "astro": "^4.16.19",
@@ -19,7 +20,9 @@
   },
   "devDependencies": {
     "@astrojs/mdx": "^3.1.0",
+    "es-module-lexer": "1.7.0",
     "katex": "^0.19.1",
+    "parse5": "7.3.0",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0"
   }
