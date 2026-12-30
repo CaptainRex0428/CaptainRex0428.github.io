@@ -3,8 +3,11 @@ import '@/styles/global.css';
 import 'katex/dist/katex.min.css';
 import '@/styles/hub.css';
 import Articles from '@/components/hub/Articles.astro';
+import {publishedPages} from '@/data/hub-docs'
+import {pagePath} from '@/data/hub-manual.mjs'
 import { items } from '@/data/hub';
 
+const documents = await publishedPages(Astro.site!)
 const icons = {
   cloud: 'M6 18a4 4 0 0 1-.9-7.9 6.7 6.7 0 0 1 13.1-.8A4.4 4.4 0 0 1 18 18ZM9 13l2 2 4-4',
   workflow: 'M3 3h7v7H3zM14 14h7v7h-7zM10 6h7v5M14 18H6v-5',
@@ -163,6 +166,13 @@ const icons = {
     </form>
   </dialog>
   <div id="toast" role="status"></div>
+  <div hidden id="hub-documents">
+    {documents.map(p=>
+      <a href={pagePath(p.slug)} data-row={JSON.stringify(p.row)} data-kind={p.kind}
+        data-built-in={!p.slug.startsWith('sync-')?'true':'false'}>
+        {p.row.entry.body.endsWith('\n'+p.body)?'':p.body}
+      </a>)}
+  </div>
   <script>import '@/scripts/hub';</script>
 </body>
 </html>

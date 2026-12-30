@@ -126,3 +126,34 @@ npm run preview      # 抽查新页面 200、图片可加载
 ```
 
 移动端 390px 要确认 `document.documentElement.scrollWidth === clientWidth`（长 URL、宽表格、长代码行是最常见的撑破来源）。
+
+## 只在知识库展示，或另外推荐到首页
+
+### 录入一篇完整内容
+
+在 `src/hub/documents/<slug>/` 放两份文件。可以参考 `src/hub/examples/` 下的四组样例。正式资料用自己的编号、首次发布时间、正文和审核结果。样例时间只为测试，不能沿用。目录名用小写英文开头，限小写字母、数字和连字符，最长 60 个字符。保留 `sync-` 前缀给同步记录。
+
+- `meta.json` 记录标题、摘要、形式、分类和发布状态。只有 `published: true` 且 `visibility: "public"` 才会进入构建，验证状态还须为 `verified` 或 `adopted`。两个公开字段缺一即跳过该目录。新资料先保持草稿，逐条确认正文、展示权、来源和关联。
+- `body.md` 存放全文，UTF-8，单文件最多 2 MiB。正文支持二级与三级标题、短横线列表、代码围栏和段落。HTML 按文字显示，不加载外部脚本或插件。
+- `kind` 可选 `prompt`（整段复制）、`article`（文章）、`solution`（完整解决方案）或 `render`（交互演示）。交互演示需额外指定 `renderer: "eye"`，使用站内审核过的眼球高光对照组件。新增组件须由开发者在构建代码中明确注册，不能把脚本或网址写进 renderer。
+- `createdAt` 使用首次公开时间的 UTC ISO 字符串。`section`、`scenario` 和 `assetType` 的可选值在 `src/data/hub-categories.mjs`。知识编号为 `hub-<slug>`。`related` 可填同项目的知识编号，`capabilities` 可填能力编号。只有找到对应专页时，页尾才提供跳转。
+- 首页推荐用 `home: true` 单独开启，省略或设为 `false` 都不展示。首页卡片直接链接专页，正文无需复制到博客。同步条目不能直接开启首页推荐。
+- **静态网站上不推荐到首页的公开专页，知道网址的人仍能阅读。** 这个仓库也是公开的，私有文档、受限源码、客户素材和密钥都应保留在获准使用的私有存储中，不要提交到本站。
+
+构建后，在 `/hub/` 的「全部形式」里选一种形式。输入标题、编号或正文中的词，再点卡片。全文链接固定为 `/hub/pages/<slug>/`。网站原生内容以当前快照加入 `/hub/index.json`。超出索引的 6000 字符限制或包含无法按交换格式表示的代码时，保留原文和永久链接，索引只写摘要、内容指纹和能容纳的目录。交换文件不能代替完整建站目录。
+
+### 已有同步记录如何展示
+
+同步知识正文第一行只写一个标志，下一行开始写内容。使用 `[hub:prompt]`、`[hub:article]`、`[hub:solution]` 或 `[hub:render:eye]`。现有公开范围、正文校验和版本规则不变。未标注、标志未知或没有正文时沿用原记录详情。每次构建为最新获准版本生成 `/hub/pages/sync-<内容指纹>/`，换版后从索引重新进入。需要稳定的对外长文链接时用上面的站内专页。
+
+### 本机演示和验收
+
+在 PowerShell 的仓库根目录执行，示例只生成到独立的缓存目录。
+
+```powershell
+$env:HUB_DEMO='1'
+try { npm run build -- --outDir .cache/hub-demo } finally { Remove-Item Env:HUB_DEMO }
+npm run preview -- --outDir .cache/hub-demo --host 127.0.0.1 --port 45287
+```
+
+打开 `http://127.0.0.1:45287/hub/pages/demo-eye/`，拖动光源、调整粗糙度并重置。页尾能打开文章、方案和提示词。回到工作台，按展示形式筛选，在搜索栏输入方案编号复查。执行 `npm run build` 和 `node --test scripts/hub-index.test.mjs` 核验正式输出。持续集成禁用样例，发布目录只用 `dist`。

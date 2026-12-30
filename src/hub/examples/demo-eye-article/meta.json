@@ -1,0 +1,18 @@
+{
+  "kind": "article",
+  "title": "眼睛有了亮点，为什么还显得呆？",
+  "summary": "把角色固定在画面里，只移动灯光。看高光有没有随着亮面一起变化，就能发现一类常见的错觉。",
+  "published": true,
+  "visibility": "public",
+  "home": false,
+  "validation": "verified",
+  "createdAt": "2000-01-01T00:00:00.000Z",
+  "section": "知识库",
+  "scenario": "数字艺术与技术",
+  "assetType": "知识与规范",
+  "related": [
+    "hub-demo-eye",
+    "hub-demo-eye-solution",
+    "hub-demo-eye-prompt"
+  ]
+}

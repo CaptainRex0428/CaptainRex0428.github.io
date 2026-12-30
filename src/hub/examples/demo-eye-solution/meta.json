@@ -1,0 +1,18 @@
+{
+  "kind": "solution",
+  "title": "两种眼球高光方案怎么选",
+  "summary": "同样要给眼球加一个亮点，单幅插画和可移动的灯光需要不同的控制方式。",
+  "published": true,
+  "visibility": "public",
+  "home": false,
+  "validation": "verified",
+  "createdAt": "2000-01-01T00:00:00.000Z",
+  "section": "知识库",
+  "scenario": "数字艺术与技术",
+  "assetType": "工程实现",
+  "related": [
+    "hub-demo-eye",
+    "hub-demo-eye-article",
+    "hub-demo-eye-prompt"
+  ]
+}

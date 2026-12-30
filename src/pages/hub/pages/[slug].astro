@@ -1,0 +1,118 @@
+---
+import '@/styles/global.css'
+import '@/styles/hub-page.css'
+import {demo,publishedPages} from '@/data/hub-docs'
+import {pagePath} from '@/data/hub-manual.mjs'
+import {formatLabels,splitBlocks} from '@/scripts/hub-presentation.mjs'
+
+export async function getStaticPaths() {
+  const pages = await publishedPages(new URL(import.meta.env.SITE))
+  return pages.map(page=>{
+    const related = pages.filter(p=>p.row.projectId===page.row.projectId &&
+      page.row.entry.related.includes(p.row.entry.knowledgeId))
+    return {params:{slug:page.slug},props:{page,related}}
+  })
+}
+const {page,related} = Astro.props
+const {kind,body,row} = page
+const e = row.entry
+const blocks = kind==='prompt'?[]:splitBlocks(body)
+const headings = blocks.map((block,i)=>({...block,i})).filter(b=>b.type==='h2'||b.type==='h3')
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>{e.title} | CaptainRex</title>
+    <meta name="description" content={e.summary}/>
+    <link rel="icon" href="/favicon.svg"/>
+  </head>
+  <body class="hub-page">
+    <header>
+      <a href="/hub/"><img src="/favicon.svg" width="28" height="28" alt=""/>CaptainRex</a>
+      <a href="/hub/#public">← 返回知识库</a>
+    </header>
+    <main>
+      <article>
+        <div class="caption"><b>{formatLabels[kind]}</b><span>{e.scenario}</span>
+          {demo && page.slug.startsWith('demo-') ? <span>本地样例</span> : <time datetime={e.createdAt}>{e.createdAt.slice(0,10)}</time>}
+        </div>
+        <h1>{e.title}</h1>
+        <p class="standfirst">{e.summary}</p>
+        {kind==='render' && <section id="eye" aria-label="眼球高光对比">
+          <div class="surfaces">
+            {['固定光斑','球面高光'].map((label,i)=><figure>
+              <canvas width="384" height="300" aria-label={label} role="img"></canvas>
+              <figcaption><b>{i?'B':'A'}</b>{label}</figcaption>
+            </figure>)}
+          </div>
+          <div class="controls">
+            <label>光源角度<output id="degrees" for="angle">36°</output><input id="angle" type="range" min="-70" max="70" value="36"/></label>
+            <label>粗糙度<output id="factor" for="rough">0.13</output><input id="rough" type="range" min="6" max="60" value="13"/></label>
+            <button id="reset">重置</button>
+          </div>
+          <noscript>请启用 JavaScript 来调整光源和粗糙度。</noscript>
+        </section>}
+        {kind==='prompt' && <div class="prompt">
+          <pre id="prompt">{body}</pre><button id="copy">复制提示词</button>
+          <span role="status" aria-live="polite"></span>
+        </div>}
+        {blocks.map((b,i)=>b.type==='h2'?<h2 id={'p'+i}>{b.text}</h2>:
+          b.type==='h3'?<h3 id={'p'+i}>{b.text}</h3>:
+          b.type==='ul'?<ul>{b.items.map(t=><li>{t}</li>)}</ul>:
+          b.type==='code'?<pre><code>{b.text}</code></pre>:<p>{b.text}</p>)}
+        {page.slug.startsWith('sync-') && e.source && <p class="details">来源　{e.source}</p>}
+        {related.length>0 && <footer>
+          <strong>继续阅读</strong>
+          {related.map(p=><a href={pagePath(p.slug)}><span>{formatLabels[p.kind]}</span>{p.row.entry.title}<b>→</b></a>)}
+        </footer>}
+      </article>
+      <aside>
+        {headings.length>0 && <nav aria-label="本页目录">
+          <strong>本页目录</strong>
+          {headings.map(h=><a href={'#p'+h.i} class:list={{nested:h.type==='h3'}}>{h.text}</a>)}
+        </nav>}
+        <dl>
+          <dt>知识编号</dt><dd>{e.knowledgeId}</dd>
+          <dt>所属板块</dt><dd>{e.section}</dd>
+          <dt>资产类型</dt><dd>{e.assetType}</dd>
+          {e.capabilities.length>0 && <><dt>相关能力</dt><dd>{e.capabilities.join(' · ')}</dd></>}
+        </dl>
+      </aside>
+    </main>
+    <script>
+      import {drawEye} from '@/scripts/hub-eye.mjs'
+      const copy = document.querySelector<HTMLButtonElement>('#copy')
+      if(copy) copy.onclick = async ()=>{
+        const status = document.querySelector('[role="status"]')!
+        try {
+          await navigator.clipboard.writeText(document.querySelector('#prompt')!.textContent!)
+          status.textContent='已复制'
+        } catch { status.textContent='浏览器未能复制。请选中提示词后手动复制。' }
+      }
+      const panel = document.querySelector('#eye')
+      if(panel) {
+        const angle = panel.querySelector<HTMLInputElement>('#angle')!
+        const rough = panel.querySelector<HTMLInputElement>('#rough')!
+        let frame = 0
+        function repaint() {
+          cancelAnimationFrame(frame)
+          frame = requestAnimationFrame(()=>{
+            const degrees=Number(angle.value), r=Number(rough.value)/100
+            document.querySelector('#degrees')!.textContent = degrees+'°'
+            document.querySelector('#factor')!.textContent = r.toFixed(2)
+            document.querySelectorAll('#eye canvas').forEach((canvas,i)=>drawEye(canvas,degrees,r,i===1))
+          })
+        }
+        angle.oninput = rough.oninput = repaint
+        panel.querySelector<HTMLButtonElement>('#reset')!.onclick=()=>{
+          angle.value=angle.defaultValue
+          rough.value=rough.defaultValue
+          repaint()
+        }
+        repaint()
+      }
+    </script>
+  </body>
+</html>

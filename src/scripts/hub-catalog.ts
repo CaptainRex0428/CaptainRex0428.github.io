@@ -1,3 +1,4 @@
+import {formatLabels} from './hub-presentation.mjs'
 import { category } from '../data/hub-categories.mjs'
 import type { HubItem } from '../data/hub'
 import { nativeKey, hubIndexUrl, sections, scenarios, assetTypes, assetKinds, noteKinds, snapshot, ready, refreshRecords, unavailableNow, type RecordRow } from './hub-public'
@@ -7,7 +8,7 @@ type Page={id:string;title:string;description:string;tags:string[];date:string;u
 type Card={
   id:string; title:string; summary:string; project:string; projectName:string; section:string; scenario:string
   assetType:string; badge:string; origin:string; icon:string; image?:string; stamp?:string; terms:string
-  article?:Page; item?:HubItem; record?:RecordRow
+  format?:string;pageUrl?:string;article?:Page; item?:HubItem; record?:RecordRow
 }
 type Options={
   pages:Page[];items:HubItem[];open:(item:HubItem)=>void;graph:(id:string,label:string)=>HTMLButtonElement
@@ -62,13 +63,20 @@ function builtIn(pages:Page[],items:HubItem[]):Card[]{
   return list
 }
 
+// Link only to a page emitted by the same build with the exact verified content ID.
+// A later remote change never supplies a URL, markup or component to this mapping.
+const docs = new Map(Array.from(document.querySelectorAll<HTMLAnchorElement>('#hub-documents a'), a=>{
+  const row:RecordRow=JSON.parse(a.dataset.row!)
+  return [row.id,{row,kind:a.dataset.kind!,path:a.getAttribute('href')!,builtIn:a.dataset.builtIn==='true',terms:a.textContent}] as const
+}))
 function remoteCard(row:RecordRow):Card{
   const {entry:e,projectId}=row
+  const page=docs.get(row.id)
   const common={project:'public:'+projectId,projectName:projectId,origin:indexOrigin,record:row}
   if(e.type==='knowledge')return {...common,id:knowledgeKey(projectId,e.knowledgeId),title:e.title,summary:e.summary,
-    section:e.section,scenario:e.scenario,assetType:e.assetType,badge:nativeKey(row)?'本站收录':e.validation==='adopted'?'采用中':'已验证',
+    section:e.section,scenario:e.scenario,assetType:e.assetType,format:page?.kind,pageUrl:page?.path,badge:page?formatLabels[page.kind as keyof typeof formatLabels]:nativeKey(row)?'本站收录':e.validation==='adopted'?'采用中':'已验证',
     icon:iconSet[sections.indexOf(e.section)],stamp:'v'+e.version,
-    terms:[e.knowledgeId,e.source,e.body,e.createdAt,e.level==='reusable'?'可复用':'已审核',e.related.join(' '),e.capabilities.join(' ')].join(' ')}
+    terms:[e.knowledgeId,e.source,e.body,page?.terms,e.createdAt,e.level==='reusable'?'可复用':'已审核',e.related.join(' '),e.capabilities.join(' ')].join(' ')}
   if(e.type==='asset')return {...common,id:'asset:'+row.id,title:e.id,summary:assetKinds[e.kind]+' · 公开资源快照',
     section:sections[5],scenario:scenarios[0],assetType:assetTypes[2],badge:assetKinds[e.kind],icon:e.kind==='plugin'?'plugin':'skill',
     stamp:e.version??'',terms:e.digest}
@@ -98,7 +106,8 @@ export function openRecord(row:RecordRow,options:Options){
   }
   if(e.type==='knowledge'){
     content.append(make('p',e.summary,'record-summary'))
-    if(e.body)content.append(make('div',e.body,'record-body'))
+    if(item.pageUrl)content.append(link(item.pageUrl,'打开'+item.badge+' →'))
+    else if(e.body)content.append(make('div',e.body,'record-body'))
     field('版本','v'+e.version+' · '+item.badge+' · '+(e.level==='reusable'?'可复用':'已审核'))
     field('记录时间',e.createdAt.slice(0,10)+' UTC')
     field('分类',[e.section,e.scenario,e.assetType].join(' / '))
@@ -151,8 +160,8 @@ export function openRecord(row:RecordRow,options:Options){
 function card(c:Card,options:Options,usedImages?:Set<string>){
   const line=make('div','','catalog-row')
   line.dataset.entry=c.id
-  const hit=c.article?link('#read/'+encodeURIComponent(c.article.id),''):make('button')
-  if(c.record&&!c.article&&!c.item)hit.onclick=()=>openRecord(c.record!,options)
+  const hit=c.pageUrl?link(c.pageUrl,''):c.article?link('#read/'+encodeURIComponent(c.article.id),''):make('button')
+  if(c.record&&!c.article&&!c.item&&!c.pageUrl)hit.onclick=()=>openRecord(c.record!,options)
   if(c.item)hit.onclick=()=>options.open(c.item!)
   hit.className='catalog-hit'
   const cover=make('span','','catalog-media')
@@ -168,16 +177,16 @@ function card(c:Card,options:Options,usedImages?:Set<string>){
   const copy=make('span','','catalog-text')
   const title=make('strong',c.title)
   const info=make('small')
-  if(c.record&&!c.article&&!c.item)info.append(make('b',indexOrigin))
+  if(c.record&&!c.article&&!c.item&&!c.pageUrl)info.append(make('b',indexOrigin))
   info.append(make('span',c.badge),make('span',c.section))
-  if(c.stamp)info.append(make('span',c.stamp))
+  if(c.stamp&&!c.pageUrl)info.append(make('span',c.stamp))
   if(c.item)info.append(make('span',c.origin))
   copy.append(title)
   if(c.summary)copy.append(make('span',c.summary,'catalog-excerpt'))
   copy.append(info)
   hit.append(cover,copy)
   line.append(hit)
-  if(c.record&&(c.article||c.item)){
+  if(c.record&&(c.article||c.item||c.pageUrl)){
     const detail=make('button','索引详情','catalog-detail')
     detail.setAttribute('aria-label','查看索引详情 · '+c.title)
     detail.onclick=()=>openRecord(c.record!,options)
@@ -209,6 +218,9 @@ function mergeCards(local:Card[],indexOnly:boolean){
     cards.push({...native,terms:native.terms+' '+searchable(indexed),record:indexOnly?row:undefined})
   }
   for(const row of records.values())extra.push(remoteCard(row))
+  if(!indexOnly)for(const {row,builtIn} of docs.values()){
+    if(builtIn && !records.has(nativeKey(row)!))extra.push({...remoteCard(row),record:undefined})
+  }
   return [...extra,...cards].map(c=>({...c,terms:searchable(c)}))
 }
 
@@ -242,16 +254,22 @@ export function workspace(host:HTMLElement,rail:HTMLElement,options:Options,inde
   source.add(new Option('全部来源',''))
   source.add(new Option('站内文章','article'))
   source.add(new Option('资源与参考','item'))
+  source.add(new Option('知识库专页','page'))
   source.add(new Option('其他公开记录','extra'))
+  const format=make('select')
+  format.setAttribute('aria-label','筛选展示形式')
+  format.add(new Option('全部形式',''))
+  for(const [id,label] of Object.entries(formatLabels))format.add(new Option(label,id))
+  format.add(new Option('其他记录','other'))
   const count=make('small','','catalog-count')
   count.setAttribute('role','status')
   const browse=make('select','','catalog-mobile')
   browse.setAttribute('aria-label','选择板块')
   const clear=make('button','清空筛选','catalog-reset')
-  clear.onclick=()=>{section='';selection='';origin='';options.input.value='';reset()}
+  clear.onclick=()=>{format.value='';section='';selection='';origin='';options.input.value='';reset()}
   bar.append(choose,browse)
   if(!indexOnly)bar.append(source)
-  bar.append(count,clear)
+  bar.append(format,count,clear)
   const board=make('div','','catalog-groups')
   const more=make('button','查看更多分组','catalog-more')
   more.onclick=()=>{groupLimit+=12;render()}
@@ -285,7 +303,11 @@ export function workspace(host:HTMLElement,rail:HTMLElement,options:Options,inde
     if(!wrap.isConnected)return
     const term=words(options.input.value)
     for(const [key,tab] of buttons)tab.setAttribute('aria-pressed',String(mode===key))
-    const pool=all.filter(c=>(!origin||origin===(c.article?'article':c.item?'item':'extra'))&&term.every(w=>c.terms.includes(w)))
+    const pool=all.filter(c=>{
+      const form=c.format??(c.article?'article':c.item&&c.item.id!=='restartengine'?'prompt':'other')
+      const kind=c.pageUrl?'page':c.article?'article':c.item?'item':'extra'
+      return (!format.value||format.value===form)&&(!origin||origin===kind)&&term.every(w=>c.terms.includes(w))
+    })
     const groupName=(c:Card)=>mode==='project'?c.projectName:c[mode]
     const groups=new Map<string,string>()
     if(mode!=='project')for(const g of mode==='scenario'?scenarios:assetTypes)groups.set(g,g)
@@ -311,7 +333,7 @@ export function workspace(host:HTMLElement,rail:HTMLElement,options:Options,inde
     const n=selected.reduce((total,[,entries])=>total+entries.length,0)
     const total=[...counts.values()].reduce((a,b)=>a+b,0)
     count.textContent=n+' 条'
-    clear.hidden=!(section||selection||(!indexOnly&&origin)||options.input.value)
+    clear.hidden=!(format.value||section||selection||(!indexOnly&&origin)||options.input.value)
     for(const [name,button] of buttonsBySection){
       const size=name?counts.get(name)??0:total
       button.lastElementChild!.textContent=String(size)
@@ -369,6 +391,7 @@ export function workspace(host:HTMLElement,rail:HTMLElement,options:Options,inde
     if(mode==='project'&&selection&&!all.some(c=>c.project===selection))selection=''
     render()
   }
+  format.onchange=()=>{selection='';reset()}
   source.onchange=()=>{origin=source.value;selection='';reset()}
   browse.onchange=()=>{section=browse.value;selection='';reset()}
   choose.onchange=()=>{selection=choose.value;reset()}
@@ -392,7 +415,7 @@ export function searchRecords(parent:HTMLElement,search:string,options:Options,s
   const term=words(search)
   void ready().then(()=>{
     if(!section.isConnected)return
-    const list=mergeCards(builtIn(options.pages,options.items),true).filter(c=>
+    const list=mergeCards(builtIn(options.pages,options.items),false).filter(c=>
       !shown.has(c.article?.url??c.item?.url??'') && term.every(w=>c.terms.includes(w)))
     if(!list.length)return
     section.append(make('h2','更多匹配项 · '+list.length))

@@ -88,9 +88,10 @@
   .catalog-tabs svg{display:none}
   .catalog-bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:14px 0}
   .catalog-bar select{width:100%;max-width:none;padding:8px}
-  .catalog-count{margin:0 8px;grid-area:2/2}
+  .catalog-count{margin:0;grid-area:3/1}
   [data-view=public] .catalog-count{grid-column:1;margin:0}
-  .catalog-reset{grid-area:2/2;justify-self:end;margin-right:2px}
+  [data-view=public] .catalog-bar select[aria-label="筛选展示形式"]{grid-column:1/-1}
+  .catalog-reset{grid-area:3/2;justify-self:end;margin-right:2px}
   .catalog-group summary{padding:11px 12px}
   .catalog-hit{padding:12px;gap:11px}
   .catalog-media{width:60px;height:54px}

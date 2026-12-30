@@ -4,6 +4,8 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {buildSync} from 'esbuild';
 import {mergePublic,siteCatalog} from '../src/data/hub-export.mjs';
+import {sources,localPages,syncPages} from '../src/data/hub-manual.mjs';
+import {parsePresentation,splitBlocks} from '../src/scripts/hub-presentation.mjs';
 import {siteProject} from '../src/data/hub-identity.mjs';
 
 // Load the same TS checks used by the browser and by the static Astro endpoint.
@@ -64,4 +66,60 @@ test('built page and index have the same set of published articles',async()=>{
   assert.deepEqual(actual.sort(),expected.sort());
   const extra=readFileSync('public/hub/entries.json','utf8');
   assert.equal(await mergePublic(data.items.filter(x=>x.projectId===siteProject),extra,approved,publishable),raw);
+});
+
+test('Hub format markers are explicit, local and data-only',()=>{
+  assert.equal(parsePresentation('plain'),null);
+  for(const body of [' [hub:prompt]\nraw','[hub:render:bad]\ntext','[hub:article]\n  ','x\n[hub:solution]\ny'])
+    assert.equal(parsePresentation(body),null);
+  for(const kind of ['article','prompt','solution','render:eye']){
+    const e=extra({body:'[hub:'+kind+']\n## Plain text'});
+    const page=syncPages([e])[0];
+    assert.equal(page.kind,kind.split(':')[0]);
+    assert.equal(page.slug,'sync-'+e.id);
+    assert.equal(page.home,false);
+  }
+  const text='<img src=x onerror=alert(1)>';
+  assert.deepEqual(splitBlocks('## Intro\n- One\n- Two\n```js\n'+text+'\n```'),[
+    {type:'h2',text:'Intro'},{type:'ul',items:['One','Two']},{type:'code',text}]);
+});
+
+test('standalone pages keep complete text, independent home selection and the public schema',async()=>{
+  const inputs=sources('src/hub/examples');
+  const pages=localPages(site,inputs,publishable);
+  assert.equal(pages.length,4);
+  assert.ok(pages.every(p=>!p.home&&p.row.entry.source===site+'/hub/pages/'+p.slug+'/'));
+  assert.equal((await approved(JSON.parse(await merge(pages.map(p=>p.row),[])))).length,4);
+  const input=inputs.find(p=>p.meta.kind==='article');
+  const pick=meta=>localPages(site,[{...input,meta:{...input.meta,...meta}}],publishable);
+  assert.equal(pick({home:true})[0].home,true);
+  assert.equal(pick({home:undefined})[0].home,false);
+  assert.equal(pick({home:true})[0].row.id,pick({home:false})[0].row.id);
+  for(const fields of [{published:false},{published:undefined},{visibility:'private'},{visibility:undefined}])
+    assert.equal(pick({home:true,...fields}).length,0);
+  for(const bad of [{home:'yes'},{kind:'render',renderer:'arbitrary'},{validation:'unverified'},{kind:'html'}])
+    assert.throws(()=>pick(bad));
+  const compile=body=>localPages(site,[{...input,body}],publishable)[0];
+  const long='## First\n'+('测试长文。'.repeat(1600));
+  const page=compile(long);
+  assert.equal(page.body,long);
+  assert.ok(page.row.entry.body.includes('First')&&page.row.entry.body.length<6000);
+  assert.notEqual(page.row.id,compile(long+'a').row.id);
+  assert.throws(()=>compile(long+'\npassword: private'));
+  assert.throws(()=>localPages(site,[input,input],publishable));
+  assert.throws(()=>localPages(site,[{...input,slug:'../unsafe'}],publishable));
+});
+
+test('the normal build excludes synthetic pages and has no implicit homepage link',()=>{
+  const source=sources('src/hub/documents');
+  const front=readFileSync('dist/index.html','utf8');
+  const hub=readFileSync('dist/hub/index.html','utf8');
+  for(const file of [front,hub,readFileSync('dist/hub/index.json','utf8')])
+    assert.doesNotMatch(file,/hub-demo-eye|hub\/pages\/demo-eye/);
+  for(const {slug,meta} of source){
+    const href='/hub/pages/'+slug+'/';
+    assert.equal(front.includes(href),meta.home===true);
+    assert.ok(hub.includes(href));
+    assert.ok(readFileSync('dist'+href+'index.html','utf8').includes('<article'));
+  }
 });

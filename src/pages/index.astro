@@ -1,4 +1,7 @@
 ---
+import {originals} from '@/data/hub-docs'
+import {formatLabels} from '@/scripts/hub-presentation.mjs'
+import {pagePath} from '@/data/hub-manual.mjs'
 import Base from '@/layouts/Base.astro';
 import Card from '@/components/Card.astro';
 import GameCard from '@/components/GameCard.astro';
@@ -8,6 +11,7 @@ import { formatDateShort } from '@/utils/formatDate';
 
 const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
+const recommendations = originals(Astro.site!).filter(p=>p.home);
 
 // 获取最新的 3 篇博客（按日期降序）
 const allPosts = await getCollection('blog', ({ data }) => {
@@ -83,6 +87,18 @@ const latestWorks = allWorks
       </div>
     </div>
   </section>
+  )}
+
+  {recommendations.length>0 && (
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title">精选阅读</h2>
+        <div class="grid grid-3 gap-6">
+          {recommendations.map(p=><Card href={pagePath(p.slug)} badge={formatLabels[p.kind]}
+            title={p.row.entry.title} description={p.row.entry.summary}/>)}
+        </div>
+      </div>
+    </section>
   )}
 
   <!-- Blog Preview -->
