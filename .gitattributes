@@ -1,2 +1,4 @@
 # Preserve the audited standalone build byte for byte on all platforms.
 /public/games/orbital-post/index.html -text
+/public/handbooks/sdc/** -text
+/src/assets/sdc/*.webp -text

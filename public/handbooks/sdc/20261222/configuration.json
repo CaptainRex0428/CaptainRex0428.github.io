@@ -1,0 +1,1464 @@
+{
+  "date": "2026-12-22",
+  "map": "/Game/Test/GT7Test/L_GT7_LookDev_Gray_ArtisticV2.L_GT7_LookDev_Gray_ArtisticV2",
+  "roles": {
+    "Role001": {
+      "mesh": "/Game/Players/Role001/Role001.Role001",
+      "toonCharacter": true,
+      "castShadow": true,
+      "roleSource": "Asset",
+      "sections": [
+        {
+          "section": 0,
+          "slot": 0,
+          "name": "MI_Role001_hair01",
+          "material": "/Game/Players/Role001/Materials/MI_Role001_hair01.MI_Role001_hair01",
+          "parent": "/GameMaterials/Material/Character/M_Player_Hair_PBR.M_Player_Hair_PBR",
+          "cast": true,
+          "toon": "Caster",
+          "excludeSelf": true
+        },
+        {
+          "section": 1,
+          "slot": 1,
+          "name": "MI_Role001_prop01",
+          "material": "/Game/Players/Role001/Materials/MI_Role001_prop01.MI_Role001_prop01",
+          "parent": "/GameMaterials/Material/Equipment/Core/M_Equipment_Common.M_Equipment_Common",
+          "cast": true,
+          "toon": "None",
+          "excludeSelf": false
+        },
+        {
+          "section": 2,
+          "slot": 2,
+          "name": "MI_Role001_prop02",
+          "material": "/Game/Players/Role001/Materials/MI_Role001_prop02.MI_Role001_prop02",
+          "parent": "/GameMaterials/Material/Equipment/Core/M_Equipment_Common.M_Equipment_Common",
+          "cast": true,
+          "toon": "None",
+          "excludeSelf": false
+        },
+        {
+          "section": 3,
+          "slot": 3,
+          "name": "MI_Role001_face01",
+          "material": "/Game/Players/Role001/Materials/MI_Role001_face01.MI_Role001_face01",
+          "parent": "/GameMaterials/Material/Character/M_Player_Skin_BSDF.M_Player_Skin_BSDF",
+          "cast": true,
+          "toon": "None",
+          "excludeSelf": true
+        },
+        {
+          "section": 4,
+          "slot": 4,
+          "name": "MI_Role001_eye01",
+          "material": "/Game/Players/Role001/Materials/MI_Role001_eye01.MI_Role001_eye01",
+          "parent": "/GameMaterials/Material/Character/M_Player_Eye_BSDF.M_Player_Eye_BSDF",
+          "cast": true,
+          "toon": "None",
+          "excludeSelf": false
+        },
+        {
+          "section": 5,
+          "slot": 5,
+          "name": "MI_Role001_body01",
+          "material": "/Game/Players/Role001/Materials/MI_Role001_body01.MI_Role001_body01",
+          "parent": "/GameMaterials/Material/Equipment/Core/M_Equipment_Common.M_Equipment_Common",
+          "cast": true,
+          "toon": "None",
+          "excludeSelf": false
+        },
+        {
+          "section": 6,
+          "slot": 6,
+          "name": "MI_Role001_body03",
+          "material": "/Game/Players/Role001/Materials/MI_Role001_body03.MI_Role001_body03",
+          "parent": "/GameMaterials/Material/Equipment/Core/M_Equipment_Common.M_Equipment_Common",
+          "cast": true,
+          "toon": "None",
+          "excludeSelf": false
+        },
+        {
+          "section": 7,
+          "slot": 7,
+          "name": "MI_Role001_skin01",
+          "material": "/Game/Players/Role001/Materials/MI_Role001_skin01.MI_Role001_skin01",
+          "parent": "/GameMaterials/Material/Character/M_Player_Skin_BSDF.M_Player_Skin_BSDF",
+          "cast": true,
+          "toon": "None",
+          "excludeSelf": false
+        }
+      ],
+      "camera": {
+        "head": [
+          [
+            -161.0375628404139,
+            106.47863101232218,
+            154.92114751830357
+          ],
+          [
+            5.723766460796753e-10,
+            -0.9519667029380798,
+            4.447384834289551
+          ]
+        ],
+        "bust": [
+          [
+            -181.0375628404139,
+            106.47863101232218,
+            136.92114751830357
+          ],
+          [
+            4.640791917420728e-10,
+            -0.8572748303413391,
+            4.0041728019714355
+          ]
+        ],
+        "waist": [
+          [
+            -213.0375628404139,
+            106.47863101232218,
+            122.92114751830357
+          ],
+          [
+            3.4525676761987256e-10,
+            -0.7395073175430298,
+            3.4533162117004395
+          ]
+        ],
+        "full": [
+          [
+            -286.0375628404139,
+            106.47863101232218,
+            87.5
+          ],
+          [
+            2.0002652312278713e-10,
+            -0.5629541873931885,
+            2.6281254291534424
+          ]
+        ],
+        "leg": [
+          [
+            -201.0375628404139,
+            106.47863101232218,
+            54.0
+          ],
+          [
+            3.838147022428018e-10,
+            -0.7796807885169983,
+            3.6411852836608887
+          ]
+        ],
+        "hair": [
+          [
+            -161.0375628404139,
+            106.47863101232218,
+            156.92114751830357
+          ],
+          [
+            5.723766460796753e-10,
+            -0.9519667029380798,
+            4.447384834289551
+          ]
+        ],
+        "face": [
+          [
+            -161.0375628404139,
+            106.47863101232218,
+            152.92114751830357
+          ],
+          [
+            5.723766460796753e-10,
+            -0.9519667029380798,
+            4.447384834289551
+          ]
+        ],
+        "eye": [
+          [
+            -161.0375628404139,
+            106.47863101232218,
+            154.62114751830356
+          ],
+          [
+            5.723766460796753e-10,
+            -0.9519667029380798,
+            4.447384834289551
+          ]
+        ],
+        "front": [
+          [
+            -161.0375628404139,
+            106.47863101232218,
+            154.92114751830357
+          ],
+          [
+            5.723766460796753e-10,
+            -0.9519667029380798,
+            4.447384834289551
+          ]
+        ],
+        "side": [
+          [
+            -161.0375628404139,
+            106.47863101232218,
+            154.92114751830357
+          ],
+          [
+            5.723766460796753e-10,
+            -0.9519667029380798,
+            4.447384834289551
+          ]
+        ],
+        "back": [
+          [
+            -161.0375628404139,
+            106.47863101232218,
+            154.92114751830357
+          ],
+          [
+            5.723766460796753e-10,
+            -0.9519667029380798,
+            4.447384834289551
+          ]
+        ],
+        "rim": [
+          [
+            -161.0375628404139,
+            106.47863101232218,
+            154.92114751830357
+          ],
+          [
+            5.723766460796753e-10,
+            -0.9519667029380798,
+            4.447384834289551
+          ]
+        ]
+      },
+      "characterMaterials": {
+        "MI_Role001_hair01": {
+          "parents": [
+            "/GameMaterials/Material/Character/M_Player_Hair_PBR.M_Player_Hair_PBR"
+          ],
+          "scalar": {
+            "Scatter": 0.6000000238418579,
+            "Specular": 1.0,
+            "Roughness": 0.1809999942779541,
+            "PixelDepthOffset": 0.019999999552965164,
+            "RootTipGradientPosition": 0.4000000059604645,
+            "RootTipGradientWidth": 0.20000000298023224,
+            "Variation": 0.0,
+            "VariationRandom": 0.05000000074505806,
+            "Brightness": 1.0,
+            "AOIntensity(UV0)": 0.20000000298023224,
+            "EdgeMaskDecrease": 0.5,
+            "ShadowIntensity": 0.0,
+            "Backlit": 0.30000001192092896,
+            "AOIntensity(UV1)": 0.5960000157356262,
+            "BacklitRoughness": 0.6104000210762024,
+            "HighlightShift": 0.0,
+            "HighlightStagger": 0.0
+          },
+          "vector": {
+            "TangentA": [
+              0.20000000298023224,
+              -2.115309953689575,
+              -0.25600001215934753,
+              0.0
+            ],
+            "TangentB": [
+              -1.189816951751709,
+              -10.680047988891602,
+              0.5310660004615784,
+              0.0
+            ],
+            "Tangent": [
+              0.0,
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "RootColor": [
+              1.0,
+              0.5260419845581055,
+              0.5923780202865601,
+              1.0
+            ],
+            "TipColor": [
+              1.0,
+              0.5260419845581055,
+              0.5923780202865601,
+              1.0
+            ]
+          },
+          "texture": {
+            "Feature": "/Game/Players/Role001/Materials/T_Role001_hair01_Ao.T_Role001_hair01_Ao",
+            "Attr": "/Game/Players/Role001/Materials/T_Role001_hair01_Attr.T_Role001_hair01_Attr"
+          },
+          "static_switch": {}
+        },
+        "MI_Role001_face01": {
+          "parents": [
+            "/GameMaterials/Material/Character/M_Player_Skin_BSDF.M_Player_Skin_BSDF"
+          ],
+          "scalar": {
+            "Specular": 0.5,
+            "Roughness": 0.6000000238418579,
+            "DeepScatter": 10.0,
+            "CurvatureDecrease": 10.0,
+            "NormalIntansity": 1.0,
+            "FaceSpecularIntensity": 0.10177499800920486,
+            "FaceSpecularViewStrength": -0.20880000293254852,
+            "FaceSpecularMaxUVOffset": 1.0,
+            "BaseColorScale": 1.0,
+            "SkinScatterDistanceScale": 1.0,
+            "FadeAmount": 0.0
+          },
+          "vector": {
+            "SubsurfaceColor": [
+              1.0,
+              0.5238249897956848,
+              0.6156430244445801,
+              1.0
+            ]
+          },
+          "texture": {
+            "Attr": "/GameMaterials/BaseTexture/T_Default_RMOH.T_Default_RMOH",
+            "BaseColor": "/Game/Players/Role001/Materials/T_Role001_face01_BaseColor.T_Role001_face01_BaseColor",
+            "Normal": "/GameMaterials/BaseTexture/T_FlatNormal.T_FlatNormal",
+            "Curvature": "/Game/Players/Role001/Materials/T_Role001_face01_3S.T_Role001_face01_3S",
+            "IsFace(T)": "/Game/Players/Role001/Materials/T_Role001_face01_is.T_Role001_face01_is",
+            "Highlight": "/Game/Players/Role001/Materials/T_Role001_face01_highlight.T_Role001_face01_highlight",
+            "CustomNormal(Tangent)": "/Game/Players/Role001/Materials/T_Role001_face01_Normal.T_Role001_face01_Normal"
+          },
+          "static_switch": {}
+        },
+        "MI_Role001_eye01": {
+          "parents": [
+            "/GameMaterials/Material/Character/M_Player_Eye_BSDF.M_Player_Eye_BSDF"
+          ],
+          "scalar": {
+            "ExteriorF0": 0.0,
+            "ExteriorBaseRoughness": 1.2799359560012817,
+            "ExteriorClearCoat": 1.0,
+            "ExteriorClearcoatRoughness": 0.009999999776482582,
+            "ScleraSquish": 0.9932000041007996,
+            "ScleraFalloff": 0.20000000298023224,
+            "HighlightDirectionBendDegrees": 0.0,
+            "HighlightViewRefractionStrength": 1.0,
+            "SurfaceHighlightOpacity": 0.25279998779296875,
+            "SurfaceHighlightIntensity": 0.9200000166893005,
+            "ReflectionTrack": -0.09759899973869324,
+            "ReflectionOpacity": 0.4023999869823456,
+            "ReflectionBrightness": 1.0600019693374634,
+            "EyeShadowBlend": 0.15440000593662262,
+            "EyeShadowSize": 0.8559190034866333,
+            "IrisShadowContrastMultiplier": 0.30000001192092896,
+            "IrisShadowContrastExponent": 3.0,
+            "IrisIOR": 1.600000023841858,
+            "IrisDepthCurveExponent": 0.8199999928474426,
+            "IrisDepthScale": 0.44999998807907104,
+            "HighlightTrack": -0.20000000298023224,
+            "HighlightScale": 0.800000011920929,
+            "HighlightIntensity": 1.0,
+            "IrisLightIntensity": 2.0,
+            "IrisLightAngleMid": 0.5,
+            "IrisLightDistanceLength": 0.3199999928474426,
+            "IrisLightAngleDistance": 0.5,
+            "IrisGlowIntensity": 1.0,
+            "IrisGlowScale": 0.4352959990501404,
+            "IrisGlowFalloff": 1.2000000476837158,
+            "IrisLightDistanceMid": 0.7940000295639038,
+            "IrisDistanceMid": 0.30559998750686646,
+            "IrisLightViewRotation": -0.18400000035762787,
+            "IrisShadowIntensity": 1.0,
+            "IrisShadowOffsetX": 0.0,
+            "IrisShadowOffsetY": 0.10000000149011612,
+            "EyeShadowIntensity": 1.0,
+            "EyeShadowOffsetX": 0.0,
+            "EyeShadowOffsetY": 0.5248000025749207,
+            "EyeShadowSquish": 1.107200026512146,
+            "ReflectionOffsetX": -0.04160099849104881,
+            "ReflectionOffsetY": 0.0,
+            "ReflectionScale": 0.5407360196113586,
+            "ReflectionRotationDegrees": 0.0,
+            "SurfaceHighlightOffsetX": 0.0,
+            "SurfaceHighlightOffsetY": 0.0,
+            "SurfaceHighlightScaleX": 1.0,
+            "SurfaceHighlightScaleY": 1.0,
+            "SurfaceHighlightRotationDegrees": -10.0,
+            "SurfaceHighlightViewStrength": 0.10000000149011612,
+            "IrisDistanceRange": 0.5,
+            "ScleraPos": 0.4577600061893463
+          },
+          "vector": {
+            "ReflectionTint": [
+              0.39117100834846497,
+              0.5552970170974731,
+              1.0,
+              1.0
+            ],
+            "SurfaceHighlightColor": [
+              0.3915719985961914,
+              0.5583400130271912,
+              1.0,
+              1.0
+            ],
+            "ScleraColor": [
+              1.0,
+              0.41145798563957214,
+              0.41145798563957214,
+              0.0
+            ],
+            "EyeShadowColor": [
+              0.44270798563957214,
+              0.34586599469184875,
+              0.35069000720977783,
+              1.0
+            ]
+          },
+          "texture": {
+            "ReflectionTex": "/Game/Players/Role001/Materials/T_Role001_eye01_ref02.T_Role001_eye01_Ref02",
+            "SurfaceHighlightMaskTex": "/Game/Players/Role001/Materials/T_Role001_eye01_Ref01.T_Role001_eye01_Ref01",
+            "Attr": "/Game/Players/Role001/Materials/T_Role001_eye01_attr.T_Role001_eye01_Attr",
+            "Basecolor": "/Game/Players/Role001/Materials/T_Role001_eye01_BaseColor.T_Role001_eye01_BaseColor",
+            "Hightlight": "/Game/Players/Role001/Materials/T_Role001_eye01_highlight.T_Role001_eye01_Highlight",
+            "CustomNormal(Tangent)": "/Game/Players/Role001/Materials/T_Role001_eye01_Normal.T_Role001_eye01_Normal"
+          },
+          "static_switch": {}
+        },
+        "MI_Role001_skin01": {
+          "parents": [
+            "/GameMaterials/Material/Character/M_Player_Skin_BSDF.M_Player_Skin_BSDF"
+          ],
+          "scalar": {
+            "Specular": 0.5,
+            "Roughness": 0.6000000238418579,
+            "DeepScatter": 10.0,
+            "CurvatureDecrease": 10.0,
+            "NormalIntansity": 1.0,
+            "FaceSpecularIntensity": 0.164000004529953,
+            "FaceSpecularViewStrength": -0.5,
+            "FaceSpecularMaxUVOffset": 1.0,
+            "BaseColorScale": 1.0,
+            "SkinScatterDistanceScale": 1.0,
+            "FadeAmount": 0.0
+          },
+          "vector": {
+            "SubsurfaceColor": [
+              1.0,
+              0.5238249897956848,
+              0.6156430244445801,
+              1.0
+            ]
+          },
+          "texture": {
+            "Attr": "/Game/Players/Role001/Materials/T_Role001_skin01_Attr.T_Role001_skin01_Attr",
+            "BaseColor": "/Game/Players/Role001/Materials/T_Role001_skin01_BaseColor.T_Role001_skin01_BaseColor",
+            "Normal": "/Game/Players/Role001/Materials/T_Role001_skin01_Normal.T_Role001_skin01_Normal",
+            "Curvature": "/Game/Players/Role001/Materials/T_Role001_skin01_3S.T_Role001_skin01_3S",
+            "IsFace(T)": "/Game/Players/Materials/Common_Texture/CommonTex_Black.CommonTex_Black",
+            "Highlight": "/Game/Test/role/T_Face_Hightlight.T_Face_Hightlight",
+            "CustomNormal(Tangent)": "/Engine/EngineMaterials/FlatNormal.FlatNormal"
+          },
+          "static_switch": {}
+        }
+      },
+      "sweepClosureMeanRGB8": [
+        0.2991,
+        0.2156,
+        0.2758
+      ],
+      "studio": {
+        "map": "/Game/Test/GT7Test/L_GT7_LookDev_Gray_ArtisticV2.L_GT7_LookDev_Gray_ArtisticV2",
+        "engineCheckout": "eb8bf1b564852b2e4d3fb6531488da1ace09a788",
+        "fixedEV100": 10.3,
+        "stagePosition": [
+          20.408939361572266,
+          120.47863101232213,
+          0
+        ],
+        "sourceLights": {
+          "GT7_Physical_AtmosphereSun_120000lux_Outer": {
+            "position": [
+              -58.31560883868545,
+              -24.75332178905023,
+              156.5216885591401
+            ],
+            "rotation": [
+              126.99556732177734,
+              -9.0,
+              171.0
+            ],
+            "hidden": false,
+            "visible": true,
+            "params": {
+              "intensity": 2500.0,
+              "specular_scale": 1.0,
+              "diffuse_scale": 1.0,
+              "cast_shadows": true,
+              "source_width": null,
+              "source_height": null,
+              "source_radius": null,
+              "light_source_angle": 0.7357000112533569,
+              "contact_shadow_length": 0.0,
+              "shadow_amount": 1.0,
+              "attenuation_radius": null,
+              "temperature": 6500.0,
+              "use_temperature": false
+            }
+          },
+          "RectLight": {
+            "position": [
+              -152.76106569973578,
+              -92.67573372072448,
+              197.7285940203431
+            ],
+            "rotation": [
+              -0.5700067281723022,
+              -8.03537654876709,
+              -12.0
+            ],
+            "hidden": false,
+            "visible": true,
+            "params": {
+              "intensity": 13000.0,
+              "specular_scale": 1.0,
+              "diffuse_scale": 1.0,
+              "cast_shadows": true,
+              "source_width": 64.0,
+              "source_height": 64.0,
+              "source_radius": null,
+              "light_source_angle": null,
+              "contact_shadow_length": 0.0,
+              "shadow_amount": null,
+              "attenuation_radius": 450.0,
+              "temperature": 7000.0,
+              "use_temperature": true
+            }
+          },
+          "RectLight2": {
+            "position": [
+              -65.88613103550327,
+              174.81139364726306,
+              140.24412919329197
+            ],
+            "rotation": [
+              0.023945745080709457,
+              -0.5503734946250916,
+              -29.0
+            ],
+            "hidden": false,
+            "visible": true,
+            "params": {
+              "intensity": 5000.0,
+              "specular_scale": 1.0,
+              "diffuse_scale": 1.0,
+              "cast_shadows": true,
+              "source_width": 64.0,
+              "source_height": 64.0,
+              "source_radius": null,
+              "light_source_angle": null,
+              "contact_shadow_length": 0.0,
+              "shadow_amount": null,
+              "attenuation_radius": 450.0,
+              "temperature": 7000.0,
+              "use_temperature": true
+            }
+          },
+          "BackLight": {
+            "position": [
+              75.10644047935165,
+              -30.57644680369782,
+              190.11766392221097
+            ],
+            "rotation": [
+              3.4279658794403076,
+              -9.518147468566895,
+              148.30224609375
+            ],
+            "hidden": false,
+            "visible": true,
+            "params": {
+              "intensity": 8500.0,
+              "specular_scale": 1.0,
+              "diffuse_scale": 1.0,
+              "cast_shadows": false,
+              "source_width": 64.0,
+              "source_height": 64.0,
+              "source_radius": null,
+              "light_source_angle": null,
+              "contact_shadow_length": 0.0,
+              "shadow_amount": null,
+              "attenuation_radius": 450.0,
+              "temperature": 4500.0,
+              "use_temperature": true
+            }
+          }
+        },
+        "overrides": {
+          "RectLight": {
+            "hidden": true
+          },
+          "RectLight2": {
+            "light": "RectLight2",
+            "intensity": 2200,
+            "castShadows": false,
+            "width": 100,
+            "height": 100,
+            "hidden": false,
+            "useTemperature": false
+          },
+          "directionalYaw": 58.0
+        },
+        "background": {
+          "baseColorLinear": [
+            0.18000000715255737,
+            0.18000000715255737,
+            0.18000000715255737
+          ],
+          "roughness": 1,
+          "metallic": 0,
+          "specular": 0
+        },
+        "date": "2026-12-22",
+        "yawByView": {
+          "front": 0,
+          "side": 90,
+          "back": 171,
+          "rim": -128
+        },
+        "capture": "GT7 grey studio using saved material instances and local shaders",
+        "modifiedShadersSHA256": {
+          "Engine/Shaders/Private/HairBsdf.ush": "1f398df0fd7e0d42b287f17959ce62594ac87cc84f4e460084eb25d412ae90fc",
+          "Engine/Shaders/Private/Substrate/Substrate.ush": "a5cbd8ae2084fa12be34efb4c046e8771fa70ba258f396aeedc5ba98fa2d2b09",
+          "Engine/Shaders/Private/Substrate/SubstrateEvaluation.ush": "539f7c94fcfa84981476ee77e1ca18846e7c7b57cd865b38f2dc857c926bb227",
+          "Engine/Shaders/Private/Substrate/SubstrateToonHairCardBSDF.ush": "dea32009f0d3d358a5fe7af92734da42e2d89095a47f5b5f03071e5f443ad261"
+        },
+        "backdropCastShadow": false,
+        "sampling": {
+          "r.ScreenPercentage": 100.0,
+          "r.Editor.Viewport.ScreenPercentageMode.RealTime": 0.0,
+          "r.Editor.Viewport.ScreenPercentageMode.NonRealTime": 0.0,
+          "r.Editor.Viewport.ScreenPercentage": 100.0,
+          "r.Editor.Viewport.MinRenderingResolution": 0.0,
+          "r.Editor.Viewport.MaxRenderingResolution": 0.0,
+          "r.Test.FreezeTemporalSequences": 1.0,
+          "r.AntiAliasingMethod": 2.0,
+          "r.TemporalAASamples": 16.0,
+          "r.TemporalAACurrentFrameWeight": 0.03999999910593033,
+          "r.MotionBlurQuality": 0.0
+        },
+        "stillPixels": [
+          1920,
+          2400
+        ],
+        "stillFovByView": {
+          "full": 30.376672744750977,
+          "bust": 19.518762588500977,
+          "waist": 22.429828643798828,
+          "leg": 24.814836502075195,
+          "hair": 8.641610145568848,
+          "face": 8.388365745544434,
+          "eye": 5.0,
+          "head": 12.680383682250977,
+          "front": 12.680383682250977,
+          "side": 12.680383682250977,
+          "back": 12.680383682250977,
+          "rim": 12.680383682250977
+        },
+        "lightSweep": {
+          "pitch": -9,
+          "startYaw": 58,
+          "stepDegrees": 2,
+          "samplesIncludingEndpoint": 181,
+          "loopFrames": 180,
+          "fps": 30,
+          "sourcePixels": [
+            2880,
+            3600
+          ],
+          "outputPixels": [
+            1920,
+            2400
+          ],
+          "gifPixels": [
+            960,
+            1200
+          ],
+          "gifFrames": 150,
+          "fov": 18.5,
+          "camera": [
+            [
+              -161.0375628404139,
+              106.47863101232218,
+              142.92114751830357
+            ],
+            [
+              5.723766460796753e-10,
+              -0.9519667029380798,
+              4.447384834289551
+            ]
+          ],
+          "gifFps": 25
+        }
+      }
+    },
+    "Role002": {
+      "mesh": "/Game/Players/Role002/Role002.Role002",
+      "toonCharacter": true,
+      "castShadow": true,
+      "roleSource": "Asset",
+      "sections": [
+        {
+          "section": 0,
+          "slot": 0,
+          "name": "MI_Role002_body03",
+          "material": "/Game/Players/Role002/Materials/MI_Role002_body03.MI_Role002_body03",
+          "parent": "/GameMaterials/Material/Equipment/Core/M_Equipment_Common.M_Equipment_Common",
+          "cast": true,
+          "toon": "None",
+          "excludeSelf": false
+        },
+        {
+          "section": 1,
+          "slot": 1,
+          "name": "MI_Role002_body01",
+          "material": "/Game/Players/Role002/Materials/MI_Role002_body01.MI_Role002_body01",
+          "parent": "/GameMaterials/Material/Equipment/Core/M_Equipment_Common.M_Equipment_Common",
+          "cast": true,
+          "toon": "None",
+          "excludeSelf": false
+        },
+        {
+          "section": 2,
+          "slot": 2,
+          "name": "MI_Role002_skin01",
+          "material": "/Game/Players/Role002/Materials/MI_Role002_skin01.MI_Role002_skin01",
+          "parent": "/GameMaterials/Material/Character/M_Player_Skin_BSDF.M_Player_Skin_BSDF",
+          "cast": true,
+          "toon": "None",
+          "excludeSelf": false
+        },
+        {
+          "section": 3,
+          "slot": 3,
+          "name": "MI_Role002_body02",
+          "material": "/Game/Players/Role002/Materials/MI_Role002_body02.MI_Role002_body02",
+          "parent": "/GameMaterials/Material/Equipment/Core/M_Equipment_Common.M_Equipment_Common",
+          "cast": true,
+          "toon": "None",
+          "excludeSelf": false
+        },
+        {
+          "section": 4,
+          "slot": 4,
+          "name": "MI_Role002_face01",
+          "material": "/Game/Players/Role002/Materials/MI_Role002_face01.MI_Role002_face01",
+          "parent": "/GameMaterials/Material/Character/M_Player_Skin_BSDF.M_Player_Skin_BSDF",
+          "cast": true,
+          "toon": "None",
+          "excludeSelf": true
+        },
+        {
+          "section": 5,
+          "slot": 5,
+          "name": "MI_Role002_eye01",
+          "material": "/Game/Players/Role002/Materials/MI_Role002_eye01.MI_Role002_eye01",
+          "parent": "/GameMaterials/Material/Character/M_Player_Eye_BSDF.M_Player_Eye_BSDF",
+          "cast": true,
+          "toon": "None",
+          "excludeSelf": false
+        },
+        {
+          "section": 6,
+          "slot": 6,
+          "name": "MI_Role002_hair01",
+          "material": "/Game/Players/Role002/Materials/MI_Role002_hair01.MI_Role002_hair01",
+          "parent": "/GameMaterials/Material/Character/M_Player_Hair_PBR.M_Player_Hair_PBR",
+          "cast": true,
+          "toon": "Caster",
+          "excludeSelf": true
+        },
+        {
+          "section": 7,
+          "slot": 7,
+          "name": "MI_Role002_prop01",
+          "material": "/Game/Players/Role002/Materials/MI_Role002_prop01.MI_Role002_prop01",
+          "parent": "/GameMaterials/Material/Equipment/Core/M_Equipment_Common.M_Equipment_Common",
+          "cast": true,
+          "toon": "None",
+          "excludeSelf": false
+        }
+      ],
+      "camera": {
+        "head": [
+          [
+            -161.0375628404139,
+            106.47863101232214,
+            154.92114751830357
+          ],
+          [
+            5.723766460796753e-10,
+            -0.9519667029380798,
+            4.447384834289551
+          ]
+        ],
+        "bust": [
+          [
+            -181.0375628404139,
+            106.47863101232214,
+            136.92114751830357
+          ],
+          [
+            4.640791917420728e-10,
+            -0.8572748303413391,
+            4.0041728019714355
+          ]
+        ],
+        "waist": [
+          [
+            -213.0375628404139,
+            106.47863101232214,
+            122.92114751830357
+          ],
+          [
+            3.4525676761987256e-10,
+            -0.7395073175430298,
+            3.4533162117004395
+          ]
+        ],
+        "full": [
+          [
+            -286.0375628404139,
+            106.47863101232214,
+            87.5
+          ],
+          [
+            2.0002652312278713e-10,
+            -0.5629541873931885,
+            2.6281254291534424
+          ]
+        ],
+        "leg": [
+          [
+            -201.0375628404139,
+            106.47863101232214,
+            54.0
+          ],
+          [
+            3.838147022428018e-10,
+            -0.7796807885169983,
+            3.6411852836608887
+          ]
+        ],
+        "hair": [
+          [
+            -161.0375628404139,
+            106.47863101232214,
+            156.92114751830357
+          ],
+          [
+            5.723766460796753e-10,
+            -0.9519667029380798,
+            4.447384834289551
+          ]
+        ],
+        "face": [
+          [
+            -161.0375628404139,
+            106.47863101232214,
+            152.92114751830357
+          ],
+          [
+            5.723766460796753e-10,
+            -0.9519667029380798,
+            4.447384834289551
+          ]
+        ],
+        "eye": [
+          [
+            -161.0375628404139,
+            106.47863101232214,
+            154.62114751830356
+          ],
+          [
+            5.723766460796753e-10,
+            -0.9519667029380798,
+            4.447384834289551
+          ]
+        ],
+        "front": [
+          [
+            -161.0375628404139,
+            106.47863101232214,
+            154.92114751830357
+          ],
+          [
+            5.723766460796753e-10,
+            -0.9519667029380798,
+            4.447384834289551
+          ]
+        ],
+        "side": [
+          [
+            -161.0375628404139,
+            106.47863101232214,
+            154.92114751830357
+          ],
+          [
+            5.723766460796753e-10,
+            -0.9519667029380798,
+            4.447384834289551
+          ]
+        ],
+        "back": [
+          [
+            -161.0375628404139,
+            106.47863101232214,
+            154.92114751830357
+          ],
+          [
+            5.723766460796753e-10,
+            -0.9519667029380798,
+            4.447384834289551
+          ]
+        ],
+        "rim": [
+          [
+            -161.0375628404139,
+            106.47863101232214,
+            154.92114751830357
+          ],
+          [
+            5.723766460796753e-10,
+            -0.9519667029380798,
+            4.447384834289551
+          ]
+        ]
+      },
+      "characterMaterials": {
+        "MI_Role002_skin01": {
+          "parents": [
+            "/GameMaterials/Material/Character/M_Player_Skin_BSDF.M_Player_Skin_BSDF"
+          ],
+          "scalar": {
+            "Specular": 0.5,
+            "Roughness": 0.5,
+            "DeepScatter": 10.0,
+            "CurvatureDecrease": 10.0,
+            "NormalIntansity": 1.0,
+            "FaceSpecularIntensity": 0.164000004529953,
+            "FaceSpecularViewStrength": -0.5,
+            "FaceSpecularMaxUVOffset": 1.0,
+            "BaseColorScale": 1.0,
+            "SkinScatterDistanceScale": 1.0,
+            "FadeAmount": 0.0
+          },
+          "vector": {
+            "SubsurfaceColor": [
+              1.0,
+              0.5238249897956848,
+              0.6156430244445801,
+              1.0
+            ]
+          },
+          "texture": {
+            "Attr": "/Game/Players/Role002/Materials/T_Role002_skin01_Attr.T_Role002_skin01_Attr",
+            "BaseColor": "/Game/Players/Role002/Materials/T_Role002_skin01_BaseColor.T_Role002_skin01_BaseColor",
+            "Normal": "/Game/Players/Role002/Materials/T_Role002_skin01_Normal.T_Role002_skin01_Normal",
+            "Curvature": "/Game/Players/Role002/Materials/T_Role002_skin01_3S.T_Role002_skin01_3S",
+            "IsFace(T)": "/Game/Players/Materials/Common_Texture/CommonTex_Black.CommonTex_Black",
+            "Highlight": "/Game/Test/role/T_Face_Hightlight.T_Face_Hightlight",
+            "CustomNormal(Tangent)": "/Engine/EngineMaterials/FlatNormal.FlatNormal"
+          },
+          "static_switch": {}
+        },
+        "MI_Role002_face01": {
+          "parents": [
+            "/GameMaterials/Material/Character/M_Player_Skin_BSDF.M_Player_Skin_BSDF"
+          ],
+          "scalar": {
+            "Specular": 0.5,
+            "Roughness": 0.6000000238418579,
+            "DeepScatter": 10.0,
+            "CurvatureDecrease": 10.0,
+            "NormalIntansity": 1.0,
+            "FaceSpecularIntensity": 0.164000004529953,
+            "FaceSpecularViewStrength": -0.5,
+            "FaceSpecularMaxUVOffset": 1.0,
+            "BaseColorScale": 1.0,
+            "SkinScatterDistanceScale": 1.0,
+            "FadeAmount": 0.0
+          },
+          "vector": {
+            "SubsurfaceColor": [
+              1.0,
+              0.5238249897956848,
+              0.6156430244445801,
+              1.0
+            ]
+          },
+          "texture": {
+            "Attr": "/GameMaterials/BaseTexture/T_Default_RMOH.T_Default_RMOH",
+            "BaseColor": "/Game/Players/Role002/Materials/T_Role002_face01_BaseColor.T_Role002_face01_BaseColor",
+            "Normal": "/GameMaterials/BaseTexture/T_FlatNormal.T_FlatNormal",
+            "Curvature": "/Game/Players/Role002/Materials/T_Role002_face01_3S.T_Role002_face01_3S",
+            "IsFace(T)": "/Game/Players/Role002/Materials/T_Role002_face01_Is.T_Role002_face01_Is",
+            "Highlight": "/Game/Players/Role002/Materials/T_Role002_face01_Highlight.T_Role002_face01_Highlight",
+            "CustomNormal(Tangent)": "/Game/Players/Role002/Materials/T_Role002_face01_Normal.T_Role002_face01_Normal"
+          },
+          "static_switch": {}
+        },
+        "MI_Role002_eye01": {
+          "parents": [
+            "/GameMaterials/Material/Character/M_Player_Eye_BSDF.M_Player_Eye_BSDF"
+          ],
+          "scalar": {
+            "ExteriorF0": 0.0,
+            "ExteriorBaseRoughness": 0.009999999776482582,
+            "ExteriorClearCoat": 1.0,
+            "ExteriorClearcoatRoughness": 0.009999999776482582,
+            "ScleraSquish": 0.5,
+            "ScleraFalloff": 0.20000000298023224,
+            "HighlightDirectionBendDegrees": 0.0,
+            "HighlightViewRefractionStrength": 1.0,
+            "SurfaceHighlightOpacity": 0.6000000238418579,
+            "SurfaceHighlightIntensity": 1.5,
+            "ReflectionTrack": -0.6000000238418579,
+            "ReflectionOpacity": 0.0,
+            "ReflectionBrightness": 2.5999999046325684,
+            "EyeShadowBlend": 0.1712000072002411,
+            "EyeShadowSize": 0.8538399934768677,
+            "IrisShadowContrastMultiplier": 1.596796989440918,
+            "IrisShadowContrastExponent": 3.0,
+            "IrisIOR": 1.5,
+            "IrisDepthCurveExponent": 2.9000000953674316,
+            "IrisDepthScale": 0.47200000286102295,
+            "HighlightTrack": -0.20000000298023224,
+            "HighlightScale": 0.8774430155754089,
+            "HighlightIntensity": 2.0,
+            "IrisLightIntensity": 1.2578610181808472,
+            "IrisLightAngleMid": 2.5,
+            "IrisLightDistanceLength": 0.6014779806137085,
+            "IrisLightAngleDistance": 0.29495900869369507,
+            "IrisGlowIntensity": 0.17865599691867828,
+            "IrisGlowScale": 1.0031789541244507,
+            "IrisGlowFalloff": 2.404560089111328,
+            "IrisLightDistanceMid": 0.25,
+            "IrisDistanceMid": 0.30559998750686646,
+            "IrisLightViewRotation": 0.0,
+            "IrisShadowIntensity": 0.23999999463558197,
+            "IrisShadowOffsetX": 0.0,
+            "IrisShadowOffsetY": 0.10000000149011612,
+            "EyeShadowIntensity": 0.8500000238418579,
+            "EyeShadowOffsetX": 0.0,
+            "EyeShadowOffsetY": 0.6000000238418579,
+            "EyeShadowSquish": 1.2414419651031494,
+            "ReflectionOffsetX": 0.07999999821186066,
+            "ReflectionOffsetY": 0.0,
+            "ReflectionScale": 1.0,
+            "ReflectionRotationDegrees": 0.0,
+            "SurfaceHighlightOffsetX": 0.0,
+            "SurfaceHighlightOffsetY": 0.0,
+            "SurfaceHighlightScaleX": 1.0,
+            "SurfaceHighlightScaleY": 1.0,
+            "SurfaceHighlightRotationDegrees": 0.0,
+            "SurfaceHighlightViewStrength": 0.10000000149011612,
+            "IrisDistanceRange": 0.5,
+            "ScleraPos": 0.42384299635887146
+          },
+          "vector": {
+            "ReflectionTint": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "SurfaceHighlightColor": [
+              0.0822639986872673,
+              0.1056469976902008,
+              0.26041701436042786,
+              1.0
+            ],
+            "ScleraColor": [
+              1.0,
+              0.010649999603629112,
+              0.0,
+              1.0
+            ],
+            "EyeShadowColor": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          "texture": {
+            "ReflectionTex": "/GameMaterials/BaseTexture/T_ToonEye_ReflectionPBR.T_ToonEye_ReflectionPBR",
+            "SurfaceHighlightMaskTex": "/Game/Players/Role002/Materials/T_Role002_eye01_Ref01.T_Role002_eye01_Ref01",
+            "Attr": "/Game/Players/Role002/Materials/T_Role002_eye01_Attr.T_Role002_eye01_Attr",
+            "Basecolor": "/Game/Players/Role002/Materials/T_Role002_eye01_BaseColor.T_Role002_eye01_BaseColor",
+            "Hightlight": "/Game/Players/Role002/Materials/T_Role002_eye01_Highlight.T_Role002_eye01_Highlight",
+            "CustomNormal(Tangent)": "/Game/Players/Role001/Materials/T_Role001_eye01_Normal.T_Role001_eye01_Normal"
+          },
+          "static_switch": {}
+        },
+        "MI_Role002_hair01": {
+          "parents": [
+            "/GameMaterials/Material/Character/M_Player_Hair_PBR.M_Player_Hair_PBR"
+          ],
+          "scalar": {
+            "Scatter": 0.8999999761581421,
+            "Specular": 0.6000000238418579,
+            "Roughness": 0.20000000298023224,
+            "PixelDepthOffset": 0.019999999552965164,
+            "RootTipGradientPosition": 0.4000000059604645,
+            "RootTipGradientWidth": 0.20000000298023224,
+            "Variation": 0.0,
+            "VariationRandom": 0.05000000074505806,
+            "Brightness": 1.0,
+            "AOIntensity(UV0)": 0.40799999237060547,
+            "EdgeMaskDecrease": 0.5,
+            "ShadowIntensity": 0.699999988079071,
+            "Backlit": 1.0,
+            "AOIntensity(UV1)": 0.5888000130653381,
+            "BacklitRoughness": 0.5896000266075134,
+            "HighlightShift": 0.0,
+            "HighlightStagger": 0.0
+          },
+          "vector": {
+            "TangentA": [
+              0.20000000298023224,
+              -2.115309953689575,
+              -0.25600001215934753,
+              0.0
+            ],
+            "TangentB": [
+              -1.189816951751709,
+              -10.680047988891602,
+              0.5310660004615784,
+              0.0
+            ],
+            "Tangent": [
+              0.0,
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "RootColor": [
+              0.5572919845581055,
+              0.5572919845581055,
+              0.5572919845581055,
+              1.0
+            ],
+            "TipColor": [
+              0.5583400130271912,
+              0.5583400130271912,
+              0.5583400130271912,
+              1.0
+            ]
+          },
+          "texture": {
+            "Feature": "/Game/Players/Role002/Materials/T_Role002_hair01_Ao.T_Role002_hair01_Ao",
+            "Attr": "/Game/Players/Role002/Materials/T_Role002_hair01_Attr.T_Role002_hair01_Attr"
+          },
+          "static_switch": {}
+        }
+      },
+      "sweepClosureMeanRGB8": [
+        0.287,
+        0.2564,
+        0.2864
+      ],
+      "studio": {
+        "map": "/Game/Test/GT7Test/L_GT7_LookDev_Gray_ArtisticV2.L_GT7_LookDev_Gray_ArtisticV2",
+        "engineCheckout": "eb8bf1b564852b2e4d3fb6531488da1ace09a788",
+        "fixedEV100": 10.3,
+        "stagePosition": [
+          20.408939361572266,
+          120.47863101232213,
+          0
+        ],
+        "sourceLights": {
+          "GT7_Physical_AtmosphereSun_120000lux_Outer": {
+            "position": [
+              -58.31560883868545,
+              -24.75332178905023,
+              156.5216885591401
+            ],
+            "rotation": [
+              126.99556732177734,
+              -9.0,
+              171.0
+            ],
+            "hidden": false,
+            "visible": true,
+            "params": {
+              "intensity": 2500.0,
+              "specular_scale": 1.0,
+              "diffuse_scale": 1.0,
+              "cast_shadows": true,
+              "source_width": null,
+              "source_height": null,
+              "source_radius": null,
+              "light_source_angle": 0.7357000112533569,
+              "contact_shadow_length": 0.0,
+              "shadow_amount": 1.0,
+              "attenuation_radius": null,
+              "temperature": 6500.0,
+              "use_temperature": false
+            }
+          },
+          "RectLight": {
+            "position": [
+              -152.76106569973578,
+              -92.67573372072448,
+              197.7285940203431
+            ],
+            "rotation": [
+              -0.5700067281723022,
+              -8.03537654876709,
+              -12.0
+            ],
+            "hidden": false,
+            "visible": true,
+            "params": {
+              "intensity": 13000.0,
+              "specular_scale": 1.0,
+              "diffuse_scale": 1.0,
+              "cast_shadows": true,
+              "source_width": 64.0,
+              "source_height": 64.0,
+              "source_radius": null,
+              "light_source_angle": null,
+              "contact_shadow_length": 0.0,
+              "shadow_amount": null,
+              "attenuation_radius": 450.0,
+              "temperature": 7000.0,
+              "use_temperature": true
+            }
+          },
+          "RectLight2": {
+            "position": [
+              -65.88613103550327,
+              174.81139364726306,
+              140.24412919329197
+            ],
+            "rotation": [
+              0.023945745080709457,
+              -0.5503734946250916,
+              -29.0
+            ],
+            "hidden": false,
+            "visible": true,
+            "params": {
+              "intensity": 5000.0,
+              "specular_scale": 1.0,
+              "diffuse_scale": 1.0,
+              "cast_shadows": true,
+              "source_width": 64.0,
+              "source_height": 64.0,
+              "source_radius": null,
+              "light_source_angle": null,
+              "contact_shadow_length": 0.0,
+              "shadow_amount": null,
+              "attenuation_radius": 450.0,
+              "temperature": 7000.0,
+              "use_temperature": true
+            }
+          },
+          "BackLight": {
+            "position": [
+              75.10644047935165,
+              -30.57644680369782,
+              190.11766392221097
+            ],
+            "rotation": [
+              3.4279658794403076,
+              -9.518147468566895,
+              148.30224609375
+            ],
+            "hidden": false,
+            "visible": true,
+            "params": {
+              "intensity": 8500.0,
+              "specular_scale": 1.0,
+              "diffuse_scale": 1.0,
+              "cast_shadows": false,
+              "source_width": 64.0,
+              "source_height": 64.0,
+              "source_radius": null,
+              "light_source_angle": null,
+              "contact_shadow_length": 0.0,
+              "shadow_amount": null,
+              "attenuation_radius": 450.0,
+              "temperature": 4500.0,
+              "use_temperature": true
+            }
+          }
+        },
+        "overrides": {
+          "RectLight": {
+            "hidden": true
+          },
+          "RectLight2": {
+            "light": "RectLight2",
+            "intensity": 2200,
+            "castShadows": false,
+            "width": 100,
+            "height": 100,
+            "hidden": false,
+            "useTemperature": false
+          },
+          "directionalYaw": 58.0
+        },
+        "background": {
+          "baseColorLinear": [
+            0.18000000715255737,
+            0.18000000715255737,
+            0.18000000715255737
+          ],
+          "roughness": 1,
+          "metallic": 0,
+          "specular": 0
+        },
+        "date": "2026-12-22",
+        "yawByView": {
+          "front": 0,
+          "side": 90,
+          "back": 171,
+          "rim": -128
+        },
+        "capture": "GT7 grey studio using saved material instances and local shaders",
+        "modifiedShadersSHA256": {
+          "Engine/Shaders/Private/HairBsdf.ush": "1f398df0fd7e0d42b287f17959ce62594ac87cc84f4e460084eb25d412ae90fc",
+          "Engine/Shaders/Private/Substrate/Substrate.ush": "a5cbd8ae2084fa12be34efb4c046e8771fa70ba258f396aeedc5ba98fa2d2b09",
+          "Engine/Shaders/Private/Substrate/SubstrateEvaluation.ush": "539f7c94fcfa84981476ee77e1ca18846e7c7b57cd865b38f2dc857c926bb227",
+          "Engine/Shaders/Private/Substrate/SubstrateToonHairCardBSDF.ush": "dea32009f0d3d358a5fe7af92734da42e2d89095a47f5b5f03071e5f443ad261"
+        },
+        "backdropCastShadow": false,
+        "sampling": {
+          "r.ScreenPercentage": 100.0,
+          "r.Editor.Viewport.ScreenPercentageMode.RealTime": 0.0,
+          "r.Editor.Viewport.ScreenPercentageMode.NonRealTime": 0.0,
+          "r.Editor.Viewport.ScreenPercentage": 100.0,
+          "r.Editor.Viewport.MinRenderingResolution": 0.0,
+          "r.Editor.Viewport.MaxRenderingResolution": 0.0,
+          "r.Test.FreezeTemporalSequences": 1.0,
+          "r.AntiAliasingMethod": 2.0,
+          "r.TemporalAASamples": 16.0,
+          "r.TemporalAACurrentFrameWeight": 0.03999999910593033,
+          "r.MotionBlurQuality": 0.0
+        },
+        "stillPixels": [
+          1920,
+          2400
+        ],
+        "stillFovByView": {
+          "full": 30.376672744750977,
+          "bust": 19.518762588500977,
+          "waist": 22.429828643798828,
+          "leg": 24.814836502075195,
+          "hair": 8.641610145568848,
+          "face": 8.388365745544434,
+          "eye": 5.0,
+          "head": 12.680383682250977,
+          "front": 12.680383682250977,
+          "side": 12.680383682250977,
+          "back": 12.680383682250977,
+          "rim": 12.680383682250977
+        },
+        "lightSweep": {
+          "pitch": -9,
+          "startYaw": 58,
+          "stepDegrees": 2,
+          "samplesIncludingEndpoint": 181,
+          "loopFrames": 180,
+          "fps": 30,
+          "sourcePixels": [
+            2880,
+            3600
+          ],
+          "outputPixels": [
+            1920,
+            2400
+          ],
+          "gifPixels": [
+            960,
+            1200
+          ],
+          "gifFrames": 150,
+          "fov": 18.5,
+          "camera": [
+            [
+              -161.0375628404139,
+              106.47863101232214,
+              142.92114751830357
+            ],
+            [
+              5.723766460796753e-10,
+              -0.9519667029380798,
+              4.447384834289551
+            ]
+          ],
+          "gifFps": 25
+        }
+      }
+    }
+  },
+  "activeRole": "Role002",
+  "sweep": {
+    "pitch": -9,
+    "startYaw": 58,
+    "stepDegrees": 2,
+    "samplesIncludingEndpoint": 181,
+    "loopFrames": 180,
+    "fps": 30,
+    "sourcePixels": [
+      2880,
+      3600
+    ],
+    "outputPixels": [
+      1920,
+      2400
+    ],
+    "gifPixels": [
+      960,
+      1200
+    ],
+    "gifFrames": 150,
+    "fov": 18.5,
+    "camera": [
+      [
+        -161.0375628404139,
+        106.47863101232214,
+        142.92114751830357
+      ],
+      [
+        5.723766460796753e-10,
+        -0.9519667029380798,
+        4.447384834289551
+      ]
+    ],
+    "gifFps": 25
+  },
+  "currentRoles": [
+    "Role001",
+    "Role002"
+  ],
+  "parameterStudy": {
+    "role": "Role002",
+    "date": "2026-12-22",
+    "exposureEV100": 10.3,
+    "near": [
+      1600,
+      1200
+    ],
+    "look": [
+      1280,
+      1600
+    ],
+    "samples": 119
+  }
+}
