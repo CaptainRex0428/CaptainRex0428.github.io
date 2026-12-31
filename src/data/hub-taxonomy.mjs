@@ -1,6 +1,6 @@
 import {parsePresentation} from '../scripts/hub-presentation.mjs'
 import {scenarios,sections,assetTypes} from './hub-categories.mjs'
-import {sdcChapter} from './sdc-collection.mjs'
+import {sdcChapter,sdcProjectName} from './sdc-collection.mjs'
 import {siteProject} from './hub-identity.mjs'
 
 export const groups=['主题','技术领域','工具环境','对象','方法','应用','版本']
@@ -67,7 +67,7 @@ export function classify(row,meta={}){
   }
   for(const v of text.matchAll(/\b(?:UE|Unreal Engine\s*)([45](?:\.\d+)*)\b/gi))put(6,'UE '+v[1])
   const series=chapter?.series??meta.series??''
-  const project=meta.project||(chapter?'SDC':'')||(native?'CaptainRex 个人站':projectId)
+  const project=meta.project||(chapter?sdcProjectName:'')||(native?'CaptainRex 个人站':projectId)
   const kind=meta.type??(chapter?.collection==='material-translation'&&e.knowledgeId==='ue-material-translation-001'?'solution':undefined)??parsePresentation(e.body)?.kind??(chapter?.pinned&&chapter.collection==='baker'?(chapter.key==='usage'?'solution':'article'):e.type)
   const format=forms[kind]??(meta.page?'阅读页':'知识条目')
   const entry={id,scenario:e.scenario??scenarios[3],section:e.section??sections[e.type==='asset'?5:3],

@@ -1,6 +1,7 @@
 import {sdcProject} from './hub-identity.mjs'
 import {bakerChapter,bakerName} from './hub-baker.mjs'
 
+export const sdcProjectName = 'SeaSun-SDC-Game'
 export const characterKeys = ['overall','hair-art','hair-tech','skin-art','skin-tech','eye-art','eye-tech']
 export const characterName = '角色渲染手册'
 export const characterSlug = key => 'sync-sdc-character-'+key

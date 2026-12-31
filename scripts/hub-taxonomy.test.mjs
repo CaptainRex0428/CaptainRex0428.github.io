@@ -5,7 +5,8 @@ import {createHash} from 'node:crypto'
 import {buildSync} from 'esbuild'
 import {classify,normalizeTag,groups} from '../src/data/hub-taxonomy.mjs'
 import {indexData,mergePublic} from '../src/data/hub-export.mjs'
-import {siteProject} from '../src/data/hub-identity.mjs'
+import {siteProject,sdcProject} from '../src/data/hub-identity.mjs'
+import {sdcChapter,characterKeys} from '../src/data/sdc-collection.mjs'
 
 const bundle=buildSync({entryPoints:['src/scripts/hub-public.ts'],bundle:true,format:'esm',write:false})
 const {approved,publishable}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'))
@@ -28,6 +29,24 @@ test('one catalog, exact membership, scoped series and unchanged additional rows
   assert(c.entries.some(e=>e.format==='文章'))
   assert(c.tags.every(t=>groups.includes(t.group)))
   assert.equal(new Set(c.tags.map(t=>t.id)).size,c.tags.length)
+})
+
+test('SeaSun-SDC-Game keeps the existing source identity, separate series and explicit corrections',()=>{
+  const entries=new Map(output.catalog.entries.map(c=>[c.id,c]))
+  const own=output.items.filter(r=>sdcChapter(r) && entries.has(r.id))
+  assert(own.length>=9)
+  for(const row of own){
+    assert.equal(row.projectId,sdcProject)
+    assert.equal(entries.get(row.id).project,'SeaSun-SDC-Game')
+    assert.equal(entries.get(row.id).series,sdcChapter(row).series)
+  }
+  for(const key of characterKeys){
+    const row={projectId:sdcProject,entry:{...own[0].entry,knowledgeId:'sdc-character-'+key}}
+    assert.equal(classify(row).entry.project,'SeaSun-SDC-Game')
+    assert.equal(classify(row,{project:'校订项目'}).entry.project,'校订项目')
+    assert.equal(classify({...row,projectId:'unrelated'}).entry.project,'unrelated')
+  }
+  assert.equal(classify({projectId:sdcProject,entry:{...own[0].entry,knowledgeId:'unrelated'}}).entry.project,sdcProject)
 })
 
 test('known aliases and version labels stay separate, unknown material is unclassified',()=>{
