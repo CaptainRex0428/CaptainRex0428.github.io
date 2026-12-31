@@ -155,3 +155,26 @@ test('SDF Normal Baker uses the original seven records, with two scoped library 
   assert.equal(bakerModule('../file.py'),undefined);
   assert.equal(bakerBlocks('|a|b|\n|---|---|\n|x|')[0].type,'p');
 });
+
+test('Baker guide places real Blender captures, inputs and output only on its pinned usage page',()=>{
+  const prefix='src/assets/baker/0.11.138/';
+  const read=key=>readFileSync('dist/hub/pages/sync-sdf-normal-baker-'+key+'/index.html','utf8');
+  const html=read('usage');
+  const paths=new Set([...html.matchAll(/<img [^>]*src="(\/_astro\/[^"]+\.png)"/g)].map(m=>m[1]));
+  const files=['workbench','calibration','session','sequence','alignment','sdf-045','sdf-090',
+    'sdf-135','normal-090','difference','export','painted-normal','000','045','090','135','180'];
+  const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
+  const originals=new Set(files.map(file=>sha(readFileSync(prefix+file+'.png'))));
+  assert.equal(paths.size,17);
+  const offline=JSON.parse(readFileSync('dist/hub/offline-manifest.json','utf8'));
+  for(const path of paths){
+    assert.ok(html.includes('href="'+path+'"'));
+    const bytes=readFileSync('dist'+path);
+    assert.equal(bytes.toString('hex',0,8),'89504e470d0a1a0a');
+    assert.ok(originals.delete(sha(bytes)),path);
+    assert.ok(offline.files.some(f=>f.path===path && f.sha256===sha(bytes)),path);
+    assert.ok(!read('catalog').includes(path));
+  }
+  assert.equal(html.match(/<figure class="baker-step"/g)?.length,10);
+  assert.equal(originals.size,0);
+});

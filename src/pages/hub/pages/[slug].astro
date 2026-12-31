@@ -6,6 +6,7 @@ import {pagePath} from '@/data/hub-manual.mjs'
 import {formatLabels,splitBlocks} from '@/scripts/hub-presentation.mjs'
 import {bakerChapter,bakerBlocks,bakerLinks,bakerName} from '@/data/hub-baker.mjs'
 import BakerText from '@/components/hub/BakerText.astro'
+import BakerGuide from '@/components/hub/BakerGuide.astro'
 
 export async function getStaticPaths() {
   const pages = await publishedPages(new URL(import.meta.env.SITE))
@@ -24,6 +25,7 @@ const {kind,body,row} = page
 const e = row.entry
 const chapter = bakerChapter(row)
 const baker = chapter?.pinned
+const illustrated = baker && chapter.key==='usage'
 const title = baker?chapter.title:e.title
 const blocks = kind==='prompt'?[]:baker?bakerBlocks(body):splitBlocks(body)
 const headings = blocks.map((block,i)=>({...block,i})).filter(b=>b.type==='h2'||b.type==='h3')
@@ -77,7 +79,8 @@ const headings = blocks.map((block,i)=>({...block,i})).filter(b=>b.type==='h2'||
           <pre id="prompt">{body}</pre><button id="copy">复制提示词</button>
           <span role="status" aria-live="polite"></span>
         </div>}
-        {blocks.map((b,i)=>b.type==='h2'?<h2 id={'p'+i}>{b.text}</h2>:
+        {illustrated && <p class="baker-tip">图解使用 Blender 5.2.3 LTS 和插件 0.11.138。参考头与五张示例图用于演示操作，源码包不含这些素材。点图可查看原图。</p>}
+        {blocks.map((b,i)=><Fragment>{b.type==='h2'?<h2 id={'p'+i}>{b.text}</h2>:
           b.type==='h3'?<h3 id={'p'+i}>{b.text}</h3>:
           b.type==='ul'?<ul>{b.items.map(t=><li>{t}</li>)}</ul>:
           b.type==='code'?<pre><code>{b.text}</code></pre>:
@@ -85,7 +88,9 @@ const headings = blocks.map((block,i)=>({...block,i})).filter(b=>b.type==='h2'||
           b.type==='table'?<div class="baker-table" tabindex="0" role="region" aria-label={b.head.join('、')}>
             <table><thead><tr>{b.head.map(t=><th scope="col">{t}</th>)}</tr></thead>
             <tbody>{b.rows.map(cells=><tr>{cells.map((t,j)=><td data-label={b.head[j]}><BakerText text={t} modules={chapter?.key.startsWith('modules-')}/></td>)}</tr>)}</tbody></table>
-          </div>:<p>{baker?<BakerText text={b.text}/>:b.text}</p>)}
+          </div>:<p>{baker?<BakerText text={b.text}/>:b.text}</p>}
+          {illustrated && <BakerGuide block={b}/>}
+        </Fragment>)}
         {page.slug.startsWith('sync-') && e.source && !baker && <p class="details">来源　{e.source}</p>}
         {related.length>0 && <footer>
           <strong>继续阅读</strong>

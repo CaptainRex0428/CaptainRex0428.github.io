@@ -6,6 +6,8 @@ import rehypeKatex from 'rehype-katex';
 export default defineConfig({
   site: 'https://captainrex0428.github.io',
   base: '/',
+  // Keep each original linked and independently verifiable in the offline Hub.
+  vite: {build: {assetsInlineLimit: file => file.replaceAll('\\','/').includes('/src/assets/baker/') ? false : undefined}},
   integrations: [
     mdx(),
   ],

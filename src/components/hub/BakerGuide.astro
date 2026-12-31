@@ -1,0 +1,22 @@
+---
+import {guideFigures} from '@/data/baker-guide.mjs'
+const {block} = Astro.props
+---
+{guideFigures(block).map(({title,caption,images})=>
+  <figure class="baker-step">
+    <figcaption><strong>{title}</strong>{caption}</figcaption>
+    <div class={'baker-grid count-'+images.length}>
+      {images.map(({src,label,width,height,focus})=>{
+        const [x,y,w,h]=focus
+        return <a href={src} target="_blank" rel="noopener" aria-label={label+'，在新标签页查看原图'}>
+          <span class="baker-frame" style={{aspectRatio:w+'/'+h}}>
+            <img src={src} alt={label} width={width} height={height} loading="lazy" decoding="async"
+              style={{width:(width/w*100)+'%',top:(-y/h*100)+'%',left:(-x/w*100)+'%'}}/>
+          </span>
+          <span class="baker-label">{label}<span aria-hidden="true"> ↗</span></span>
+        </a>
+      })}
+    </div>
+    {images[0].file==='export' && <p class="baker-tip">这颗参考头的 Face UV 有零面积面，导出时会报错。示例改选绘制 UV（NoseNormal_PaintUV.001）后，得到 PNG、JSON 和 OBJ。下游用随附 OBJ 的第一套 UV。其他模型请按自己的 JSON 核对。</p>}
+  </figure>
+)}

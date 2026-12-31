@@ -21,6 +21,28 @@
 .baker-links a{padding:7px 12px;border:1px solid var(--bg-border-light);border-radius:8px;font-size:14px}
 .baker-links a,.baker-table a{color:var(--accent-light)}
 .baker-links a:hover,.baker-table a:hover{text-decoration:underline}
+.baker .baker-tip{margin:20px 0;padding:4px 14px;border-left:2px solid var(--accent);font-size:15px;line-height:1.7;color:var(--gray-200)}
+.baker-step{margin:26px 0 36px;padding-top:18px;border-top:1px solid var(--bg-border-light)}
+.baker .baker-step figcaption{font-size:16px;line-height:1.75;color:var(--gray-200);margin-bottom:14px;text-align:left}
+.baker-step figcaption strong{display:block;font-size:18px;color:var(--text-primary);margin-bottom:4px}
+.baker-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+.baker-grid.count-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.baker-grid.count-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.baker-grid.count-5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.baker-grid a{display:block;cursor:zoom-in;text-align:center;min-width:0}
+.baker-grid a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.baker-frame{display:block;position:relative;overflow:hidden;border-radius:8px;background:var(--bg-elevated);box-shadow:0 0 0 1px var(--bg-border-light)}
+.baker-grid a:hover .baker-frame{box-shadow:0 0 0 1px var(--accent)}
+.baker-frame img{position:absolute;display:block;max-width:none;height:auto}
+.baker-label{display:block;font-size:14px;margin-top:8px;color:var(--gray-200)}
+.baker-label span{color:var(--accent-light)}
+.baker-grid.count-1:has(img[width="1520"]){max-width:668px;margin-inline:auto}
+@media(max-width:620px){
+  .baker-grid{gap:8px}
+  .baker-grid.count-5{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .baker-grid.count-2:has(img[width="512"]){grid-template-columns:minmax(0,1fr)}
+  .baker-label{font-size:13px}
+}
 .baker ol{list-style:decimal;padding-left:1.5em}
 .baker :is(p,li,td) code{display:inline;font:0.93em/1.6 var(--font-mono)}
 .baker pre code{white-space:pre}
