@@ -1,0 +1,61 @@
+.sdc-roles,.sdc-sweep>div,.sdc-samples {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.sdc-roles img {border-radius:12px;margin-bottom:8px}
+.sdc-roles a,.photo-grid a,.sdc-samples a {cursor:zoom-in}
+.sdc-roles a:hover img,.photo-grid a:hover img,.sdc-samples a:hover img {outline:1px solid var(--accent)}
+.sdc-subject>a {display:block}
+.sdc-subject>a img {object-fit:cover;aspect-ratio:1.65;width:100%;height:auto;object-position:50% 48%}
+.sdc-subject>a:hover strong {color:var(--accent)}
+.sdc-subject>div {display:flex;gap:20px;padding:0 18px 16px;font-size:14px}
+.sdc-lead .sdc-baker-link {
+  position:static;display:flex;gap:8px 20px;align-items:center;flex-wrap:wrap;
+  padding:18px 20px;border:1px solid #393951;border-radius:12px;
+  background:#1b1d30;margin-top:22px;max-height:none;font-size:14px;color:var(--gray-200)
+}
+.sdc-baker-link a {font-weight:600;font-size:16px}
+.sdc-sweep video {aspect-ratio:4/5;border-radius:12px;margin-bottom:8px;width:100%;background:var(--bg-elevated)}
+.sdc-sweep>div>div {text-align:center}
+.sdc-text {font-size:15px;line-height:1.85}
+.sdc-text table {width:100%;table-layout:fixed;background:#151723;border-collapse:collapse;margin:20px 0 28px}
+.sdc-text td,.sdc-text th {padding:12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--bg-border-light)}
+.sdc-text th {background:var(--bg-elevated-2);font-size:14px}
+.sdc-text td {font-size:14px;color:var(--gray-200)}
+.sdc-text :is(td,p,li) code {display:inline;white-space:normal;font-size:.95em}
+.sdc-text a:hover {text-decoration:underline}
+.sdc-text summary {cursor:pointer;color:var(--accent)}
+.sdc-text pre code {white-space:pre}
+.sdc-text .photo-grid td {padding:9px}
+.sdc-text .photo-grid img {width:100%;border-radius:8px;height:auto}
+.sdc-text .photo-grid th:first-child:nth-last-child(3) {width:15%}
+.sdc-text table:has(th:nth-child(5)) :is(td,th):nth-child(2) {width:34%}
+.sdc-text table:has(th:nth-child(5)) :is(th,td):first-child {width:13%}
+.sdc-text table:has(th:nth-child(5)) :is(th,td) {padding:10px 8px}
+.sdc-text .parameter-grid a {display:inline-block;line-height:2.15;text-decoration:underline;text-decoration-color:#777ca7;text-underline-offset:4px}
+.sdc-text .parameter-grid td:first-child {font-weight:600}
+.sdc-text table:has(td:nth-child(2):last-child) td {width:50%}
+.sdc-compare {margin:auto;width:min(1120px,94vw);padding:22px;border-radius:18px;border:1px solid #454966;color:var(--text-primary);background:var(--bg-elevated);max-height:94dvh;overscroll-behavior:contain}
+.sdc-compare::backdrop {background:#06070de0}
+.sdc-compare form,.compare-options {display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.sdc-compare form {justify-content:space-between;font-size:18px}
+.sdc-compare form strong {flex:1;min-width:0}
+.compare-options {margin:16px 0}
+.compare-options button[aria-pressed=true] {background:var(--accent-light);color:var(--bg-base)}
+.sdc-samples a {text-align:center;min-width:0}
+.sdc-samples img {display:block;max-height:65dvh;width:100%;object-fit:contain;border-radius:10px;margin-bottom:6px}
+.sdc-manual:has(dialog[open]) {overflow:hidden}
+@media(max-width:760px){
+  .sdc-text table:not(.photo-grid) :is(tr,td,tbody) {display:block;width:auto!important}
+  .sdc-text table:not(.photo-grid) thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .sdc-text table:not(.photo-grid) tr {border-bottom:1px solid var(--bg-border-light);padding:10px 14px}
+  .sdc-text table:not(.photo-grid) td {padding:5px 0;border:0}
+  .sdc-text table:not(.photo-grid) td::before {display:block;content:attr(data-label);font-size:12px;color:var(--gray-300)}
+  .sdc-text .photo-grid :is(td,th) {padding:6px 3px;font-size:13px;vertical-align:middle}
+  .sdc-text .photo-grid th:first-child:nth-last-child(3) {width:18%}
+  .sdc-roles,.sdc-sweep>div,.sdc-samples {gap:8px}
+  .sdc-compare {padding:14px}
+  .sdc-compare button {padding:8px 11px}
+  .compare-options {gap:10px;font-size:13px}
+}
+@media(max-width:520px){
+  .sdc-samples {grid-template-columns:minmax(0,1fr)}
+  .sdc-samples img {max-height:31dvh}
+}

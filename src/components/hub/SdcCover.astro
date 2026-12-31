@@ -1,0 +1,105 @@
+---
+import {formatLabels} from '@/scripts/hub-presentation.mjs'
+import {pagePath} from '@/data/hub-manual.mjs'
+import {sdcChapter,characterPath} from '@/data/sdc-collection.mjs'
+import {photo} from '@/data/character-reader.mjs'
+import {turntable,highlights} from '@/data/baker-guide.mjs'
+import BakerFrame from './BakerFrame.astro'
+
+const {page,related,headings,character,tool} = Astro.props
+const {entry} = page.row
+const chapter = sdcChapter(page.row)
+const baker = chapter?.pinned && chapter.collection==='baker'
+const illustrated = baker && chapter.key==='usage'
+const shots = {overall:'bust',hair:'hair',skin:'face',eye:'eye'}
+const part = character && chapter.key.split('-')[0]
+const chapters = chapter?.pinned ? [page,...related].map(p=>({
+  href:pagePath(p.slug), current:p===page, ...sdcChapter(p.row)
+})).sort((a,b)=>a.order-b.order) : []
+const other = chapters.find(c=>!c.current && (c.resource || character && c.key.startsWith(part+'-')))
+const subjects = [{id:'hair',label:'头发'},{id:'skin',label:'皮肤'},{id:'eye',label:'眼睛'}]
+---
+<div class="sdc-lead">
+  <div class:list={['sdc-hero',{illustrated:illustrated||character}]}>
+    <div>
+      <small class="sdc-edition">
+        {character?'GT7 灰棚 · 2026-12-22':baker?'插件 0.11.138':formatLabels[page.kind]}
+        {illustrated && <span>Blender 5.2.3 LTS</span>}
+      </small>
+      <h1>{chapter?.pinned?chapter.series:entry.title}{chapter?.pinned && <span>{chapter.label}</span>}</h1>
+      <p>{illustrated
+        ?'从四点校准到导出法线，跟着 10 组图解操作。点图可查看 17 张原图。'
+        :entry.summary}</p>
+      <div class="sdc-actions">
+        <a href="#manual">开始阅读 ↓</a>
+        {other && <a href={other.href}>{other.label}</a>}
+        {part==='overall' && <a href="#sweep">主光 360° 扫光</a>}
+      </div>
+    </div>
+    {illustrated && <div class="sdc-turn">
+      <div class="sdc-three">
+        {turntable.map(image=>
+          <a href={image.src} target="_blank" rel="noopener" aria-label={image.label+' 光位，在新标签页查看原图'}>
+            <BakerFrame image={image} preview eager/>
+            {image.label}
+          </a>
+        )}
+      </div>
+      <small>同一参考头，同一套图集 · 点击查看 Blender 原图</small>
+    </div>}
+    {character && <div class="sdc-turn sdc-roles">
+      {['Role001','Role002'].map(role=>
+        <a href={photo(role+'-'+shots[part])} target="_blank" rel="noopener">
+          <img src={photo(role+'-'+shots[part])} width="1920" height="2400" alt=""/>
+          {role} ↗
+        </a>
+      )}
+    </div>}
+  </div>
+  {chapters.length>1 && <details class="sdc-chapters">
+    <summary>全部 {chapters.length} 篇文档<small>{chapter.series}　/　v{entry.version}</small></summary>
+    <div>{chapters.map(c=>
+      <a href={c.current?'#manual':c.href} aria-current={c.current?'page':undefined}>
+        <span>{String(c.order+1).padStart(2,'0')}</span>{c.label}
+      </a>
+    )}</div>
+  </details>}
+  {headings.length>0 && <details class="sdc-chapters sdc-mobile">
+    <summary>本页目录</summary>
+    <div>{headings.map(h=><a href={'#'+h.id}>{h.text}</a>)}</div>
+  </details>}
+  {illustrated && <section class="sdc-highlights" id="guide">
+    <small>01　/　操作图解</small>
+    <h2>关键操作</h2>
+    <div class="sdc-three">
+      {highlights.map(({target,image},i)=>
+        <a href={'#shot-'+target}>
+          <BakerFrame image={image} preview/>
+          <span class="sdc-index">0{i+1}</span>
+          <strong>{image.label}<span aria-hidden="true"> ↓</span></strong>
+        </a>
+      )}
+    </div>
+  </section>}
+  {part==='overall' && <section class="sdc-highlights" id="guide">
+    <small>01　/　角色细节</small>
+    <h2>头发、皮肤与眼睛</h2>
+    <div class="sdc-three">
+      {subjects.map(({id,label})=><div class="sdc-subject">
+        <a href={characterPath(id+'-art')}>
+          <img src={photo('Role002-'+shots[id])} width="1920" height="2400" loading="lazy" alt="" />
+          <strong>{label}</strong>
+        </a>
+        <div>
+          <a href={characterPath(id+'-art')}>美术操作</a>
+          <a href={characterPath(id+'-tech')}>技术与管线</a>
+        </div>
+      </div>)}
+    </div>
+  </section>}
+  {character && tool && (part==='overall'||part==='skin') &&
+    <aside class="sdc-baker-link">
+      <a href={tool}>SDF Normal Baker ↗</a>
+      <span>从多角度阴影图生成法线。导出的切线空间法线不能直接替代项目的 UV0 局部方向场。</span>
+    </aside>}
+</div>

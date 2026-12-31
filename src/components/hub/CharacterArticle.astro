@@ -1,0 +1,68 @@
+---
+import {mediaBase,photo} from '@/data/character-reader.mjs'
+import '@/styles/sdc-character.css'
+const {html,chapter}=Astro.props
+---
+{chapter==='overall' && <section class="sdc-sweep" id="sweep">
+  <small class="sdc-kicker">02　/　同机位对照</small>
+  <h2>主光 360° 扫光</h2>
+  <div>
+    {['Role001','Role002'].map(role=>
+      <div>
+        <video controls playsinline loop preload="none" poster={photo(role+'-bust')} src={mediaBase+role+'.mp4'} aria-label={role+' 主光 360° 扫光'}></video>
+        <strong>{role}</strong>　<a href={mediaBase+role+'.gif'}>打开动图 ↗</a>
+      </div>
+    )}
+  </div>
+  <p>图中是 2026-12-22 保存的角色材质。复拍时请核对材质实例、镜头和灯光。</p>
+</section>}
+<div class="sdc-text" set:html={html}/>
+{chapter.endsWith('-art') && <dialog class="sdc-compare" aria-labelledby="sdc-caption">
+  <form method="dialog"><strong id="sdc-caption"></strong><button autofocus>关闭</button></form>
+  <div class="compare-options">
+    <button type="button" data-shot="near">局部</button>
+    <button type="button" data-shot="look">整体</button>
+    <a class="compare-video">播放视频 ↗</a>
+    <a class="compare-gif">打开动图 ↗</a>
+  </div>
+  <div class="sdc-samples">
+    {[0,1].map(()=><a target="_blank" rel="noopener"><img alt=""/><span></span></a>)}
+  </div>
+</dialog>}
+<script>
+  const dialog=document.querySelector<HTMLDialogElement>('.sdc-compare')
+  if(dialog && typeof dialog.showModal==='function'){
+    const tabs=dialog.querySelectorAll<HTMLButtonElement>('button[data-shot]')
+    const samples=dialog.querySelectorAll<HTMLAnchorElement>('.sdc-samples a')
+    let cell:HTMLTableCellElement
+    function show(mode:string){
+      const links=cell.querySelectorAll<HTMLAnchorElement>('a[href*="/'+mode+'-"]')
+      const near=cell.querySelectorAll<HTMLAnchorElement>('a[href*="/near-"]')
+      tabs.forEach(t=>t.setAttribute('aria-pressed',String(mode===t.dataset.shot)))
+      samples.forEach((a,i)=>{
+        const img=a.querySelector('img')!
+        a.href=img.src=links[i].href
+        a.querySelector('span')!.textContent=near[i].textContent+' ↗'
+      })
+    }
+    tabs.forEach(t=>t.onclick=()=>show(t.dataset.shot!))
+    for(const a of document.querySelectorAll<HTMLAnchorElement>('.parameter-grid a[href$=".webp"]')){
+      a.addEventListener('click',event=>{
+        if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return
+        const td=a.closest('td')
+        if(!td || td.querySelectorAll('a[href$=".webp"]').length!==4)return
+        const video=td.querySelector<HTMLAnchorElement>('a[href$=".mp4"]')
+        const gif=td.querySelector<HTMLAnchorElement>('a[href$=".gif"]')
+        if(!video || !gif)return
+        event.preventDefault()
+        cell=td
+        dialog.querySelector('strong')!.textContent=td.closest('tr')!.cells[0].innerText.replace(/\n/g,' · ')
+        dialog.querySelector<HTMLAnchorElement>('.compare-video')!.href=video.href
+        dialog.querySelector<HTMLAnchorElement>('.compare-gif')!.href=gif.href
+        show(a.href.includes('/look-')?'look':'near')
+        dialog.showModal()
+      })
+    }
+    dialog.addEventListener('close',()=>samples.forEach(a=>a.querySelector('img')!.removeAttribute('src')))
+  }
+</script>

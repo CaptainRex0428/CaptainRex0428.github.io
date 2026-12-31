@@ -1,34 +1,44 @@
 ---
 import '@/styles/global.css'
 import '@/styles/hub-page.css'
+import '@/styles/sdc-manual.css'
+import {isSdcManual} from '@/data/hub-identity.mjs'
+import SdcCover from '@/components/hub/SdcCover.astro'
 import {demo,publishedPages} from '@/data/hub-docs'
 import {pagePath} from '@/data/hub-manual.mjs'
 import {formatLabels,splitBlocks} from '@/scripts/hub-presentation.mjs'
-import {bakerChapter,bakerBlocks,bakerLinks,bakerName} from '@/data/hub-baker.mjs'
+import {bakerBlocks,bakerLinks,bakerName} from '@/data/hub-baker.mjs'
+import {sdcChapter,characterKeys,characterPath} from '@/data/sdc-collection.mjs'
+import {readCharacter} from '@/data/character-reader.mjs'
+import CharacterArticle from '@/components/hub/CharacterArticle.astro'
 import BakerText from '@/components/hub/BakerText.astro'
 import BakerGuide from '@/components/hub/BakerGuide.astro'
 
 export async function getStaticPaths() {
   const pages = await publishedPages(new URL(import.meta.env.SITE))
+  const tool = pages.find(p=>p.slug==='sync-sdf-normal-baker-usage')
   return pages.map(page=>{
-    const chapter = bakerChapter(page.row)
+    const chapter = sdcChapter(page.row)
     const related = chapter?.pinned
-      ? pages.filter(p=>p!==page && bakerChapter(p.row)?.pinned)
-        .sort((a,b)=>bakerChapter(a.row)!.order-bakerChapter(b.row)!.order)
+      ? pages.filter(p=>p!==page && sdcChapter(p.row)?.pinned && sdcChapter(p.row)?.group===chapter.group)
+        .sort((a,b)=>sdcChapter(a.row)!.order-sdcChapter(b.row)!.order)
       : pages.filter(p=>p.row.projectId===page.row.projectId &&
         page.row.entry.related.includes(p.row.entry.knowledgeId))
-    return {params:{slug:page.slug},props:{page,related}}
+    return {params:{slug:page.slug},props:{page,related,tool:tool && pagePath(tool.slug)}}
   })
 }
-const {page,related} = Astro.props
+const {page,related,tool} = Astro.props
 const {kind,body,row} = page
 const e = row.entry
-const chapter = bakerChapter(row)
-const baker = chapter?.pinned
+const chapter = sdcChapter(row)
+const sdc = isSdcManual(page)
+const baker = chapter?.pinned && chapter.collection==='baker'
+const character = chapter?.pinned && chapter.collection==='character' && related.length===characterKeys.length-1
+const edition = character ? await readCharacter(chapter.key) : null
 const illustrated = baker && chapter.key==='usage'
 const title = baker?chapter.title:e.title
-const blocks = kind==='prompt'?[]:baker?bakerBlocks(body):splitBlocks(body)
-const headings = blocks.map((block,i)=>({...block,i})).filter(b=>b.type==='h2'||b.type==='h3')
+const blocks = kind==='prompt'||edition?[]:baker?bakerBlocks(body):splitBlocks(body)
+const headings = edition?.headings ?? blocks.map((block,i)=>({...block,id:'p'+i})).filter(b=>b.type==='h2'||b.type==='h3')
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -39,27 +49,32 @@ const headings = blocks.map((block,i)=>({...block,i})).filter(b=>b.type==='h2'||
     <meta name="description" content={e.summary}/>
     <link rel="icon" href="/favicon.svg"/>
   </head>
-  <body class="hub-page">
-    <header>
+  <body class:list={['hub-page',{'sdc-manual':sdc}]}>
+    {sdc ? <header class="sdc-bar">
+      <a href="/hub/#public"><b>SDC</b><span>项目手册</span></a>
+      <div>
+        {illustrated && <a href="#guide">操作图解</a>}
+        {character && <a href={characterPath('overall')}>角色画册</a>}
+        {character && tool && <a href={tool}>SDF 工具</a>}
+        {baker && <a href={bakerLinks.package}>源码目录 ↗</a>}
+        <a href="/hub/#public">知识库</a>
+      </div>
+    </header> : <header>
       <a href="/hub/"><img src="/favicon.svg" width="28" height="28" alt=""/>CaptainRex</a>
-      {baker?<a href="/hub/#search/SDF%20Normal%20Baker">← {bakerName}</a>:<a href="/hub/#public">← 返回知识库</a>}
-    </header>
+      <a href="/hub/#public">← 返回知识库</a>
+    </header>}
     <main>
-      <article class:list={{baker}}>
+      {sdc && <SdcCover page={page} related={related} headings={headings} character={character} tool={tool}/>}
+      <article class:list={{baker}} id={sdc?'manual':undefined}>
+        {illustrated && <small class="sdc-kicker">02　/　美术使用手册</small>}
         <div class="caption"><b>{formatLabels[kind]}</b><span>{e.scenario}</span>
           {demo && page.slug.startsWith('demo-') ? <span>本地样例</span> : <time datetime={e.createdAt}>{e.createdAt.slice(0,10)}</time>}
         </div>
-        <h1>{baker?<>{bakerName} <span>· {chapter.label}</span></>:title}</h1>
-        <p class="standfirst">{e.summary}</p>
-        {baker && <div class="baker-links">
-          {related.filter(p=>bakerChapter(p.row)?.resource).map(p=>
-            <a href={pagePath(p.slug)}>{bakerChapter(p.row)?.label}</a>)}
-          <a href={bakerLinks.package}>源码目录 ↗</a>
-          {chapter.resource==='tool' && <>
+        {!sdc && <><h1>{title}</h1><p class="standfirst">{e.summary}</p></>}
+        {baker && chapter.resource==='tool' && <div class="baker-links">
             <a href={bakerLinks.modules}>Python 模块 ↗</a>
             {['README.md','build.py','source-lock.json','test_blender.py'].map(file=>
               <a href={bakerLinks.file+file}>{file} ↗</a>)}
-          </>}
         </div>}
         {kind==='render' && <section id="eye" aria-label="眼球高光对比">
           <div class="surfaces">
@@ -91,18 +106,20 @@ const headings = blocks.map((block,i)=>({...block,i})).filter(b=>b.type==='h2'||
           </div>:<p>{baker?<BakerText text={b.text}/>:b.text}</p>}
           {illustrated && <BakerGuide block={b}/>}
         </Fragment>)}
-        {page.slug.startsWith('sync-') && e.source && !baker && <p class="details">来源　{e.source}</p>}
+        {edition && <CharacterArticle html={edition.html} chapter={chapter.key} tool={tool}/>}
+        {page.slug.startsWith('sync-') && e.source && !chapter?.pinned && <p class="details">来源　{e.source}</p>}
         {related.length>0 && <footer>
           <strong>继续阅读</strong>
-          {related.map(p=><a href={pagePath(p.slug)}><span>{formatLabels[p.kind]}</span>{bakerChapter(p.row)?.title??p.row.entry.title}<b>→</b></a>)}
+          {related.map(p=><a href={pagePath(p.slug)}><span>{formatLabels[p.kind]}</span>{sdcChapter(p.row)?.title??p.row.entry.title}<b>→</b></a>)}
         </footer>}
       </article>
       <aside>
         {headings.length>0 && <nav aria-label="本页目录">
           <strong>本页目录</strong>
-          {headings.map(h=><a href={'#p'+h.i} class:list={{nested:h.type==='h3'}}>{h.text}</a>)}
+          {headings.map(h=><a href={'#'+h.id} class:list={{nested:h.type==='h3'}}>{h.text}</a>)}
         </nav>}
         <dl>
+          {baker && <><dt>项目手册</dt><dd><a href="/hub/#search/SDF%20Normal%20Baker">{bakerName}</a></dd></>}
           {baker && <><dt>原始条目</dt><dd>{e.title} · v{e.version}</dd></>}
           <dt>知识编号</dt><dd>{e.knowledgeId}</dd>
           <dt>所属板块</dt><dd>{e.section}</dd>

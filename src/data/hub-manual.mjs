@@ -2,7 +2,7 @@ import {existsSync,lstatSync,readFileSync,readdirSync} from 'node:fs'
 import {join} from 'node:path'
 import {createHash} from 'node:crypto'
 import {siteProject} from './hub-identity.mjs'
-import {bakerChapter} from './hub-baker.mjs'
+import {sdcChapter} from './sdc-collection.mjs'
 import {parsePresentation,splitBlocks} from '../scripts/hub-presentation.mjs'
 
 export const pagePath = slug => '/hub/pages/'+slug+'/'
@@ -69,12 +69,12 @@ export function localPages(site,docs,publishable) {
 export function syncPages(records) {
   return records.flatMap(row=>{
     if (row.entry.type!=='knowledge'||row.projectId===siteProject) return []
-    const chapter = bakerChapter(row)
-    if (chapter?.pinned) return [{
-      slug:'sync-sdf-normal-baker-'+chapter.key,kind:chapter.key==='usage'?'solution':'article',
+    const chapter = sdcChapter(row)
+    if (chapter?.pinned && chapter.collection==='baker') return [{
+      slug:chapter.slug,kind:chapter.key==='usage'?'solution':'article',
       body:row.entry.body,home:false,row
     }]
     const parsed = parsePresentation(row.entry.body)
-    return parsed ? [{slug:'sync-'+row.id,...parsed,home:false,row}] : []
+    return parsed ? [{slug:chapter?.pinned ? chapter.slug : 'sync-'+row.id,...parsed,home:false,row}] : []
   })
 }

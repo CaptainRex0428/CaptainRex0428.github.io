@@ -1,0 +1,16 @@
+---
+import {getImage} from 'astro:assets'
+const {image,preview=false,eager=false} = Astro.props
+const {file,src,label,width,height,focus} = image
+const [x,y,w,h] = focus
+const assets = import.meta.glob<{default:ImageMetadata}>('../../assets/baker/0.11.138/*.png')
+const previewSrc = preview && await getImage({
+  src: (await assets['../../assets/baker/0.11.138/'+file+'.png']()).default,
+  width: Math.min(width,960), format: 'webp', quality: 88
+})
+---
+<span class="baker-frame" style={{aspectRatio:w+'/'+h}}>
+  <img src={previewSrc ? previewSrc.src : src} alt={preview ? '' : label} width={width} height={height}
+    loading={eager?'eager':'lazy'} decoding="async"
+    style={{width:(width/w*100)+'%',top:(-y/h*100)+'%',left:(-x/w*100)+'%'}}/>
+</span>

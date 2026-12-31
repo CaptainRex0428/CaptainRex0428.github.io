@@ -1,6 +1,6 @@
 import {formatLabels} from './hub-presentation.mjs'
 import { category } from '../data/hub-categories.mjs'
-import { bakerChapter, bakerName } from '../data/hub-baker.mjs'
+import { sdcChapter } from '../data/sdc-collection.mjs'
 import type { HubItem } from '../data/hub'
 import { nativeKey, hubIndexUrl, sections, scenarios, assetTypes, assetKinds, noteKinds, snapshot, ready, refreshRecords, unavailableNow, type RecordRow } from './hub-public'
 import '../styles/hub-catalog.css'
@@ -68,12 +68,12 @@ function builtIn(pages:Page[],items:HubItem[]):Card[]{
 // A later remote change never supplies a URL, markup or component to this mapping.
 const docs = new Map(Array.from(document.querySelectorAll<HTMLAnchorElement>('#hub-documents a'), a=>{
   const row:RecordRow=JSON.parse(a.dataset.row!)
-  return [row.id,{row,kind:a.dataset.kind!,path:a.getAttribute('href')!,builtIn:a.dataset.builtIn==='true',terms:a.textContent}] as const
+  return [row.id,{row,kind:a.dataset.kind!,path:a.getAttribute('href')!,image:a.querySelector('img')?.src,builtIn:a.dataset.builtIn==='true',terms:a.textContent}] as const
 }))
 // These are library shortcuts to existing public pages, not new index entries.
 export const libraryShortcuts:HubItem[]=[]
 for(const {row,path} of docs.values()){
-  const chapter=bakerChapter(row)
+  const chapter=sdcChapter(row)
   if(!chapter?.resource||!chapter.pinned||row.entry.type!=='knowledge')continue
   libraryShortcuts.push({id:row.entry.knowledgeId,type:chapter.resource==='workflow'?'workflow':'tool',
     title:chapter.title,scope:'published',description:row.entry.summary,url:path,
@@ -83,11 +83,11 @@ for(const {row,path} of docs.values()){
 function remoteCard(row:RecordRow):Card{
   const {entry:e,projectId}=row
   const page=docs.get(row.id)
-  const chapter=bakerChapter(row)
-  const common={project:chapter?.group??'public:'+projectId,projectName:chapter?bakerName:projectId,origin:indexOrigin,record:row}
+  const chapter=sdcChapter(row)
+  const common={project:chapter?.group??'public:'+projectId,projectName:chapter?.series??projectId,origin:indexOrigin,record:row}
   if(e.type==='knowledge')return {...common,id:knowledgeKey(projectId,e.knowledgeId),title:chapter?.title??e.title,summary:e.summary,
     section:e.section,scenario:e.scenario,assetType:e.assetType,format:page?.kind,pageUrl:page?.path,badge:page?formatLabels[page.kind as keyof typeof formatLabels]:nativeKey(row)?'本站收录':e.validation==='adopted'?'采用中':'已验证',
-    icon:iconSet[sections.indexOf(e.section)],stamp:'v'+e.version,
+    icon:iconSet[sections.indexOf(e.section)],image:page?.image,stamp:'v'+e.version,
     terms:[e.title,e.knowledgeId,e.source,e.body,page?.terms,e.createdAt,e.level==='reusable'?'可复用':'已审核',e.related.join(' '),e.capabilities.join(' ')].join(' ')}
   if(e.type==='asset')return {...common,id:'asset:'+row.id,title:e.id,summary:assetKinds[e.kind]+' · 公开资源快照',
     section:sections[5],scenario:scenarios[0],assetType:assetTypes[2],badge:assetKinds[e.kind],icon:e.kind==='plugin'?'plugin':'skill',
@@ -180,6 +180,7 @@ function card(c:Card,options:Options,usedImages?:Set<string>){
   if(c.image&&!usedImages?.has(c.image)){
     usedImages?.add(c.image)
     const image=make('img')
+    if(c.record && sdcChapter(c.record)?.pinned)cover.classList.add('sdc-thumb')
     image.alt=''
     image.loading='lazy'
     image.onerror=()=>cover.replaceChildren(options.icon(c.icon))
@@ -233,7 +234,7 @@ function mergeCards(local:Card[],indexOnly:boolean){
   if(!indexOnly)for(const {row,builtIn} of docs.values()){
     if(builtIn && !records.has(nativeKey(row)!))extra.push({...remoteCard(row),record:undefined})
   }
-  const chapterOrder=(c:Card)=>c.record?bakerChapter(c.record)?.order??Infinity:Infinity
+  const chapterOrder=(c:Card)=>c.record?sdcChapter(c.record)?.order??Infinity:Infinity
   extra.sort((a,b)=>chapterOrder(a)-chapterOrder(b))
   return [...extra,...cards].map(c=>({...c,terms:searchable(c)}))
 }
@@ -380,8 +381,9 @@ export function workspace(host:HTMLElement,rail:HTMLElement,options:Options,inde
       const body=make('div','','catalog-cards')
       const expand=make('button','','catalog-more')
       const usedImages=new Set<string>()
+      const manual=mode==='project' && entries.length<=8 && entries.every(c=>c.record && sdcChapter(c.record)?.pinned)
       let cursor=0
-      function fill(size=4){
+      function fill(size=manual?8:4){
         expand.remove()
         const add=entries.slice(cursor,cursor+size)
         body.append(...add.map(c=>card(c,options,usedImages)))
@@ -394,8 +396,8 @@ export function workspace(host:HTMLElement,rail:HTMLElement,options:Options,inde
       expand.onclick=()=>fill(16)
       group.append(header,body)
       group.ontoggle=()=>{if(group.open&&!cursor)fill()}
-      group.open=expandAll||index===0||selected.length===1
-      if(group.open)fill(expandAll?8:4)
+      group.open=manual||expandAll||index===0||selected.length===1
+      if(group.open)fill(expandAll?8:undefined)
       board.append(group)
     })
   }

@@ -10,6 +10,12 @@ function shot(file,label,focus,size=view) {
 }
 const face = [342,157,555,608]
 const atlas = [489,110,649,680]
+export const turntable = [shot('sdf-045','45°',face),shot('sdf-090','90°',face),shot('sdf-135','135°',face)]
+export const highlights = [
+  {target:'calibration',image:shot('calibration','四点校准',[135,338,638,386])},
+  {target:'alignment',image:shot('alignment','图集对齐',[514,211,600,363],windowSize)},
+  {target:'export',image:shot('painted-normal','导出法线',[0,173,500,303],map)}
+]
 const steps = [
   ['已安装同名旧版','找到法线工作台','在 3D 视图按 N，打开 Nose Normal。先核对右上角的版本号，再选头部网格。',[
     shot('workbench','Nose Normal · v0.11.138',[180,35,1065,735])]],
@@ -23,8 +29,7 @@ const steps = [
     shot('sequence','图片序列 · 5 张参考图',[489,110,649,811],windowSize)]],
   ['import','对齐后再生成','左图是原模型 UV，右图是当前脸部。先看鼻尖附近的亮区，再检查眼角和嘴角。核对无误后勾选确认，点「生成 SDF 材质与法线」。',[
     shot('alignment','脸部对齐 · 已勾选确认',atlas,windowSize)]],
-  ['先看 **SDF','跟着光位看鼻侧亮区','同一组图集，光从画面左前方转到左后方。沿着鼻尖和脸颊看，亮区会逐渐变小。',[
-    shot('sdf-045','45°',face),shot('sdf-090','90°',face),shot('sdf-135','135°',face)]],
+  ['先看 **SDF','跟着光位看鼻侧亮区','同一组图集，光从画面左前方转到左后方。沿着鼻尖和脸颊看，亮区会逐渐变小。',turntable],
   ['切换 **法线预览','同一光位，对照两种结果','固定在 90°，切换「SDF 形状优先」和「法线预览」。重点看鼻尖亮区和额头的分界。',[
     shot('sdf-090','SDF 形状优先 · 90°',face),shot('normal-090','法线预览 · 90°',face)]],
   ['切换 **法线预览','红色标出了哪些差异','从左到右依次是参考阴影、导出法线近似和两者的差异。灰色区域没有参与比较。要看 SDF 材质的效果，回到模型上转光。',[

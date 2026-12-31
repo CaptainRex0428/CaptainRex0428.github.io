@@ -5,9 +5,21 @@ import '@/styles/hub.css';
 import Articles from '@/components/hub/Articles.astro';
 import {publishedPages} from '@/data/hub-docs'
 import {pagePath} from '@/data/hub-manual.mjs'
+import {sdcChapter} from '@/data/sdc-collection.mjs'
+import {Image} from 'astro:assets'
+import bakerPreview from '@/assets/baker/0.11.138/sdf-090.png'
 import { items } from '@/data/hub';
 
 const documents = await publishedPages(Astro.site!)
+const portraits=import.meta.glob<ImageMetadata>('../../assets/sdc/*.webp',{eager:true,import:'default'})
+function thumbnail(row) {
+  const chapter=sdcChapter(row)
+  if (!chapter?.pinned) return
+  if (chapter.collection==='baker') return chapter.key==='usage'?bakerPreview:undefined
+  const [part,mode]=chapter.key.split('-')
+  const view={overall:'head',skin:'face',hair:'hair',eye:'eye'}[part]
+  return portraits['../../assets/sdc/Role00'+(mode==='tech'?1:2)+'-'+view+'.webp']
+}
 const icons = {
   cloud: 'M6 18a4 4 0 0 1-.9-7.9 6.7 6.7 0 0 1 13.1-.8A4.4 4.4 0 0 1 18 18ZM9 13l2 2 4-4',
   workflow: 'M3 3h7v7H3zM14 14h7v7h-7zM10 6h7v5M14 18H6v-5',
@@ -170,6 +182,7 @@ const icons = {
     {documents.map(p=>
       <a href={pagePath(p.slug)} data-row={JSON.stringify(p.row)} data-kind={p.kind}
         data-built-in={!p.slug.startsWith('sync-')?'true':'false'}>
+        {thumbnail(p.row) && <Image src={thumbnail(p.row)!} width={256} format="webp" alt=""/>}
         {p.row.entry.body===p.body||p.row.entry.body.endsWith('\n'+p.body)?'':p.body}
       </a>)}
   </div>

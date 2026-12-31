@@ -6,7 +6,8 @@ import {buildSync} from 'esbuild';
 import {mergePublic,siteCatalog} from '../src/data/hub-export.mjs';
 import {sources,localPages,syncPages} from '../src/data/hub-manual.mjs';
 import {parsePresentation,splitBlocks} from '../src/scripts/hub-presentation.mjs';
-import {siteProject} from '../src/data/hub-identity.mjs';
+import {siteProject,isSdcManual,sdcProject} from '../src/data/hub-identity.mjs';
+import {sdcChapter,characterKeys,characterPath} from '../src/data/sdc-collection.mjs';
 import {bakerChapter,bakerModule,bakerBlocks,bakerLinks} from '../src/data/hub-baker.mjs';
 
 // Load the same TS checks used by the browser and by the static Astro endpoint.
@@ -177,4 +178,44 @@ test('Baker guide places real Blender captures, inputs and output only on its pi
   }
   assert.equal(html.match(/<figure class="baker-step"/g)?.length,10);
   assert.equal(originals.size,0);
+});
+
+test('SDC manuals are scoped to the project and separate the character and Baker series',async()=>{
+  const records=await approved(JSON.parse(readFileSync('dist/hub/index.json','utf8')));
+  const baker=records.find(row=>sdcChapter(row)?.key==='usage');
+  const example={projectId:sdcProject,entry:{...baker.entry,version:1,knowledgeId:'sdc-character-overall',
+    source:site+characterPath('overall'),body:'[hub:solution]\nExample'}};
+  assert.equal(isSdcManual({row:example,kind:'solution'}),true);
+  assert.equal(isSdcManual({row:example,kind:'article'}),true);
+  for(const kind of ['prompt','render'])assert.equal(isSdcManual({row:example,kind}),false);
+  for(const id of ['other',siteProject]){
+    const row={...example,projectId:id};
+    assert.equal(sdcChapter(row),undefined);
+    assert.equal(isSdcManual({row,kind:'article'}),false);
+  }
+  assert.notEqual(sdcChapter(example).group,sdcChapter(baker).group);
+  assert.equal(sdcChapter({...example,entry:{...example.entry,source:site+'/'}}).pinned,false);
+  assert.equal(sdcChapter({...example,entry:{...example.entry,version:2}}).pinned,false);
+  assert.equal(syncPages([{...example,entry:{...example.entry,body:'No marker'}}]).length,0);
+  const read=slug=>readFileSync('dist/hub/pages/'+slug+'/index.html','utf8');
+  const guide=read(sdcChapter(baker).slug);
+  assert.equal(guide.match(/class="sdc-turn"/g)?.length,1);
+  for(const key of ['calibration','alignment','export']){
+    assert.ok(guide.includes('href="#shot-'+key+'"'));
+    assert.ok(guide.includes('id="shot-'+key+'"'));
+  }
+  const manuals=syncPages(records).filter(p=>sdcChapter(p.row)?.pinned && sdcChapter(p.row).collection==='character');
+  if(manuals.length!==characterKeys.length)return;
+  for(const page of manuals){
+    const key=sdcChapter(page.row).key;
+    const html=read(page.slug);
+    assert.ok(html.includes('class="sdc-text"'));
+    assert.ok(html.includes('/hub/pages/'+sdcChapter(baker).slug+'/'));
+    assert.doesNotMatch(html,/media\/lookdev|Slot 7 使用|[A-Z]:\\|ReviewKit|\.bundle"/);
+    for(const k of characterKeys)if(k!==key)assert.ok(html.includes(characterPath(k)));
+    const count={'hair-art':21,'skin-art':36,'eye-art':62}[key];
+    if(count)assert.equal(html.match(/near-0\.webp/g)?.length,count);
+    if(key==='overall')assert.equal(html.match(/<video /g)?.length,2);
+    if(key.endsWith('-tech'))assert.ok(html.includes('<summary>Mermaid</summary>'));
+  }
 });
