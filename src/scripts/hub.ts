@@ -1,13 +1,10 @@
 import { readProjects,type ProjectRow,type Relation } from './hub-projects';
-import { summaryLink, ready, snapshot } from './hub-public';
-import { workspace, searchRecords, openRecord, libraryShortcuts } from './hub-catalog';
-import { bakerLinks } from '../data/hub-baker.mjs';
+import { ready } from './hub-public';
+import { workspace, persist, filters, resetFilters, bookmark, historyId, type Card, openRecord, libraryShortcuts } from './hub-catalog';
 import { items, type HubItem } from '@/data/hub';
 
 const kinds = {skill:'技能',plugin:'插件',tool:'工具',project:'项目',knowledge:'知识',workflow:'工作流',component:'组件'};
 const origins = {all:'全部来源',site:'本站使用',maintenance:'维护记录',published:'本站内容',reference:'外部参考',local:'本地添加'};
-type Scope = keyof typeof origins;
-let scope:Scope = 'all';
 const originOf=(i:HubItem)=>origins[i.scope||'local'];
 type Kind = keyof typeof kinds;
 type Backup = { version: 1; refs: HubItem[]; favorites: string[] };
@@ -15,9 +12,6 @@ const storageKey = 'captainrex.hub.v1';
 const el = <T extends HTMLElement = HTMLElement>(selector: string, root: ParentNode = document) =>
   root.querySelector<T>(selector)!;
 const input = el<HTMLInputElement>('#query');
-let filterWorkspace:(()=>void)|undefined;
-
-const results = el('#grid');
 const viewer = el<HTMLDialogElement>('#viewer');
 const editor = el<HTMLDialogElement>('#editor');
 const form = el<HTMLFormElement>('form',editor);
@@ -26,8 +20,6 @@ const picker = el<HTMLInputElement>('#file');
 const library = [...libraryShortcuts,...items];
 const all = () => [...state.refs,...library.filter(i=>!state.refs.some(r=>r.url===i.url))];
 let state: Backup = {version:1,refs:[],favorites:[]};
-let kind: Kind | 'all' = 'all';
-let onlyStars = false;
 let current: HubItem;
 let editing: HubItem | undefined;
 let timer: number;
@@ -63,7 +55,7 @@ function reference(raw: any): HubItem {
     return s.trim();
   };
   if (!Array.isArray(raw.tags) || raw.tags.length>8) throw bad;
-  return { id: 'local:'+url, type:raw.type, url, author,
+  return { id: 'local:'+url, type:raw.type, url, author:checked(raw.author??'',90)||author,
     title: checked(raw.title,90) || checked(repo,90), description:checked(raw.description,400),
     tags:raw.tags.map((t:unknown) => checked(t,24)).filter(Boolean) };
 }
@@ -79,7 +71,7 @@ function validate(data: any): Backup {
     urls.add(ref.url);
   }
   for(const i of [...library,...pages])urls.add(i.url);
-  return { version:1,refs,favorites:[...urls].filter(u => data.favorites.includes(u)) };
+  return {version:1,refs,favorites:[...new Set<string>(data.favorites.filter((u:string)=>urls.has(u)||/^(?:knowledge:[\w.-]+\/[\w.-]+|(?:note|asset):[a-f0-9]{64}|\/hub\/pages\/[\w.-]+\/)$/.test(u)))]};
 }
 
 function tags(root: HTMLElement, data: string[]) {
@@ -116,15 +108,18 @@ let fileEpoch=0;
 function forgetProjects(){
   fileEpoch++;
   privateRows=[];
+  sessionFavorites=[];sessionRecent=[];
   relations=[];
   graphFocus='';
   input.value='';
 }
 function clearProjects(){
   forgetProjects();
+  resetFilters();
   route();
 }
 window.addEventListener('pagehide',()=>{
+  if(privateRows.length)resetFilters();
   forgetProjects();
   epoch++;
   disposeGraph?.();
@@ -133,16 +128,6 @@ window.addEventListener('pagehide',()=>{
   document.querySelectorAll('.project-panel').forEach(n=>n.remove());
 });
 window.addEventListener('pageshow',event=>{if(event.persisted)route();});
-
-function groupSection(parent:HTMLElement,label:string,count:number,open=false){
-  const details=node('details','','bucket');
-  details.open=open;
-  const summary=node('summary');
-  summary.append(icon('chevron'),node('strong',label),node('small',String(count)));
-  details.append(summary);
-  parent.append(details);
-  return details;
-}
 
 const csvPicker=node('input');
 csvPicker.type='file';
@@ -159,6 +144,7 @@ csvPicker.onchange=async()=>{
     const data=readProjects(await selected.text());
     if(!data.projects.length)throw new Error();
     if(attempt!==fileEpoch)return;
+    forgetProjects();resetFilters();
     privateRows=data.projects;
     relations=data.relations;
     graphFocus='';
@@ -175,177 +161,6 @@ function graphButton(id:string,label:string){
   return btn;
 }
 
-function localLinks(parent:HTMLElement,project:ProjectRow,links:Relation[],expanded:boolean){
-  const details=groupSection(parent,'关联条目',links.length,expanded);
-  const populate=()=>{
-    details.append(graphButton(project.id,project.name));
-    const types=new Map<string,Relation[]>();
-    for(const row of links){
-      const group=types.get(row.type)??[];
-      group.push(row);
-      types.set(row.type,group);
-    }
-    for(const [type,rows] of types){
-      const group=groupSection(details,type,rows.length,expanded);
-      for(const row of rows){
-        const item=node('div','','local-link');
-        item.append(node('span',row.name),node('small',row.evidence));
-        group.append(item);
-      }
-    }
-  };
-  if(expanded)populate();
-  else details.addEventListener('toggle',populate,{once:true});
-}
-
-function projectPanel(parent:HTMLElement,query=''){
-  const wrapper=node('section','','project-panel');
-  const controls=node('div','','project-controls');
-  const heading=node('h2','本机项目');
-  const choose=node('button','打开本地项目清单','choose-list');
-  choose.prepend(icon('upload'));
-  choose.onclick=()=>csvPicker.click();
-  controls.append(heading,choose);
-  wrapper.append(controls);
-  parent.append(wrapper);
-  if(!privateRows.length){
-    wrapper.append(node('p','打开 CSV，按领域查看项目和专题。完整清单还能查看关联的技能和工具。清单只在本页读取，刷新后需重新选择。'));
-    return;
-  }
-  const hide=node('button','关闭清单','forget');
-  hide.onclick=clearProjects;
-  controls.append(hide);
-  wrapper.append(node('p',relations.length?'展开项目，查看清单中记录的关联条目和依据。刷新后需重新选择清单。':'清单中没有匹配的关联记录。请打开含「关联项目」和「关联依据」的完整清单。'));
-  const queryWords=query.trim().toLowerCase().split(/\s+/);
-  const byProject=new Map<string,Relation[]>();
-  for(const row of relations){
-    const links=byProject.get(row.projectId)??[];
-    links.push(row);
-    byProject.set(row.projectId,links);
-  }
-  const matches=(text:string)=>queryWords.every(word=>text.toLowerCase().includes(word));
-  const matchingLinks=new Map<string,Relation[]>();
-  const groups=new Map<string,ProjectRow[]>();
-  for (const row of privateRows){
-    const text=[row.group,row.level,row.id,row.name].join(' ');
-    if (!matches(text)){
-      const links=byProject.get(row.id)?.filter(r=>matches([text,r.type,r.id,r.name].join(' ')));
-      if(!links?.length)continue;
-      matchingLinks.set(row.id,links);
-    }
-    const list=groups.get(row.group)||[];
-    list.push(row);
-    groups.set(row.group,list);
-  }
-  const columns=node('div','','domains');
-  for(const [name,list] of [...groups].sort(([a],[b])=>Number(a.includes("共享"))-Number(b.includes("共享")))){
-    const box=groupSection(columns,name,list.length,true);
-    for(const level of ['正式项目','专题与子项目']){
-      const block=list.filter(row=>row.level===level);
-      if(!block.length)continue;
-      const sub=groupSection(box,level==='正式项目'?'项目':level,block.length,Boolean(query.trim()));
-      for(const r of block){
-        const entry=node('div','','private-row');
-        entry.append(node('span',r.name),node('small',r.id));
-        const links=matchingLinks.get(r.id)||byProject.get(r.id);
-        if(links?.length)localLinks(entry,r,links,matchingLinks.has(r.id));
-        sub.append(entry);
-      }
-    }
-  }
-  if(!groups.size)wrapper.append(node('p','清单里没有匹配的项目。'));
-  wrapper.append(columns);
-}
-
-const families: Array<[Kind,string]>=[
-  ['tool','开发、构建与调试'],['plugin','平台扩展和渲染插件'],
-  ['skill','可复用的操作方法'],['workflow','构建发布和内容维护'],
-  ['component','页面、布局和交互'],['knowledge','文档、教程与开发记录'],
-  ['project','作品和示例工程']
-];
-function directories(){
-  const container=node('div','','categories');
-  for(const [key,description] of families){
-    const rows=all().filter(i=>i.type===key&&(key!=='project'||!!i.scope));
-    const a=link('#library/'+key);
-    const info=node('div');
-    info.append(node('strong',key==='project'?'公开项目与示例':kinds[key]),node('small',description));
-    a.append(icon(key),info,node('b',String(rows.length)),icon('chevron'));
-    container.append(a);
-  }
-  if(state.refs.length){
-    const own=link('#library/local');
-    const info=node('div');
-    info.append(node('strong','本地添加'),node('small','当前浏览器的引用'));
-    own.append(icon('folder'),info,node('b',String(state.refs.length)),icon('chevron'));
-    container.append(own);
-  }
-  intro.append(container);
-}
-function projectRefs(parent:HTMLElement,id:string,refs:Source[]){
-  if(!refs.length)return;
-  const tools=node('div','','project-tools');
-  const details=groupSection(tools,'仓库引用',refs.length);
-  for(const ref of refs){
-    const articles=repoPages(ref).filter(p=>p.project===id);
-    repoList(details,[ref],id);
-    pageList(details,articles);
-  }
-  parent.append(tools);
-}
-function compactRows(parent:HTMLElement, rows:HubItem[],withRefs=false){
-  for(const item of rows){
-    const row=node('div','','compact');
-    const info=node('button','','open-item');
-    const text=node('span');
-    text.append(node('strong',item.title),node('small',item.description||item.url));
-    info.append(icon(item.type),text);
-    info.onclick=()=>openItem(item);
-    const star=node('button','','save');
-    star.append(icon('star'));
-    starButton(star,item);
-    const source=link(libraryShortcuts.includes(item)&&item.type==='tool'?bakerLinks.package:item.url);
-    source.append(icon('external'));
-    source.setAttribute('aria-label','查看来源 · '+item.title);
-    row.append(info);
-    parent.append(row);
-    if(withRefs && item.scope && item.type==='project'){
-      row.append(graphButton(item.id,item.title));
-      projectRefs(parent,item.id,projectRepos(item.id));
-    }
-    row.append(star,source);
-  }
-}
-function projects(){
-  const heading=node('div','','projects-title');
-  heading.append(el('h1',intro),graphButton('','项目库'));
-  intro.append(heading);
-  summaryLink(intro);
-  projectPanel(intro);
-  const rows=all().filter(i=>i.type==='project');
-  const seriesWithRefs=[...groups].filter(([id])=>!rows.some(item=>item.id===id)&&projectRepos(id).length);
-  for(const [title,list] of [
-    ['个人站项目',rows.filter(i=>i.scope==='published'||i.scope==='site')],
-    ['本地引用',rows.filter(i=>!i.scope)],
-    ['外部示例',rows.filter(i=>i.scope==='reference')]
-  ] as const){
-    if(!list.length)continue;
-    const group=groupSection(intro,title,list.length,title==='个人站项目');
-    compactRows(group,list,true);
-    if(title==='个人站项目' && seriesWithRefs.length){
-      const seriesGroup=groupSection(intro,'引用仓库的文章系列',seriesWithRefs.length,true);
-      for(const [id,name] of seriesWithRefs){
-        const series=node('div','','series-row');
-        series.append(icon('folder'),link('#articles/'+encodeURIComponent(id),name),graphButton(id,name));
-        seriesGroup.append(series);
-        projectRefs(seriesGroup,id,projectRepos(id));
-      }
-    }
-  }
-  const refs=groupSection(intro,'文章引用的仓库',repos.length);
-  repoList(refs,repos);
-}
-
 function openItem(item:HubItem){
   if(libraryShortcuts.includes(item)){location.assign(item.url);return;}
   const page=pages.find(p=>p.url===item.url);
@@ -354,82 +169,20 @@ function openItem(item:HubItem){
   else show(item);
 }
 
-function starButton(star:HTMLElement,item:HubItem){
-  const active=state.favorites.includes(item.url);
-  star.setAttribute('aria-pressed',String(active));
-  star.setAttribute('aria-label',(active?'取消收藏 ':'收藏 ')+item.title);
-  star.onclick=()=>{
-    const favorites=active?state.favorites.filter(u=>u!==item.url):[...state.favorites,item.url];
-    try{save({...state,favorites});}
-    catch(e){return message((e as Error).message);}
-    if(onlyStars)route();
-    else{starButton(star,item);updateNav();}
-  };
-}
-function groupedRows(shown:HubItem[]){
-  results.replaceChildren();
-  results.classList.add('grouped');
-  const sections=new Map<string,HubItem[]>();
-  for(const row of shown){
-    const key=kind==='all'?kinds[row.type]:originOf(row);
-    const group=sections.get(key)||[];
-    group.push(row);
-    sections.set(key,group);
-  }
-  for(const [title,list] of sections){
-    const bucket=groupSection(results,title,list.length,shown.length<24);
-    compactRows(bucket,list);
-  }
-}
-
-function render() {
-  const rows = all().filter(i=>kind!=='project'||document.body.dataset.view!=='library'||scope==='local'||!!i.scope).filter(i => (kind==='all'||kind===i.type||document.body.dataset.view!=='library')&&!articleMatches.has(i.url)&&(!onlyStars || state.favorites.includes(i.url)));
-  const words = input.value.toLowerCase().trim().split(/\s+/);
-  const queryMatches = rows.filter(i => {
-    const line = [i.title,i.author,i.description,i.url,...i.tags,kinds[i.type],i.type,originOf(i)].join(' ').toLowerCase();
-    return words.every(w => line.includes(w));
-  });
-  for (const b of document.querySelectorAll<HTMLButtonElement>('#scopes button')) {
-    const key=b.dataset.scope;
-    b.setAttribute('aria-pressed',String(key===scope));
-    el('span',b).textContent=String(queryMatches.filter(i=>key==='all'||(i.scope||'local')===key).length);
-  }
-  const matches=queryMatches.filter(i=>scope==='all'||(i.scope||'local')===scope);
-  for (const b of document.querySelectorAll<HTMLButtonElement>('#filters button')) {
-    const key = b.dataset.type;
-    b.setAttribute('aria-pressed',String(key===kind));
-    el('span',b).textContent=String(matches.filter(i=>key==='all'||i.type===key).length);
-  }
-  updateNav();
-  const shown = matches.filter(i=>kind==='all'||kind===i.type);
-  el('#count').textContent='共 '+shown.length+' 项';
-  el('#empty').hidden=shown.length>0;
-  if(onlyStars && articleMatches.size && !shown.length && kind==='all'){
-    el('#empty').hidden=true;
-    el('#asset-list').hidden=true;
-    intro.lastElementChild?.remove();
-  }
-  el('#empty p').textContent=onlyStars&&!state.favorites.length?'点卡片右上角的星标，就能把资源收藏到这里。':'没有找到匹配的资源，试试其他关键词或分类。';
-  groupedRows(shown);
-  return shown;
-}
-
 function clearFilters() {
-  scope='all';
-  onlyStars=false;
-  input.value='';
-  kind='all';
+  resetFilters();
   const target=state.refs.length?'#library/local':'#library';
   if(location.hash===target)route(); else location.hash=target;
 }
 function edit(item?: HubItem) {
   editing = item;
   form.reset();
+  el('#fill-note').textContent='只向 GitHub 查询仓库名和所有者，不发送笔记。';
   el('#heading').textContent = item?'编辑引用':'添加引用';
   el('[role=alert]',form).textContent='';
   field('type').value = item?.type || 'project';
   if (item) {
-    for (const key of ['url','title','description'] as const) field(key).value=item[key];
+    for (const key of ['url','title','description','author'] as const) field(key).value=item[key];
     field('tags').value=item.tags.join(', ');
   }
   editor.showModal();
@@ -486,31 +239,15 @@ picker.onchange=async()=>{
     message('已合并收藏，新增 '+added.length+' 条引用。相同链接保留本地版本。');
   } catch(e) { message(e instanceof SyntaxError?'无法读取 JSON 文件。':(e as Error).message); }
 };
-for (const [key,label] of Object.entries(origins)) {
-  const b=document.createElement('button');
-  b.dataset.scope=key;
-  b.append(label,document.createElement('span'));
-  b.onclick=()=>{scope=key as Scope;render();};
-  el('#scopes').append(b);
-}
-for (const [type,title] of Object.entries({all:'全部',...kinds})) {
-  const button = document.createElement('button');
-  button.dataset.type=type;
-  button.append(title,document.createElement('span'));
-  button.onclick=()=>{kind=type as typeof kind;render();};
-  el('#filters').append(button);
-  if (type!=='all') el('select',form).append(new Option(title,type));
-}
+for(const [type,title] of Object.entries(kinds))el('select',form).append(new Option(title,type));
 for (const dialog of [viewer,editor]) el('.close',dialog).onclick=()=>dialog.close();
-el('#reset').onclick=()=>{location.hash='#library';};
 input.oninput=()=>{
-  if(filterWorkspace){filterWorkspace();return;}
-  const value=input.value;
   const pos=input.selectionStart;
-  const next='#search';
-  if(location.hash.startsWith('#search'))history.replaceState(null,'',next);
-  else history.pushState(null,'',next);
-  route(value);
+  filters.query=input.value;
+  if(!['home','search','public','favorites','recent','projects','library','articles','repositories','graph'].includes(document.body.dataset.view!))
+    history.pushState(null,'','#search');
+  if(location.hash.startsWith('#search/'))history.replaceState(null,'','#search');
+  route();
   input.setSelectionRange(pos,pos);
 };
 document.addEventListener('keydown',event=>{
@@ -526,7 +263,6 @@ const pages = Array.from(document.querySelectorAll<HTMLElement>('.reading')).map
   return {node,id,title,url,date,tags:tags.split(',').filter(Boolean),project,series,image,description,refs:JSON.parse(refs) as Source[]};
 }).sort((a,b)=>b.date.localeCompare(a.date));
 type Page = typeof pages[number];
-const groups = new Map(pages.map(page=>[page.project,page.series]));
 // Group GitHub links case-insensitively, keeping the latest display name for bookmarks.
 const repoIndex=new Map<string,{ref:Source;pages:Page[]}>();
 for(const page of pages)for(const ref of page.refs){
@@ -537,16 +273,15 @@ for(const page of pages)for(const ref of page.refs){
 }
 const repos=[...repoIndex.values()].map(row=>row.ref);
 const repoPages=(ref:Source)=>repoIndex.get(ref.url.toLowerCase())!.pages;
-const projectRepos=(id:string)=>repos.filter(ref=>repoPages(ref).some(page=>page.project===id));
 const rail = el('#rail');
 const intro = el('#intro');
 const recentKey = 'captainrex.hub.history.v1';
 let recent: string[] = [];
 try {
   const saved = JSON.parse(localStorage.getItem(recentKey) || '[]');
-  if (Array.isArray(saved)) recent = saved.filter(id=>pages.some(p=>p.id===id));
+  if (Array.isArray(saved)) recent = saved.filter(id=>typeof id==='string'&&id.length<=600).slice(0,30);
 } catch { /* Reading still works when storage is disabled. */ }
-const historyPages = () => recent.map(id=>pages.find(p=>p.id===id)!);
+const historyPages = () => recent.map(id=>pages.find(p=>p.id===id)!).filter(Boolean);
 function node<K extends keyof HTMLElementTagNameMap>(name:K,text='',cls='') {
   const n = document.createElement(name);
   n.textContent = text;
@@ -579,38 +314,9 @@ function pageList(parent: HTMLElement, list:Page[], compact=false) {
   }
   parent.append(rows);
 }
-function renderTree() {
-  const tree=el('#tree');
-  for (const [key,title] of groups) {
-    const group=node('details');
-    const series=pages.filter(p=>p.project===key);
-    const summary=node('summary');
-    group.open=key==='restartengine';
-    summary.append(icon('chevron'),icon('folder'),node('span',key==='restartengine'?'RestArtEngine':title),node('small',series.length+' 篇'));
-    group.append(summary);
-    for (const p of series) {
-      const row=link(readPath(p));
-      row.title=p.title;
-      row.append(icon('file'),node('span',shortTitle(p)));
-      group.append(row);
-    }
-    tree.append(group);
-  }
-}
-function overview() {
-  rail.append(node('h2','最近更新'));
-  pageList(rail,pages.slice(0,5),true);
-  rail.append(node('h2','常用标签'));
-  const counts=new Map<string,number>();
-  for (const row of [...pages,...items]) for (const tag of row.tags) counts.set(tag,(counts.get(tag)||0)+1);
-  const topics=node('div','','topics');
-  for (const [tag] of [...counts].sort((a,b)=>b[1]-a[1]).slice(0,12)) topics.append(link('#search/'+encodeURIComponent(tag),tag));
-  rail.append(topics);
-}
-const catalogOptions={items,pages,open:openItem,graph:graphButton,input,icon};
 function home() {
   el('#desk').hidden=false;
-  filterWorkspace=workspace(el('#catalog'),rail,catalogOptions);
+
   const features=el('#features');
   features.replaceChildren();
   const featured=[pages.find(p=>p.id==='restartengine-devlog-03')||pages[0]];
@@ -625,8 +331,8 @@ function home() {
   }
   const resume=el('#resume');
   resume.replaceChildren();
-  if (recent.length) { resume.append(node('h2','继续阅读')); pageList(resume,historyPages().slice(0,3)); }
-  overview();
+  if (historyPages().length) { resume.append(node('h2','继续阅读')); pageList(resume,historyPages().slice(0,3)); }
+
 }
 
 function repoList(parent:HTMLElement,refs:Source[],project?:string) {
@@ -645,9 +351,50 @@ function repository(ref:Source) {
   rail.append(node('h2','仓库引用'));
   for (const repo of repos) rail.append(link('#repo/'+encodeURIComponent(repo.title),repo.title,'repo-entry'));
 }
-function remember(p:Page) {
-  recent=[p.id,...recent.filter(id=>id!==p.id)].slice(0,30);
+let sessionFavorites:string[]=[],sessionRecent:string[]=[];
+function remember(id:string,temporary=false){
+  if(temporary){sessionRecent=[id,...sessionRecent.filter(u=>u!==id)];return}
+  recent=[id,...recent.filter(u=>u!==id)].slice(0,30);
   try{localStorage.setItem(recentKey,JSON.stringify(recent));}catch{}
+}
+function redraw(){
+  const scroll=window.scrollY;
+  const drawerOpen=document.body.classList.contains('show-side');
+  route();
+  if(drawerOpen)drawer('show-side');
+  requestAnimationFrame(()=>window.scrollTo({top:scroll,behavior:'instant'}));
+}
+function catalogOptions(){
+  return {items,pages,open:openItem,graph:graphButton,input,icon,local:state.refs,projects:privateRows,relations,
+    favorites:[...sessionFavorites,...state.favorites],recent:[...sessionRecent,...recent],redraw,
+    visit(c:Card){
+      remember(historyId(c),!!c.temporary);
+      filters.selected=c.id;
+      persist();
+      updateNav();
+      for(const row of document.querySelectorAll<HTMLElement>('.catalog-row'))row.classList.toggle('selected',row.dataset.entry===c.id);
+      for(const leaf of document.querySelectorAll<HTMLElement>('.directory-leaf'))leaf.classList.toggle('selected',leaf.dataset.entry===c.id);
+    },
+    toggle(c:Card){
+      const id=bookmark(c);
+      const change=(v:string[])=>v.includes(id)?v.filter(k=>k!==id):[...v,id];
+      try{
+        if(c.temporary)sessionFavorites=change(sessionFavorites);
+        else save({...state,favorites:change(state.favorites)});
+        redraw();
+      }catch(e){message((e as Error).message)}
+    },
+    showProject(p:ProjectRow){
+      const dialog=el<HTMLDialogElement>('#record-dialog');
+      const close=node('button','关闭','record-dismiss');
+      close.onclick=()=>dialog.close();
+      const heading=node('h2',p.name);
+      heading.id='record-heading';
+      dialog.replaceChildren(close,heading,node('p',p.group+' · '+p.level),graphButton(p.id,p.name));
+      for(const r of relations.filter(r=>r.projectId===p.id))dialog.append(node('p',r.type+' · '+r.name+' · '+r.evidence));
+      dialog.showModal();
+    }
+  };
 }
 let epoch=0;
 let tracked: Array<[HTMLElement,HTMLAnchorElement]> = [];
@@ -711,7 +458,8 @@ async function article(p:Page, section:string, serial:number) {
     }
   }
   if (serial!==epoch) return;
-  remember(p);
+  remember(p.id);
+  updateNav();
   const heads=Array.from(content.querySelectorAll<HTMLElement>('h1,h2,h3,h4'));
   const depth=Math.min(...heads.map(h=>Number(h.tagName[1])));
   const toc=node('nav','','toc');
@@ -736,8 +484,8 @@ async function article(p:Page, section:string, serial:number) {
 }
 const titles:Record<string,string>={home:'知识工作台',projects:'项目库',public:'公开索引',graph:'关联网络',articles:'全部文章',recent:'最近阅读',favorites:'我的收藏',library:'资源库',search:'搜索资料',repositories:'仓库引用'};
 function updateNav(){
-  el('a[href="#favorites"] span').textContent=String(state.favorites.length);
-  el('a[href="#library"] span').textContent=String(all().length);
+  el('a[href="#favorites"] span').textContent=String(state.favorites.length+sessionFavorites.length);
+  el('a[href="#recent"] span').textContent=String(recent.length+sessionRecent.length);
 }
 function closeDrawer(){ document.body.classList.remove('show-side','show-rail'); }
 function drawer(value:string){closeDrawer();document.body.classList.add(value);}
@@ -751,14 +499,13 @@ document.addEventListener('click',e=>{
   if(a.hash===location.hash&&a.hash.startsWith('#read/'))route();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer();});
-const articleMatches=new Set<string>();
-function route(query?:string) {
-  filterWorkspace=undefined;
+
+function route() {
   el('#catalog').replaceChildren();
   el<HTMLDialogElement>('#record-dialog').close();
   disposeGraph?.();
   disposeGraph=undefined;
-  articleMatches.clear();
+
   const serial=++epoch;
   const [path,key,section]=location.hash.slice(1).split('/').map(x=>{try{return decodeURIComponent(x);}catch{return '';}});
   const p=path==='read'?pages.find(i=>i.id===key):undefined;
@@ -768,13 +515,15 @@ function route(query?:string) {
   const title=p?.title || ref?.title || titles[view];
   const crumb=el('#crumb');
   document.title=title+' | CaptainRex';
-  input.value=view==='search'?(query??key??''):'';
+  if(view==='search'&&key)filters.query=key;
+  if(p)filters.selected='post:'+p.id;
+  input.value=filters.query;
   closeDrawer();
   window.scrollTo({top:0,behavior:'instant'});
   for (const row of pages) row.node.hidden=true;
-  for (const box of ['#reader','#desk','#asset-list'])el(box).hidden=true;
+  for (const box of ['#reader','#desk'])el(box).hidden=true;
   el('#toc-btn').hidden=!p;
-  results.replaceChildren();
+
   rail.replaceChildren();
   rail.scrollTop=0;
   rail.classList.toggle('reading-rail',!!p);
@@ -783,7 +532,7 @@ function route(query?:string) {
   for(const a of document.querySelectorAll<HTMLAnchorElement>('#side a')){
     const selected=a.hash===(p?readPath(p):'#'+view);
     a.classList.toggle('selected',selected);
-    if(selected&&p)a.closest('details')!.open=true;
+
   }
   updateNav();
   crumb.replaceChildren(link('#home','知识库'));
@@ -791,86 +540,81 @@ function route(query?:string) {
   if(ref)crumb.append(icon('chevron'),link('#repositories','仓库引用'));
   crumb.append(icon('chevron'),node('span',p?shortTitle(p):title));
   intro.replaceChildren();
-  if(p){void article(p,section,serial);return;}
-  intro.append(node('h1',title));
-  if(view==='graph'){
-    const host=node('div');
-    intro.append(host);
-    host.textContent='正在读取本站索引…';
-    void Promise.all([import('./hub-graph'),ready()]).then(([{renderGraph}])=>{
+  if(p)void article(p,section,serial);
+  else intro.append(node('h1',title));
+  if(view==='home')home();
+  if(view==='search'&&!input.value)input.focus();
+  if(ref)repository(ref);
+  const host=p||ref?null:view==='home'?el('#catalog'):node('div');
+  if(host&&view!=='home')intro.append(host);
+  if(host)host.textContent='正在读取目录…';
+  void ready().then(async()=>{
+    if(serial!==epoch)return;
+    host?.replaceChildren();
+    const opts=catalogOptions();
+    const shown=workspace(host,opts,view,key);
+    if(view==='projects'){
+      const controls=node('div','','project-controls');
+      const choose=node('button','打开本地项目清单','choose-list');
+      choose.onclick=()=>csvPicker.click();
+      controls.append(choose,node('small','CSV 只在本页读取，刷新后清除。'));
+      if(privateRows.length){
+        const close=node('button','关闭清单','forget');
+        close.onclick=clearProjects;
+        controls.append(close);
+      }
+      host!.prepend(controls);
+    }
+    if(view==='repositories')repoList(intro,repos.filter(r=>repoPages(r).some(p=>shown.some(c=>c.article===p))));
+    if(view==='graph'){
+      const {renderGraph}=await import('./hub-graph');
       if(serial!==epoch)return;
-      disposeGraph=renderGraph(host,{pages,items,projects:privateRows,relations,records:snapshot(),focus:graphFocus,
-        onClear:clearProjects,onImport:()=>csvPicker.click(),onItem:openItem,onRecord:row=>openRecord(row,catalogOptions)});
-    }).catch(()=>{if(serial===epoch)host.textContent='关联网络加载失败，请刷新重试。';});
-    return;
-  }
-  graphFocus='';
-  if(view==='public'){
-    const host=node('div');
-    intro.append(host);
-    filterWorkspace=workspace(host,rail,catalogOptions,true);
-    return;
-  }
-  if(view==='home')return home();
-  if(ref)return repository(ref);
-  if(view==='repositories'){repoList(intro,repos);overview();return;}
-  if(view==='recent'){
-    intro.append(node('p',recent.length?'最近阅读的文章只记录在当前浏览器中。':'读过的文章会出现在这里。'));
-    pageList(intro,historyPages());
-    overview();
-    return;
-  }
-  if(view==='articles'){
-    const chips=node('div','','topics');
-    for(const [id,name] of [['','全部'],...groups]){
-      chips.append(link('#articles'+(id?'/'+id:''),name,id===(key||'')?'selected':''));
-    }
-    intro.append(chips);
-    pageList(intro,pages.filter(row=>!key||row.project===key));
-    overview();
-    return;
-  }
-  onlyStars=view==='favorites';
-  scope='all';
-  kind='all';
-  if(view==='projects')return projects();
-  if(view==='library'){
-    if(key==='local')scope='local';
-    else if(key&&Object.hasOwn(kinds,key))kind=key as Kind;
-    else return directories();
-    const label=kind==='all'?'本地添加':kind==='project'?'公开项目与示例':kinds[kind];
-    el('h1',intro).textContent=label;
-    crumb.lastElementChild!.replaceWith(link('#library','资源库'),icon('chevron'),node('span',label));
-    intro.prepend(link('#library','← 所有分类','back-categories'));
-  }
-  el('#filters').hidden=view==='library'&&kind!=='all';
-  el('#scopes').hidden=view!=='library'||scope==='local';
-  el<HTMLDetailsElement>('#refine').open=false;
-  if(view==='search'||onlyStars){
-    const words=input.value.toLowerCase().trim().split(/\s+/);
-    const found=pages.filter(i=>onlyStars?state.favorites.includes(i.url):words.every(w=>[i.title,i.description,i.series,...i.tags].join(' ').toLowerCase().includes(w)));
-    if(view==='search'&&privateRows.length&&input.value.trim())projectPanel(intro,input.value);
-    if(found.length){
-      found.forEach(p=>articleMatches.add(p.url));
-      const matches=groupSection(intro,'匹配文章',found.length,found.length<10);
-      pageList(matches,found);
-    }
-    intro.append(node('h2','资源'));
-    if(view==='search'&&!input.value)input.focus();
-  }
-
-  el('#asset-list').hidden=false;
-  const shown=render();
-  if(view==='search'&&input.value.trim()){
-    const urls=new Set([...articleMatches,...shown.filter(row=>library.includes(row)).map(row=>row.url)]);
-    searchRecords(intro,input.value,catalogOptions,urls);
-  }
+      const graph=node('div');
+      intro.append(graph);
+      disposeGraph=renderGraph(graph,{
+        pages:pages.filter(p=>shown.some(c=>c.article===p)),
+        items:shown.flatMap(c=>c.item?[c.item]:[]),
+        projects:shown.flatMap(c=>c.temporary?[c.temporary]:[]),relations,
+        records:shown.flatMap(c=>c.record?[c.record]:[]),focus:graphFocus||filters.selected,
+        onClear:clearProjects,onImport:()=>csvPicker.click(),onItem:openItem,onRecord:row=>openRecord(row,opts)});
+    }else graphFocus='';
+  }).catch(error=>{console.error(error);if(serial===epoch&&host)host.textContent='目录加载失败，请刷新重试。'});
 }
+
 try {
   const stored=localStorage.getItem(storageKey);
   if (stored) state=validate(JSON.parse(stored));
 } catch { message('无法读取本地记录。请检查存储设置或导入备份。'); }
 
-renderTree();
+
 window.addEventListener('hashchange',()=>route());
 route();
+
+const fill=el<HTMLButtonElement>('#fill');
+const note=el('#fill-note');
+fill.onclick=async()=>{
+  const url=field('url').value.trim();
+  const put=(name:string,value:unknown,max:number)=>{
+    if(typeof value==='string'&&!field(name).value.trim())field(name).value=value.trim().slice(0,max);
+  };
+  try{
+    const ref=reference({url,type:field('type').value,title:'',description:'',tags:[]});
+    const [,owner,repo]=new URL(ref.url).pathname.split('/');
+    put('author',owner,90);
+    put('title',repo,90);
+    if(!navigator.onLine||location.hostname!=='captainrex0428.github.io'&&!['localhost','127.0.0.1'].includes(location.hostname))throw Error();
+    fill.disabled=true;
+    note.textContent='正在查询公开仓库…';
+    const response=await fetch('https://api.github.com/repos/'+owner+'/'+repo,{
+      credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(5000)});
+    if(!response.ok)throw Error();
+    const data=await response.json();
+    if(!editor.open||field('url').value.trim()!==url)return;
+    if(data.private!==false||data.full_name?.toLowerCase()!==(owner+'/'+repo).toLowerCase())throw Error();
+    put('description',data.description,400);
+    if(Array.isArray(data.topics))put('tags',data.topics.filter((t:unknown)=>typeof t==='string'&&t.length<=24).slice(0,8).join(', '),200);
+    note.textContent='已补全可用信息。请核对后保存。';
+  }catch(e){
+    note.textContent=e instanceof Error&&e.message.startsWith('请用')?e.message:'没有读到仓库资料。可手动填写后保存。';
+  }finally{fill.disabled=false}
+};

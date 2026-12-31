@@ -63,7 +63,9 @@ function add(ref, base = '/') {
   if (!/^\/(?:favicon\.svg|hub\/(?:index\.(?:html|json)|pages\/[\w.-]+\/index\.html)|_astro\/[\w.-]+\.(?:js|css|woff2?|ttf|svg|png|webp|gif|jpe?g)|blog\/.+\/(?:index\.html|[^/]+\.(?:png|webp|gif|jpe?g|svg)))$/i.test(path)) throw Error('Unexpected asset: '+path);
   const file = realpathSync(join(root,...parts));
   if (!file.startsWith(root + sep)) throw Error('Outside dist: '+path);
-  const bytes = readFileSync(file);
+  let bytes = readFileSync(file);
+  // Keep system fallbacks without issuing an external font request offline.
+  if(path.endsWith('.css'))bytes=Buffer.from(bytes.toString().replace(/@import\s*["']https:\/\/fonts\.googleapis\.com\/[^"']+["'];/g,''));
   total += bytes.length;
   if (!bytes.length || bytes.length > 12*MiB || total > 64*MiB || cache.size >= 1024) throw Error('Invalid asset size or count: '+path);
   cache.set(path, bytes);
@@ -80,6 +82,8 @@ function add(ref, base = '/') {
 
 add('/hub/');
 add('/hub/index.json');
+const index=JSON.parse(cache.get('/hub/index.json'));
+if(index.schema!==2||index.catalog?.indexSha256!==sha(JSON.stringify({schema:1,items:index.items})))throw Error('Mismatched Hub catalog');
 const paths = [...cache.keys()].sort();
 const files = paths.map(path => ({path,size:cache.get(path).length,sha256:sha(cache.get(path))}));
 const bytes = gzipSync(Buffer.concat(paths.map(path => cache.get(path))));

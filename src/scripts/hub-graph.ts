@@ -71,6 +71,7 @@ function network(opts:GraphOptions) {
   const base=site && publicItems.get(site.id);
   if(base) for(const v of publicItems.values()) {
     const item=v.item!;
+    if(!item.scope)continue;
     const label=item.scope==='site'?'本站使用':item.scope==='maintenance'?'维护记录':item.scope==='reference'?'外部引用':'站内作品';
     link(base,v,label,item.description);
   }
@@ -115,7 +116,7 @@ function network(opts:GraphOptions) {
     const owner=add({id:chapter?.group??'public:'+projectId,name:chapter?.series??projectId,type:'公开项目',home:true,code:projectId});
     if(entry.type==='knowledge'){
       const code=entry.knowledgeId;
-      const v=add({id:'knowledge:'+projectId+'/'+code,name:chapter?.title??entry.title,type:chapter?.resource?kinds[chapter.resource]:kinds.knowledge,code,record});
+      const v=add({id:'knowledge:'+projectId+'/'+code,name:entry.title,type:chapter?.resource?kinds[chapter.resource]:kinds.knowledge,code,record});
       byRecord.set(v.id,v);
       link(owner,v,'公开知识','v'+entry.version+' · '+entry.section+' · '+entry.summary);
     }else if(entry.type==='note') {

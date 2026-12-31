@@ -1,3 +1,4 @@
+import {buildCatalog} from './hub-taxonomy.mjs'
 import {createHash} from 'node:crypto';
 import {category} from './hub-categories.mjs';
 import {siteProject, siteKnowledgeId} from './hub-identity.mjs';
@@ -61,19 +62,42 @@ export function siteCatalog(items, articles, site) {
   return [...ids.values()].map(describe);
 }
 
-export async function mergePublic(native, input, approved, publishable) {
+export function indexData(items, metadata, pages) {
+  const hash=createHash('sha256').update(JSON.stringify({schema:1,items})).digest('hex')
+  const latest=new Map()
+  for (const row of items) {
+    const e=row.entry
+    const key=e.type==='knowledge'?row.projectId+'/'+e.knowledgeId:row.id
+    if(!latest.has(key)||latest.get(key).entry.version<e.version) latest.set(key,row)
+  }
+  const catalog=buildCatalog([...latest.values()],hash,metadata,pages)
+  return {schema:2,items,catalog}
+}
+
+export async function mergePublic(native, input, approved, publishable, metadata, pages) {
   const extra = JSON.parse(input);
   if (JSON.stringify(extra) !== input || Buffer.byteLength(input) > 4*1024*1024) throw Error('Invalid Hub entries file');
   await approved(extra);
   if (extra.items.some(r => r.projectId === siteProject)) throw Error('Reserved site namespace');
   const rows = [...native, ...extra.items].sort((a,b) => a.id < b.id ? -1 : 1);
-  const raw = JSON.stringify({schema:1, items:rows});
+  const data=indexData(rows,metadata,pages);
+  // The submitted catalog holds reviewed metadata. Preserve it across rebuilds.
+  const reviewed=new Map(extra.catalog.entries.map(c=>[c.id,c]));
+  data.catalog.entries=data.catalog.entries.map(c=>reviewed.get(c.id)??c);
+  const tags=new Map(data.catalog.tags.map(t=>[t.id,t]));
+  for(const tag of extra.catalog.tags){
+    if(tags.has(tag.id)&&tags.get(tag.id).group!==tag.group)throw Error('Conflicting tag group');
+    tags.set(tag.id,tag);
+  }
+  const used=new Set(data.catalog.entries.flatMap(c=>c.tags));
+  data.catalog.tags=[...tags.values()].filter(t=>used.has(t.id)).sort((a,b)=>a.id<b.id?-1:1);
+  const raw = JSON.stringify(data);
   if (rows.length > 5000 || Buffer.byteLength(raw) > 4*1024*1024) throw Error('Public Hub index exceeds reader limits');
   // Validate every version, including older entries omitted by the browser.
   for (const {id, projectId, entry} of rows) {
     const hash = createHash('sha256').update(JSON.stringify({schema:1, projectId, entry})).digest('hex');
     if (!publishable(entry) || id !== hash) throw Error('Unpublishable Hub entry');
   }
-  await approved({schema:1,items:rows});
+  await approved(data);
   return raw;
 }

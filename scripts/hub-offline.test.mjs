@@ -16,7 +16,7 @@ function fixture(t) {
     mkdirSync(dirname(file),{recursive:true});
     writeFileSync(file,data);
   };
-  put('hub/index.json','{"schema":1,"items":[]}');
+  put('hub/index.json',JSON.stringify({schema:2,items:[],catalog:{schema:1,indexSha256:sha('{"schema":1,"items":[]}'),tags:[],entries:[]}}));
   const run = () => spawnSync(process.execPath,[resolve('scripts/hub-offline.mjs')],{cwd,encoding:'utf8'});
   return {put,run,cwd};
 }
@@ -68,3 +68,15 @@ test('missing or unexpected assets stop packaging', t => {
   put('hub/index.html','<img src="/blog/post/..%2Fsecret.png">');
   assert.match(run().stderr,/Bad path/);
 });
+
+test('offline CSS uses local fallback and a detached catalog stops packaging', t=>{
+  const {put,run,cwd}=fixture(t)
+  put('hub/index.html','<link rel="stylesheet" href="/_astro/main.css">')
+  put('_astro/main.css','@import"https://fonts.googleapis.com/css2?family=Inter";body{font-family:sans-serif}')
+  assert.equal(run().status,0)
+  const html=gunzipSync(readFileSync(join(cwd,'dist/hub/offline-bundle.bin'))).toString()
+  assert.doesNotMatch(html,/googleapis/)
+  assert.match(html,/font-family:sans-serif/)
+  put('hub/index.json','{"schema":2,"items":[],"catalog":{}}')
+  assert.match(run().stderr,/Mismatched Hub catalog/)
+})

@@ -67,11 +67,15 @@ const icons = {
     <nav>
       {[
         ['home','home','知识工作台'],['search','search','搜索资料'],['favorites','star','我的收藏'],
-        ['recent','clock','最近阅读'],['library','library','资源库'],['projects','project','项目库'],
-        ['public','cloud','公开索引'],['graph','graph','关联网络'],['repositories','link','仓库引用'],
+        ['recent','clock','最近阅读'],['graph','graph','关联网络'],
       ].map(([path,icon,name]) => <a href={'#'+path}><svg><use href={'#ico-'+icon}/></svg>{name}<span></span></a>)}
     </nav>
-    <div class="side-label">文章目录<a href="#articles" title="全部文章" aria-label="全部文章"><svg><use href="#ico-list"/></svg></a></div>
+    <div class="side-label">知识库目录<a href="#articles" title="全部文章" aria-label="全部文章"><svg><use href="#ico-list"/></svg></a></div>
+    <div class="directory-tabs" role="group" aria-label="目录分组"></div>
+    <div class="directory-shortcuts">
+      <a href="#library">资源库</a><a href="#projects">项目库</a>
+      <a href="#public">公开索引</a><a href="#repositories">仓库引用</a>
+    </div>
     <div id="tree"></div>
     <div class="side-tools">
       <button id="import" title="导入 JSON"><svg><use href="#ico-upload"/></svg>导入</button>
@@ -128,19 +132,6 @@ const icons = {
         <Articles/>
         <section id="links"></section>
       </div>
-      <div id="asset-list" hidden>
-        <details id="refine">
-          <summary>筛选<svg><use href="#ico-chevron"/></svg></summary>
-          <div id="scopes" role="group" aria-label="按来源筛选"></div>
-        <div id="filters" role="group" aria-label="按类型筛选"></div>
-        </details>
-        <div class="summary">
-          <span id="count" role="status"></span>
-          <span>收藏和新增引用只保存在当前浏览器，可导出 JSON 备份。</span>
-        </div>
-        <div id="grid"></div>
-        <div id="empty" hidden><p></p><button id="reset">查看全部资源</button></div>
-      </div>
       <noscript>启用 JavaScript 后可以搜索和收藏。{items.map(i => <p><a href={i.url}>{i.title}</a></p>)}</noscript>
     </main>
     <aside id="rail"></aside>
@@ -169,6 +160,9 @@ const icons = {
     <p>粘贴 GitHub 仓库或其中的文件、目录链接。引用只保存在当前浏览器。</p>
     <form>
       <label>GitHub 链接<input type="url" name="url" required maxlength="600" placeholder="https://github.com/owner/repo" /></label>
+      <button type="button" id="fill">从公开仓库补全空白字段</button>
+      <small id="fill-note" role="status">只向 GitHub 查询仓库名和所有者，不发送笔记。</small>
+      <label>作者<input name="author" maxlength="90" placeholder="留空时使用仓库所有者" /></label>
       <label>名称<input name="title" maxlength="90" placeholder="留空时使用仓库名" /></label>
       <label>类型<select name="type"></select></label>
       <label>简介<textarea name="description" maxlength="400" rows="2" placeholder="记下它的用途（选填）"></textarea></label>

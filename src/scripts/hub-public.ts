@@ -1,3 +1,4 @@
+import {validateCatalog} from '../data/hub-taxonomy.mjs'
 // Read the site's own published index. Browser-only data never leaves this page.
 export const hubIndexUrl = '/hub/index.json'
 import { siteProject } from '../data/hub-identity.mjs'
@@ -58,8 +59,8 @@ async function matchesId({projectId,entry,id}:RecordRow){
   const hash=await crypto.subtle.digest('SHA-256',bytes)
   return id===Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('')
 }
-export async function approved(data:{schema:number,items:RecordRow[]}){
-  if(data?.schema!==1||!Array.isArray(data.items)||data.items.length>5000||!fields(data,'schema,items'))throw Error('invalid')
+export async function approved(data:{schema:number,items:RecordRow[],catalog:any}){
+  if(data?.schema!==2||!Array.isArray(data.items)||data.items.length>5000||!fields(data,'schema,items,catalog'))throw Error('invalid')
   const versions=new Map<string,Map<number,string>>(), latest=new Map<string,RecordRow>()
   const events=new Set<string>(), eligible:RecordRow[]=[]
   let previous=''
@@ -99,6 +100,15 @@ export async function approved(data:{schema:number,items:RecordRow[]}){
     const checks=await Promise.all(eligible.slice(i,i+128).map(matchesId))
     if(!checks.every(Boolean))throw Error('invalid')
   }
+  const bytes=new TextEncoder().encode(JSON.stringify({schema:1,items:data.items}))
+  const digest=await crypto.subtle.digest('SHA-256',bytes)
+  const hash=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('')
+  validateCatalog(data.catalog,hash,eligible)
+  for(const item of data.catalog.entries){
+    for(const s of [item.topic,item.series,item.author,item.project,item.sourceVersion??'',item.evidence??''])
+      if(!clean(s,200))throw Error('Invalid catalog text')
+  }
+  for(const t of data.catalog.tags)if(!clean(t.label,200))throw Error('Invalid catalog text')
   return eligible
 }
 async function loadIndex(){
@@ -114,9 +124,14 @@ async function loadIndex(){
     if(size>4*1024*1024){await reader.cancel();throw Error('invalid')}
     raw+=decoder.decode(value,{stream:true})
   }
-  return approved(JSON.parse(raw+decoder.decode()))
+  const data=JSON.parse(raw+decoder.decode())
+  const result=await approved(data)
+  metadata=data.catalog
+  return result
 }
 
+let metadata={entries:[],tags:[]}
+export const directory=()=>metadata
 let rows:RecordRow[]=[]
 let fetched=false,unavailable=false,pending:Promise<void>|undefined
 export const snapshot=()=>rows
@@ -127,6 +142,7 @@ export function refreshRecords(){
     unavailable=false
   }).catch(()=>{
     // Keep only the built-in collection after a failed validation or fetch.
+    metadata={entries:[],tags:[]}
     rows=[]
     unavailable=true
   }).finally(()=>{

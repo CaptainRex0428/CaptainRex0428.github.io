@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {buildSync} from 'esbuild';
-import {mergePublic,siteCatalog} from '../src/data/hub-export.mjs';
+import {indexData,mergePublic,siteCatalog} from '../src/data/hub-export.mjs';
 import {sources,localPages,syncPages} from '../src/data/hub-manual.mjs';
 import {parsePresentation,splitBlocks} from '../src/scripts/hub-presentation.mjs';
 import {siteProject,isSdcManual,sdcProject} from '../src/data/hub-identity.mjs';
@@ -24,7 +24,7 @@ function extra(changes={}) {
   const id=createHash('sha256').update(JSON.stringify({schema:1,projectId,entry:value})).digest('hex');
   return {id,projectId,entry:value};
 }
-const merge = (rows,items)=>mergePublic(rows,JSON.stringify({schema:1,items}),approved,publishable);
+const merge = (rows,items)=>mergePublic(rows,JSON.stringify(indexData(items)),approved,publishable);
 
 test('only published articles and public card fields, shared alias appears once', () => {
   const draft = {post:{data:{published:false}}};
@@ -67,7 +67,7 @@ test('built page and index have the same set of published articles',async()=>{
   assert.ok(expected.length>0);
   assert.deepEqual(actual.sort(),expected.sort());
   const extra=readFileSync('public/hub/entries.json','utf8');
-  assert.equal(await mergePublic(data.items.filter(x=>x.projectId===siteProject),extra,approved,publishable),raw);
+  assert.deepEqual(JSON.parse(await mergePublic(data.items.filter(x=>x.projectId===siteProject),extra,approved,publishable)).items,data.items);
 });
 
 test('Hub format markers are explicit, local and data-only',()=>{
