@@ -1,0 +1,12 @@
+---
+import {bakerModule} from '@/data/hub-baker.mjs'
+const {text,modules=false} = Astro.props
+const parts = text.split(/(`[^`\n]+`|\*\*[^*\n]+\*\*)/g)
+---
+{parts.map((s:string,i:number)=>{
+  if (i%2===0) return s
+  if (s.startsWith('**')) return <strong>{s.slice(2,-2)}</strong>
+  const name=s.slice(1,-1)
+  const file=modules && bakerModule(name)
+  return file?<a href={file}><code>{name}</code></a>:<code>{name}</code>
+})}

@@ -170,7 +170,7 @@ const icons = {
     {documents.map(p=>
       <a href={pagePath(p.slug)} data-row={JSON.stringify(p.row)} data-kind={p.kind}
         data-built-in={!p.slug.startsWith('sync-')?'true':'false'}>
-        {p.row.entry.body.endsWith('\n'+p.body)?'':p.body}
+        {p.row.entry.body===p.body||p.row.entry.body.endsWith('\n'+p.body)?'':p.body}
       </a>)}
   </div>
   <script>import '@/scripts/hub';</script>

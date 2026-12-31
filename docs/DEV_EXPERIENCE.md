@@ -81,3 +81,10 @@
 - Cause: the reader fetches non-embedded articles on demand and imports the graph as a separate module. Astro assigns asset names at build time.
 - Fix: npm run build runs scripts/hub-offline.mjs against that build's dist. It follows Hub documents, reader content, images, styles, fonts and module imports. The schema 1 manifest at /hub/offline-manifest.json lists sorted URL paths, byte sizes and SHA-256 digests. Its version hashes JSON.stringify(files). The gzip stream at /hub/offline-bundle.bin contains file bytes in that order. Verify the bundle and every slice before activation.
 - Scope: local public assets only. External links, unrelated pages and raw input records stay out. Check new runtime fetches and preload conventions against scripts/hub-offline.test.mjs whenever the reader changes. Run node --test scripts/hub-index.test.mjs scripts/hub-offline.test.mjs after a normal build.
+
+## EX-012｜同步资料的分组和资源库入口
+
+- **现象**　SDF Normal Baker 的七篇文章分组显示为项目编号。工作流和源码虽有公开记录，却没有资源库入口。
+- **根因**　工作台以项目编号分组，资源库只枚举站内目录。一个同步项目可以包含多个工具。
+- **修法**　按项目和知识编号选取七篇记录，为该集合指定显示名。构建时用已核验版本生成阅读页，工作流和工具各取一个入口。星图、搜索和收藏复用这些记录。
+- **边界**　同项目的其他内容和其他项目的同名记录保持独立。原始标题、来源和指纹不变。更新源码版本时核对来源、文件清单和链接，再更新页面绑定。

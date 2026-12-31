@@ -7,6 +7,7 @@ import {mergePublic,siteCatalog} from '../src/data/hub-export.mjs';
 import {sources,localPages,syncPages} from '../src/data/hub-manual.mjs';
 import {parsePresentation,splitBlocks} from '../src/scripts/hub-presentation.mjs';
 import {siteProject} from '../src/data/hub-identity.mjs';
+import {bakerChapter,bakerModule,bakerBlocks,bakerLinks} from '../src/data/hub-baker.mjs';
 
 // Load the same TS checks used by the browser and by the static Astro endpoint.
 const bundle = buildSync({entryPoints:['src/scripts/hub-public.ts'],bundle:true,format:'esm',write:false});
@@ -122,4 +123,35 @@ test('the normal build excludes synthetic pages and has no implicit homepage lin
     assert.ok(hub.includes(href));
     assert.ok(readFileSync('dist'+href+'index.html','utf8').includes('<article'));
   }
+});
+
+test('SDF Normal Baker uses the original seven records, with two scoped library shortcuts',async()=>{
+  const rows=await approved(JSON.parse(readFileSync('dist/hub/index.json','utf8')));
+  const records=rows.filter(r=>bakerChapter(r)?.pinned);
+  assert.equal(records.length,7);
+  assert.equal(new Set(records.map(r=>bakerChapter(r).group)).size,1);
+  assert.deepEqual(records.map(r=>bakerChapter(r).resource).filter(Boolean).sort(),['tool','workflow']);
+  const example=records[0];
+  assert.equal(bakerChapter({...example,projectId:'other'}),undefined);
+  assert.equal(bakerChapter({...example,entry:{...example.entry,knowledgeId:'nose-toon-normal-baker-other'}}),undefined);
+  assert.equal(bakerChapter({...example,entry:{...example.entry,source:'https://example.com/'}}).pinned,false);
+  const html=readFileSync('dist/hub/index.html','utf8');
+  const modules=new Set();
+  for(const page of syncPages(records)){
+    const path='/hub/pages/'+page.slug+'/';
+    assert.ok(html.includes(path));
+    const output=readFileSync('dist'+path+'index.html','utf8');
+    assert.ok(output.includes(bakerChapter(page.row).title));
+    assert.ok(output.includes(bakerLinks.package));
+    assert.equal(page.body,page.row.entry.body);
+    if(page.slug.includes('modules-')){
+      for(const m of output.matchAll(/href="([^"]+\/src\/nose_toon_normal_baker\/(\w+\.py))"/g)){
+        assert.equal(m[1],bakerModule(m[2]));
+        modules.add(m[2]);
+      }
+    }
+  }
+  assert.equal(modules.size,91);
+  assert.equal(bakerModule('../file.py'),undefined);
+  assert.equal(bakerBlocks('|a|b|\n|---|---|\n|x|')[0].type,'p');
 });

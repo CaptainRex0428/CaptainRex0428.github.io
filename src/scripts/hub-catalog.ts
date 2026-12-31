@@ -1,5 +1,6 @@
 import {formatLabels} from './hub-presentation.mjs'
 import { category } from '../data/hub-categories.mjs'
+import { bakerChapter, bakerName } from '../data/hub-baker.mjs'
 import type { HubItem } from '../data/hub'
 import { nativeKey, hubIndexUrl, sections, scenarios, assetTypes, assetKinds, noteKinds, snapshot, ready, refreshRecords, unavailableNow, type RecordRow } from './hub-public'
 import '../styles/hub-catalog.css'
@@ -69,14 +70,25 @@ const docs = new Map(Array.from(document.querySelectorAll<HTMLAnchorElement>('#h
   const row:RecordRow=JSON.parse(a.dataset.row!)
   return [row.id,{row,kind:a.dataset.kind!,path:a.getAttribute('href')!,builtIn:a.dataset.builtIn==='true',terms:a.textContent}] as const
 }))
+// These are library shortcuts to existing public pages, not new index entries.
+export const libraryShortcuts:HubItem[]=[]
+for(const {row,path} of docs.values()){
+  const chapter=bakerChapter(row)
+  if(!chapter?.resource||!chapter.pinned||row.entry.type!=='knowledge')continue
+  libraryShortcuts.push({id:row.entry.knowledgeId,type:chapter.resource==='workflow'?'workflow':'tool',
+    title:chapter.title,scope:'published',description:row.entry.summary,url:path,
+    author:'CaptainRex',tags:['Blender','ToonSkin',row.entry.title]})
+}
+
 function remoteCard(row:RecordRow):Card{
   const {entry:e,projectId}=row
   const page=docs.get(row.id)
-  const common={project:'public:'+projectId,projectName:projectId,origin:indexOrigin,record:row}
-  if(e.type==='knowledge')return {...common,id:knowledgeKey(projectId,e.knowledgeId),title:e.title,summary:e.summary,
+  const chapter=bakerChapter(row)
+  const common={project:chapter?.group??'public:'+projectId,projectName:chapter?bakerName:projectId,origin:indexOrigin,record:row}
+  if(e.type==='knowledge')return {...common,id:knowledgeKey(projectId,e.knowledgeId),title:chapter?.title??e.title,summary:e.summary,
     section:e.section,scenario:e.scenario,assetType:e.assetType,format:page?.kind,pageUrl:page?.path,badge:page?formatLabels[page.kind as keyof typeof formatLabels]:nativeKey(row)?'本站收录':e.validation==='adopted'?'采用中':'已验证',
     icon:iconSet[sections.indexOf(e.section)],stamp:'v'+e.version,
-    terms:[e.knowledgeId,e.source,e.body,page?.terms,e.createdAt,e.level==='reusable'?'可复用':'已审核',e.related.join(' '),e.capabilities.join(' ')].join(' ')}
+    terms:[e.title,e.knowledgeId,e.source,e.body,page?.terms,e.createdAt,e.level==='reusable'?'可复用':'已审核',e.related.join(' '),e.capabilities.join(' ')].join(' ')}
   if(e.type==='asset')return {...common,id:'asset:'+row.id,title:e.id,summary:assetKinds[e.kind]+' · 公开资源快照',
     section:sections[5],scenario:scenarios[0],assetType:assetTypes[2],badge:assetKinds[e.kind],icon:e.kind==='plugin'?'plugin':'skill',
     stamp:e.version??'',terms:e.digest}
@@ -92,8 +104,8 @@ export function openRecord(row:RecordRow,options:Options){
   const close=make('button','关闭','record-dismiss')
   close.onclick=()=>dialog.close()
   const label=make('div','','record-heading')
-  label.append(make('small',indexOrigin+'  /  '+row.projectId),close)
   const item=remoteCard(row)
+  label.append(make('small',indexOrigin+'  /  '+item.projectName),close)
   const title=make('h2',item.title)
   title.id='record-heading'
   content.append(label,title)
@@ -221,6 +233,8 @@ function mergeCards(local:Card[],indexOnly:boolean){
   if(!indexOnly)for(const {row,builtIn} of docs.values()){
     if(builtIn && !records.has(nativeKey(row)!))extra.push({...remoteCard(row),record:undefined})
   }
+  const chapterOrder=(c:Card)=>c.record?bakerChapter(c.record)?.order??Infinity:Infinity
+  extra.sort((a,b)=>chapterOrder(a)-chapterOrder(b))
   return [...extra,...cards].map(c=>({...c,terms:searchable(c)}))
 }
 
@@ -416,7 +430,7 @@ export function searchRecords(parent:HTMLElement,search:string,options:Options,s
   void ready().then(()=>{
     if(!section.isConnected)return
     const list=mergeCards(builtIn(options.pages,options.items),false).filter(c=>
-      !shown.has(c.article?.url??c.item?.url??'') && term.every(w=>c.terms.includes(w)))
+      !shown.has(c.article?.url??c.item?.url??c.pageUrl??'') && term.every(w=>c.terms.includes(w)))
     if(!list.length)return
     section.append(make('h2','更多匹配项 · '+list.length))
     let cursor=0

@@ -1,5 +1,6 @@
 import type { HubItem } from '../data/hub';
 import { nativeKey, type RecordRow } from './hub-public';
+import { bakerChapter, bakerName } from '../data/hub-baker.mjs';
 import '../styles/hub-graph.css';
 
 type Ref = { title:string; url:string };
@@ -110,10 +111,11 @@ function network(opts:GraphOptions) {
       byRecord.set('knowledge:'+projectId+'/'+native,existing);
       continue;
     }
-    const owner=add({id:'public:'+projectId,name:projectId,type:'公开项目',home:true,code:projectId});
+    const chapter=bakerChapter(record);
+    const owner=add({id:chapter?.group??'public:'+projectId,name:chapter?bakerName:projectId,type:'公开项目',home:true,code:projectId});
     if(entry.type==='knowledge'){
       const code=entry.knowledgeId;
-      const v=add({id:'knowledge:'+projectId+'/'+code,name:entry.title,type:'知识',code,record});
+      const v=add({id:'knowledge:'+projectId+'/'+code,name:chapter?.title??entry.title,type:chapter?.resource?kinds[chapter.resource]:kinds.knowledge,code,record});
       byRecord.set(v.id,v);
       link(owner,v,'公开知识','v'+entry.version+' · '+entry.section+' · '+entry.summary);
     }else if(entry.type==='note') {

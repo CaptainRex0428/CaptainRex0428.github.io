@@ -4,19 +4,28 @@ import '@/styles/hub-page.css'
 import {demo,publishedPages} from '@/data/hub-docs'
 import {pagePath} from '@/data/hub-manual.mjs'
 import {formatLabels,splitBlocks} from '@/scripts/hub-presentation.mjs'
+import {bakerChapter,bakerBlocks,bakerLinks,bakerName} from '@/data/hub-baker.mjs'
+import BakerText from '@/components/hub/BakerText.astro'
 
 export async function getStaticPaths() {
   const pages = await publishedPages(new URL(import.meta.env.SITE))
   return pages.map(page=>{
-    const related = pages.filter(p=>p.row.projectId===page.row.projectId &&
-      page.row.entry.related.includes(p.row.entry.knowledgeId))
+    const chapter = bakerChapter(page.row)
+    const related = chapter?.pinned
+      ? pages.filter(p=>p!==page && bakerChapter(p.row)?.pinned)
+        .sort((a,b)=>bakerChapter(a.row)!.order-bakerChapter(b.row)!.order)
+      : pages.filter(p=>p.row.projectId===page.row.projectId &&
+        page.row.entry.related.includes(p.row.entry.knowledgeId))
     return {params:{slug:page.slug},props:{page,related}}
   })
 }
 const {page,related} = Astro.props
 const {kind,body,row} = page
 const e = row.entry
-const blocks = kind==='prompt'?[]:splitBlocks(body)
+const chapter = bakerChapter(row)
+const baker = chapter?.pinned
+const title = baker?chapter.title:e.title
+const blocks = kind==='prompt'?[]:baker?bakerBlocks(body):splitBlocks(body)
 const headings = blocks.map((block,i)=>({...block,i})).filter(b=>b.type==='h2'||b.type==='h3')
 ---
 <!doctype html>
@@ -24,22 +33,32 @@ const headings = blocks.map((block,i)=>({...block,i})).filter(b=>b.type==='h2'||
   <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width,initial-scale=1"/>
-    <title>{e.title} | CaptainRex</title>
+    <title>{title} | CaptainRex</title>
     <meta name="description" content={e.summary}/>
     <link rel="icon" href="/favicon.svg"/>
   </head>
   <body class="hub-page">
     <header>
       <a href="/hub/"><img src="/favicon.svg" width="28" height="28" alt=""/>CaptainRex</a>
-      <a href="/hub/#public">← 返回知识库</a>
+      {baker?<a href="/hub/#search/SDF%20Normal%20Baker">← {bakerName}</a>:<a href="/hub/#public">← 返回知识库</a>}
     </header>
     <main>
-      <article>
+      <article class:list={{baker}}>
         <div class="caption"><b>{formatLabels[kind]}</b><span>{e.scenario}</span>
           {demo && page.slug.startsWith('demo-') ? <span>本地样例</span> : <time datetime={e.createdAt}>{e.createdAt.slice(0,10)}</time>}
         </div>
-        <h1>{e.title}</h1>
+        <h1>{baker?<>{bakerName} <span>· {chapter.label}</span></>:title}</h1>
         <p class="standfirst">{e.summary}</p>
+        {baker && <div class="baker-links">
+          {related.filter(p=>bakerChapter(p.row)?.resource).map(p=>
+            <a href={pagePath(p.slug)}>{bakerChapter(p.row)?.label}</a>)}
+          <a href={bakerLinks.package}>源码目录 ↗</a>
+          {chapter.resource==='tool' && <>
+            <a href={bakerLinks.modules}>Python 模块 ↗</a>
+            {['README.md','build.py','source-lock.json','test_blender.py'].map(file=>
+              <a href={bakerLinks.file+file}>{file} ↗</a>)}
+          </>}
+        </div>}
         {kind==='render' && <section id="eye" aria-label="眼球高光对比">
           <div class="surfaces">
             {['固定光斑','球面高光'].map((label,i)=><figure>
@@ -61,11 +80,16 @@ const headings = blocks.map((block,i)=>({...block,i})).filter(b=>b.type==='h2'||
         {blocks.map((b,i)=>b.type==='h2'?<h2 id={'p'+i}>{b.text}</h2>:
           b.type==='h3'?<h3 id={'p'+i}>{b.text}</h3>:
           b.type==='ul'?<ul>{b.items.map(t=><li>{t}</li>)}</ul>:
-          b.type==='code'?<pre><code>{b.text}</code></pre>:<p>{b.text}</p>)}
-        {page.slug.startsWith('sync-') && e.source && <p class="details">来源　{e.source}</p>}
+          b.type==='code'?<pre><code>{b.text}</code></pre>:
+          b.type==='ol'?<ol>{b.items.map(t=><li><BakerText text={t}/></li>)}</ol>:
+          b.type==='table'?<div class="baker-table" tabindex="0" role="region" aria-label={b.head.join('、')}>
+            <table><thead><tr>{b.head.map(t=><th scope="col">{t}</th>)}</tr></thead>
+            <tbody>{b.rows.map(cells=><tr>{cells.map((t,j)=><td data-label={b.head[j]}><BakerText text={t} modules={chapter?.key.startsWith('modules-')}/></td>)}</tr>)}</tbody></table>
+          </div>:<p>{baker?<BakerText text={b.text}/>:b.text}</p>)}
+        {page.slug.startsWith('sync-') && e.source && !baker && <p class="details">来源　{e.source}</p>}
         {related.length>0 && <footer>
           <strong>继续阅读</strong>
-          {related.map(p=><a href={pagePath(p.slug)}><span>{formatLabels[p.kind]}</span>{p.row.entry.title}<b>→</b></a>)}
+          {related.map(p=><a href={pagePath(p.slug)}><span>{formatLabels[p.kind]}</span>{bakerChapter(p.row)?.title??p.row.entry.title}<b>→</b></a>)}
         </footer>}
       </article>
       <aside>
@@ -74,6 +98,7 @@ const headings = blocks.map((block,i)=>({...block,i})).filter(b=>b.type==='h2'||
           {headings.map(h=><a href={'#p'+h.i} class:list={{nested:h.type==='h3'}}>{h.text}</a>)}
         </nav>}
         <dl>
+          {baker && <><dt>原始条目</dt><dd>{e.title} · v{e.version}</dd></>}
           <dt>知识编号</dt><dd>{e.knowledgeId}</dd>
           <dt>所属板块</dt><dd>{e.section}</dd>
           <dt>资产类型</dt><dd>{e.assetType}</dd>

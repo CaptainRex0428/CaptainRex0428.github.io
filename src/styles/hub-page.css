@@ -16,6 +16,29 @@
 .hub-page li::marker{color:var(--accent-light)}
 .hub-page pre{padding:22px;background:var(--bg-elevated);border-radius:10px;overflow:auto;font:15px/1.8 var(--font-mono)}
 .hub-page code{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.baker-links{display:flex;gap:10px;flex-wrap:wrap}
+.baker h1 span{display:inline-block}
+.baker-links a{padding:7px 12px;border:1px solid var(--bg-border-light);border-radius:8px;font-size:14px}
+.baker-links a,.baker-table a{color:var(--accent-light)}
+.baker-links a:hover,.baker-table a:hover{text-decoration:underline}
+.baker ol{list-style:decimal;padding-left:1.5em}
+.baker :is(p,li,td) code{display:inline;font:0.93em/1.6 var(--font-mono)}
+.baker pre code{white-space:pre}
+.baker-table{overflow:auto;margin:20px 0;border:1px solid var(--bg-border-light);border-radius:10px}
+.baker-table table{width:100%;border-collapse:collapse;table-layout:fixed;min-width:560px}
+.baker-table :is(th,td){text-align:left;vertical-align:top;padding:12px 14px;font-size:15px;line-height:1.7}
+.baker-table th{background:var(--bg-elevated-2)}
+.baker-table td{border-top:1px solid var(--bg-border-light);color:var(--gray-100)}
+.baker-table :is(td,th):first-child{width:24%}
+@media(max-width:620px){
+  .baker-table table{min-width:0}
+  .baker-table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .baker-table tr,.baker-table tbody{display:block}
+  .baker-table tr+tr{border-top:1px solid var(--bg-border-light)}
+  .baker-table td,.baker-table td:first-child{display:block;width:100%;border:0;padding:6px 14px 10px}
+  .baker-table td:first-child{background:var(--bg-elevated-2);font-weight:600}
+  .baker-table td::before{content:attr(data-label);display:block;font-size:13px;font-weight:400;color:var(--gray-300)}
+}
 .hub-page .prompt pre{white-space:pre-wrap;font:17px/1.9 var(--font-sans);border-left:2px solid var(--accent)}
 .hub-page .prompt button{margin:20px 16px 0 0;background:var(--accent-light);color:var(--bg-base);font-weight:600}
 .hub-page aside{align-self:start;position:sticky;top:36px;max-height:calc(100vh - 64px);overflow:auto}

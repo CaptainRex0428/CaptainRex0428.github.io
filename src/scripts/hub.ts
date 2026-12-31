@@ -1,6 +1,7 @@
 import { readProjects,type ProjectRow,type Relation } from './hub-projects';
 import { summaryLink, ready, snapshot } from './hub-public';
-import { workspace, searchRecords, openRecord } from './hub-catalog';
+import { workspace, searchRecords, openRecord, libraryShortcuts } from './hub-catalog';
+import { bakerLinks } from '../data/hub-baker.mjs';
 import { items, type HubItem } from '@/data/hub';
 
 const kinds = {skill:'技能',plugin:'插件',tool:'工具',project:'项目',knowledge:'知识',workflow:'工作流',component:'组件'};
@@ -22,7 +23,8 @@ const editor = el<HTMLDialogElement>('#editor');
 const form = el<HTMLFormElement>('form',editor);
 const field = (name: string) => el<HTMLInputElement>('[name="'+name+'"]',form);
 const picker = el<HTMLInputElement>('#file');
-const all = () => [...state.refs,...items.filter(i=>!state.refs.some(r=>r.url===i.url))];
+const library = [...libraryShortcuts,...items];
+const all = () => [...state.refs,...library.filter(i=>!state.refs.some(r=>r.url===i.url))];
 let state: Backup = {version:1,refs:[],favorites:[]};
 let kind: Kind | 'all' = 'all';
 let onlyStars = false;
@@ -76,7 +78,7 @@ function validate(data: any): Backup {
     if (urls.has(ref.url)) throw new Error('备份中有重复链接，未导入。');
     urls.add(ref.url);
   }
-  for(const i of [...items,...pages])urls.add(i.url);
+  for(const i of [...library,...pages])urls.add(i.url);
   return { version:1,refs,favorites:[...urls].filter(u => data.favorites.includes(u)) };
 }
 
@@ -302,7 +304,7 @@ function compactRows(parent:HTMLElement, rows:HubItem[],withRefs=false){
     const star=node('button','','save');
     star.append(icon('star'));
     starButton(star,item);
-    const source=link(item.url);
+    const source=link(libraryShortcuts.includes(item)&&item.type==='tool'?bakerLinks.package:item.url);
     source.append(icon('external'));
     source.setAttribute('aria-label','查看来源 · '+item.title);
     row.append(info);
@@ -345,6 +347,7 @@ function projects(){
 }
 
 function openItem(item:HubItem){
+  if(libraryShortcuts.includes(item)){location.assign(item.url);return;}
   const page=pages.find(p=>p.url===item.url);
   if(page)location.hash=readPath(page);
   else if(item.id==='restartengine')location.hash='#articles/restartengine';
@@ -859,7 +862,7 @@ function route(query?:string) {
   el('#asset-list').hidden=false;
   const shown=render();
   if(view==='search'&&input.value.trim()){
-    const urls=new Set([...articleMatches,...shown.filter(row=>items.includes(row)).map(row=>row.url)]);
+    const urls=new Set([...articleMatches,...shown.filter(row=>library.includes(row)).map(row=>row.url)]);
     searchRecords(intro,input.value,catalogOptions,urls);
   }
 }
