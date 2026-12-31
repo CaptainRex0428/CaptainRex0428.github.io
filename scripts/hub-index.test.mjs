@@ -180,6 +180,22 @@ test('Baker guide places real Blender captures, inputs and output only on its pi
   assert.equal(originals.size,0);
 });
 
+test('UE material translation groups the method and solution without renaming the entire project',()=>{
+  const records = JSON.parse(readFileSync('dist/hub/index.json','utf8')).items
+  const row = id => records.find(r=>r.projectId===sdcProject && r.entry.knowledgeId===id)
+  const method = row('stable-parameter-key-display-metadata')
+  const solution = row('ue-material-translation-001')
+  const group = sdcChapter(method)
+  assert.equal(group.series,'UE 材质参数翻译')
+  assert.equal(group.group,'public:'+sdcProject+'/material-translation')
+  assert.equal(sdcChapter(solution).group,group.group)
+  assert.equal(sdcChapter(solution).series,group.series)
+  assert.equal(group.pinned,false)
+  assert.equal(sdcChapter({...method,projectId:'other'}),undefined)
+  assert.equal(sdcChapter({...solution,entry:{...solution.entry,knowledgeId:'ue-material-translation-002'}}),undefined)
+  assert.notEqual(sdcChapter(row('nose-toon-normal-baker-usage')).group,group.group)
+})
+
 test('SDC manuals are scoped to the project and separate the character and Baker series',async()=>{
   const records=await approved(JSON.parse(readFileSync('dist/hub/index.json','utf8')));
   const baker=records.find(row=>sdcChapter(row)?.key==='usage');

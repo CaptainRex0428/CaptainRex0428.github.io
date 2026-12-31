@@ -6,9 +6,15 @@ export const characterName = '角色渲染手册'
 export const characterSlug = key => 'sync-sdc-character-'+key
 export const characterPath = key => '/hub/pages/'+characterSlug(key)+'/'
 
+const materialTranslationIds = new Set(['stable-parameter-key-display-metadata','ue-material-translation-001'])
+
 export function sdcChapter(row) {
   const {projectId,entry:e} = row
   if (projectId!==sdcProject || e.type!=='knowledge') return
+  if (materialTranslationIds.has(e.knowledgeId)) return {
+    collection:'material-translation',series:'UE 材质参数翻译',
+    group:'public:'+sdcProject+'/material-translation',pinned:false
+  }
   const baker=bakerChapter(row)
   if (baker) return {...baker,series:bakerName,collection:'baker',slug:'sync-sdf-normal-baker-'+baker.key}
   const order=characterKeys.findIndex(k=>e.knowledgeId==='sdc-character-'+k)
