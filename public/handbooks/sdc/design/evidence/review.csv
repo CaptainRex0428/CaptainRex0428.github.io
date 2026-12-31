@@ -1,0 +1,13 @@
+﻿专题,判断状态,协作建议,关注点,复核条件,专题链接
+双角色视觉目标,已定方向,角色 TA 与美术,Role001 与 Role002 的姿势、装配或渲染版本有变化时，按实际受影响的景别补拍。,五种景别、四种光位、动作与扫光可回溯至同一版本。,https://captainrex0428.github.io/handbooks/sdc/design/direction/
+衣服与材质装配,拍摄基线,角色 TA,远景或切 LOD 后衣服、皮肤改变。,记录实际 Section 与实例覆盖，恢复原装配后差异能随之恢复。,https://captainrex0428.github.io/handbooks/sdc/design/assembly/
+自阴影与刘海投脸,已定方案,角色 TA 与渲染,共享材质和同骨架的角色能否互投。,同源自投可排除，刘海投脸、独立角色互投和环境遮挡都保留。,https://captainrex0428.github.io/handbooks/sdc/design/isolation/
+太阳转动与双影,有历史对照,渲染与角色 TA,转太阳后轮廓外泛、同一发片出现双影。,逐灯区分几何与轮廓，确认外部遮挡保留，同一配对只消费一次可见度。,https://captainrex0428.github.io/handbooks/sdc/design/projection/
+NPR SDF 脸部阴影,待复测,角色 TA 与贴图美术,单灯下另一侧仍有分界。,用单侧标记沿 UV0、方向场、符号和最终投影逐级找出首次重复的位置。,https://captainrex0428.github.io/handbooks/sdc/design/sdf/
+多光分界与逆光,已定方案,渲染与灯光,逆光补光和暗侧在多灯下失真。,开关前方补光，分界连续，身体仍逐灯，零可见性不漏光。,https://captainrex0428.github.io/handbooks/sdc/design/lighting/
+手绘脸与身体 GGX,已定方案,角色 TA 与贴图美术,鼻尖被压暗、同母材质一张脸笔触不显。,原图、黑图、白图再还原，独立记录鼻尖 HDR 与显示差，腹部 GGX 不受影响。,https://captainrex0428.github.io/handbooks/sdc/design/specular/
+GT7 远景发白,工作区试验,角色 TA 与场景 TA,GT7 距离改变时脸上层次丢失。,同一光位仅改距离，脸、腹部与灰卡读数可解释，自动曝光恢复后复拍两人。,https://captainrex0428.github.io/handbooks/sdc/design/exposure/
+发束与背光,方案与试验分列,角色 TA 与美术,想拓宽背光，又要保留正面亮带。,只改 TT 后检查正面 R、次反射 TRT 与逆光发梢。发束偏移单独在配套副本评估。,https://captainrex0428.github.io/handbooks/sdc/design/hair/
+帽檐亮边与暗纹,待复测,渲染与角色 TA,戴帽时出现发际亮边。,带帽、无帽、非矩形灯及运动对照齐备。盔沿无闪动，未遮挡发束和透光保持。,https://captainrex0428.github.io/handbooks/sdc/design/brim/
+转头时的眼神,有历史对照,角色 TA 与动画,最终眼睛材质保存后尚缺配套动作图。,按 r15216 配对重拍两个角色的转身，补足可取得的旧侧面与遮挡对照。,https://captainrex0428.github.io/handbooks/sdc/design/eye/
+封面与交付标准,已定方向,角色 TA 与文档维护者,升级后出现版本混用、闪烁或分辨率不足。,以原尺寸核对视频、GIF、封面、参数近景与全景，循环首尾衔接稳定。,https://captainrex0428.github.io/handbooks/sdc/design/delivery/

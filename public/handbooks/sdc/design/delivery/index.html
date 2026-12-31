@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; media-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; object-src 'none'">
+<title>从中性灰棚到作品封面，怎样交付成片 · SeaSun-SDC-Game</title><link rel="canonical" href="https://captainrex0428.github.io/handbooks/sdc/design/delivery/"><meta name="description" content="封面展示角色，灰棚检查材质，技术对照回答改动是否有效。三种图各有任务，成片只展示已确认的版本。"><link rel="stylesheet" href="/handbooks/sdc/design/style.css"><script defer src="/handbooks/sdc/design/book.js"></script></head>
+<body data-page="sdc-design-delivery">
+<header><div><a class="brand" href="/handbooks/sdc/design/"><i></i> SDC <span>角色设计与渲染</span></a><a class="home" href="/hub/#public">知识索引</a><a class="book" href="/handbooks/sdc/design/delivery/">360° 扫光</a><button id="review">复核清单</button></div></header>
+<div class="shell"><aside><div class="label">按问题阅读 <span>12 篇</span></div><nav aria-label="全部章节"></nav>
+<div class="tail"><a href="/hub/#public">知识索引 ↗</a><a href="/handbooks/sdc/design/evidence/contents.json">来源记录 ↗</a></div></aside>
+<div class="smallnav"><select id="chapter" aria-label="选择章节"></select></div>
+<main id="story"><section><h1>从中性灰棚到作品封面，怎样交付成片</h1><p>封面展示角色，灰棚检查材质，技术对照回答改动是否有效。三种图各有任务，成片只展示已确认的版本。</p><p>灰棚用固定相机拍完 360°，动作另拍。成片负责展示角色，技术页保留修改前后和回退依据。材质版本更新时，封面、参数图和动态演示一起检查。</p><h2>从工程截图走向角色展示</h2><p>对话里最明确的要求是每个画面都要有展示价值。蓝紫渐变用于封面排版与导航。LookDev 保留 18% 中性灰背景，避免高饱和背景抢走人物色彩。正式画面隐藏辅助线、选择描边、性能数字和操作面板。编辑器配置单独留图供技术核对。</p><p>按 Role001 与 Role002 各拍头像、胸像、腰像、全身和腿部细节。头像不截掉头饰，胸像看肩颈过渡，腰像保留装配，全身看轮廓与脚下接触，腿部保留绑带和材质接缝。作品封面选有动作、眼神清楚、发束未遮住主要表情的一帧。旧版本只进标注清楚的技术证据。</p><h2>360° 要真正闭环</h2><p>12 月 22 日的 L_GT7_LookDev_Gray_ArtisticV2 使用 2500 lx 主光，EV100 10.3。固定镜头，方向光俯仰 −9°、偏航从 58° 起每步 2°。含终点采 181 张，核对末帧与首帧后保留 180 帧循环。让灯转一圈，角色动作另拍，才容易定位纤维闪烁与投影跳动。</p><p>灰棚背景实测记录为线性 RGB 各 0.18、粗糙度 1、金属度与镜面均为 0。两位角色使用 100% 屏幕比例、TAA 16 个样本、冻结时序并关闭运动模糊。这是拍摄配置，不替代运行时运动稳定性检查。</p><p>原采样 2880 × 3600，MP4 为 1920 × 2400、30 fps、6 秒，GIF 为 960 × 1200、25 fps、150 帧。交付保留两种格式。先看视频母版再看 GIF，重点检查首尾、刘海裁切、眼睛反光、帽檐与投影。若只有 GIF 在跳，先查调色板和时间采样。</p><h2>一项参数怎么讲清楚</h2><p>美术页用原键名、效果、怎么调、风险和回调方式。近景看局部变化，同时保留同光位的整体效果。角色参数画册来自 Role002，头发 21 组、皮肤 36 组、眼睛 62 组。技术页保留网格与槽位、Custom 输入、源码版本、公式、边界、对照和回退方式。</p><p>角色材质或灯光变更后，按受影响的角色、部位、光位和动作列出需重拍的图。封面、卡片、GIF 与视频一起核对。旧图可解释历史过程，不能冒充刚更新的实拍。</p><h2>下一轮先验什么</h2><p>角色 TA 复查鼻尖笔触与单光另一侧暗边，带帽复测矩形灯亮线，用最终眼睛配对重拍转头。与场景 TA 一起做 GT7 同镜头远近对照。每项保留改前、只改一个条件、恢复三帧和实际读回值。当前专题复用了已有资料，本次没有新增引擎采样。</p><h2>复核条件</h2><p>升级后出现版本混用、闪烁或分辨率不足。以原尺寸核对视频、GIF、封面、参数近景与全景，循环首尾衔接稳定。</p></section></main></div>
+<dialog id="viewer"><div class="bar"><strong></strong><a class="original" target="_blank" rel="noopener">打开原图 ↗</a><button class="close">关闭</button></div><img alt=""></dialog>
+<dialog id="todo"><div class="bar"><strong>评审要点与复核条件</strong><a href="/handbooks/sdc/design/evidence/review.csv">下载表格 ↗</a><button class="close">关闭</button></div><div id="issues"></div></dialog>
+
+</body></html>

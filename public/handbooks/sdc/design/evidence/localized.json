@@ -1,0 +1,76 @@
+{
+  "bounds": [
+    620,
+    595,
+    910,
+    755
+  ],
+  "unit": "Rec.709 display luma on RGB8 values. Strictly below min(A, repeat) by more than 4. Right and bottom edges excluded.",
+  "threshold": 4,
+  "frames": [
+    1800,
+    1350
+  ],
+  "directions": {
+    "native": {
+      "name": "全灯 · 0.05",
+      "offset": 0.05,
+      "mean": [
+        127.786,
+        124.617,
+        127.785
+      ],
+      "darker": 10301,
+      "change": 3.256,
+      "noise": 0.105
+    },
+    "paired": {
+      "name": "全灯 · 0.10",
+      "offset": 0.1,
+      "mean": [
+        127.786,
+        120.773,
+        127.786
+      ],
+      "darker": 18510,
+      "change": 7.07,
+      "noise": 0.105
+    },
+    "sun": {
+      "name": "主光",
+      "offset": 0.1,
+      "mean": [
+        92.537,
+        77.592,
+        92.536
+      ],
+      "darker": 22696,
+      "change": 15.001,
+      "noise": 0.069
+    },
+    "fill": {
+      "name": "左前灯",
+      "offset": 0.1,
+      "mean": [
+        76.169,
+        76.172,
+        76.168
+      ],
+      "darker": 0,
+      "change": 0.07,
+      "noise": 0.071
+    },
+    "both": {
+      "name": "主光与左前灯",
+      "offset": 0.1,
+      "mean": [
+        120.223,
+        111.492,
+        120.223
+      ],
+      "darker": 19661,
+      "change": 8.776,
+      "noise": 0.054
+    }
+  }
+}

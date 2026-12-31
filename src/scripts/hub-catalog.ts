@@ -2,7 +2,7 @@ import {formatLabels} from './hub-presentation.mjs'
 import {classify,normalizeTag,groups} from '../data/hub-taxonomy.mjs'
 import type {ProjectRow,Relation} from './hub-projects'
 import { category } from '../data/hub-categories.mjs'
-import { sdcChapter } from '../data/sdc-collection.mjs'
+import { sdcChapter, sdcDesignPath } from '../data/sdc-collection.mjs'
 import type { HubItem } from '../data/hub'
 import { directory,nativeKey, hubIndexUrl, sections, scenarios, assetTypes, assetKinds, noteKinds, snapshot, ready, refreshRecords, unavailableNow, type RecordRow } from './hub-public'
 import '../styles/hub-catalog.css'
@@ -86,10 +86,15 @@ for(const {row,path} of docs.values()){
 function remoteCard(row:RecordRow):Card{
   const {entry:e,projectId}=row
   const page=docs.get(row.id)
+  const design=sdcDesignPath(row)
   const chapter=sdcChapter(row)
   const common={project:chapter?.group??'public:'+projectId,projectName:chapter?.series??projectId,origin:indexOrigin,record:row}
+  if(design){
+    common.project='public:'+projectId+'/character-design'
+    common.projectName='角色设计与渲染'
+  }
   if(e.type==='knowledge')return {...common,id:knowledgeKey(projectId,e.knowledgeId),title:e.title,summary:e.summary,
-    section:e.section,scenario:e.scenario,assetType:e.assetType,format:page?.kind,pageUrl:page?.path,badge:page?formatLabels[page.kind as keyof typeof formatLabels]:nativeKey(row)?'本站收录':e.validation==='adopted'?'采用中':'已验证',
+    section:e.section,scenario:e.scenario,assetType:e.assetType,format:page?.kind,pageUrl:design??page?.path,badge:page?formatLabels[page.kind as keyof typeof formatLabels]:nativeKey(row)?'本站收录':e.validation==='adopted'?'采用中':'已验证',
     icon:iconSet[sections.indexOf(e.section)],image:page?.image,stamp:'v'+e.version,
     terms:[e.title,e.knowledgeId,e.source,e.body,page?.terms,e.createdAt,e.level==='reusable'?'可复用':'已审核',e.related.join(' '),e.capabilities.join(' ')].join(' ')}
   if(e.type==='asset')return {...common,id:'asset:'+row.id,title:e.id,summary:assetKinds[e.kind]+' · 公开资源快照',

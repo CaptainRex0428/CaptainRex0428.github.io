@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; media-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; object-src 'none'">
+<title>转身时，怎样稳住虹膜和眼睛亮点 · SeaSun-SDC-Game</title><link rel="canonical" href="https://captainrex0428.github.io/handbooks/sdc/design/eye/"><meta name="description" content="虹膜折射跟随眼球几何，画在里面的亮点跟随相机，表面镜面还要受真实光照。三种运动关系需要各自检查。"><link rel="stylesheet" href="/handbooks/sdc/design/style.css"><script defer src="/handbooks/sdc/design/book.js"></script></head>
+<body data-page="sdc-design-eye">
+<header><div><a class="brand" href="/handbooks/sdc/design/"><i></i> SDC <span>角色设计与渲染</span></a><a class="home" href="/hub/#public">知识索引</a><a class="book" href="/handbooks/sdc/design/delivery/">360° 扫光</a><button id="review">复核清单</button></div></header>
+<div class="shell"><aside><div class="label">按问题阅读 <span>12 篇</span></div><nav aria-label="全部章节"></nav>
+<div class="tail"><a href="/hub/#public">知识索引 ↗</a><a href="/handbooks/sdc/design/evidence/contents.json">来源记录 ↗</a></div></aside>
+<div class="smallnav"><select id="chapter" aria-label="选择章节"></select></div>
+<main id="story"><section><h1>转身时，怎样稳住虹膜和眼睛亮点</h1><p>虹膜折射跟随眼球几何，画在里面的亮点跟随相机，表面镜面还要受真实光照。三种运动关系需要各自检查。</p><p>蒙皮前后分别建立眼球参考帧，让虹膜折射随眼球运动。画出的亮点跟随统一视向，表面镜面受真实照明限制。抓图版已有姿态对照，正式保存版还需复拍。</p><h2>静态正脸看不出的问题</h2><p>旧方案用固定参考方向解释眼球。转动头骨后，相对眼球的入射方向发生变化。射线与参考面接近平行时，深度除以很小的量，采样点会突然跑出虹膜。12 月 28 日的只读排查缺动画，真正的判断依据来自后续同构姿态、保存重载与动作记录。</p><h2>让折射跟随眼球</h2><p>12 月 29 日的方案把蒙皮前局部位置经 Vertex Interpolator 送入 EyeReferencePosition。像素端对参考位置和当前世界位置分别求屏幕导数，建立两个正交基。按本实现的矩阵排列，WorldToEye = transpose(F_reference) × F_world。导数退化时返回零基，轮廓和变形较大的位置仍须复查。</p><p>每像素视向用于折射和内光。画出的亮点使用变换后的负相机前向，减少同一亮点在球面上被拉长。令 q = −ray.y，深度 d 的有效步长为 d × smoothstep(0,0.25,q) / max(0.25,q)。q ≤ 0 时没有偏移。靠近 UV 边缘时用共同系数缩短两个分量，保留位移方向。该方法不识别图集内部的岛界。</p><h2>哪一层还会亮</h2><p>先将 IrisDepthScale 设零，再依次隔离手绘亮点、弧光和倒影。IOR 设为 1 仍可能有视差。Custom 默认输出接 Diffuse Albedo，额外输出 1 接 Specular。直接镜面受 SurfaceShadow 限制，底色仍可保留作者绘制的亮点。旧参数名 Hightlight 需按原键查找。</p><h2>动作数据支持什么判断</h2><p>同构机位下，Role001 正面与 91° 的眼区 8 位平均绝对误差由 41.4512 到 0.0230，旧新正面差 0.0096。Role002 新版同测为 0.0225，缺少旧侧面的配对。自然转头时高光理应运动，不能把误差趋零当作所有动画的目标。</p><p>12 月 22 日参数画册用于识别控件。后续动作图用 1920 × 1080、EV 10.6、FOV 25°，Role002 使用 Role001 姿态。抓图版与 r15216 的母材质字节不同，最终保存版未另行重拍。复现时按版本成对选取 EyeNPR 与母材质。</p><h2>复核条件</h2><p>最终眼睛材质保存后尚缺配套动作图。按 r15216 配对重拍两个角色的转身，补足可取得的旧侧面与遮挡对照。</p></section></main></div>
+<dialog id="viewer"><div class="bar"><strong></strong><a class="original" target="_blank" rel="noopener">打开原图 ↗</a><button class="close">关闭</button></div><img alt=""></dialog>
+<dialog id="todo"><div class="bar"><strong>评审要点与复核条件</strong><a href="/handbooks/sdc/design/evidence/review.csv">下载表格 ↗</a><button class="close">关闭</button></div><div id="issues"></div></dialog>
+
+</body></html>

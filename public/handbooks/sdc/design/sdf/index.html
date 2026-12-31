@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; media-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; object-src 'none'">
+<title>另一半脸也有阴影，代码是否把半张脸翻过去了 · SeaSun-SDC-Game</title><link rel="canonical" href="https://captainrex0428.github.io/handbooks/sdc/design/sdf/"><meta name="description" content="方向图按完整 UV0 采样。左右相似可能发生在资源、坐标、分界判定或投影阶段。单光也出现过，多光方案调整后仍需回到单灯复测。"><link rel="stylesheet" href="/handbooks/sdc/design/style.css"><script defer src="/handbooks/sdc/design/book.js"></script></head>
+<body data-page="sdc-design-sdf">
+<header><div><a class="brand" href="/handbooks/sdc/design/"><i></i> SDC <span>角色设计与渲染</span></a><a class="home" href="/hub/#public">知识索引</a><a class="book" href="/handbooks/sdc/design/delivery/">360° 扫光</a><button id="review">复核清单</button></div></header>
+<div class="shell"><aside><div class="label">按问题阅读 <span>12 篇</span></div><nav aria-label="全部章节"></nav>
+<div class="tail"><a href="/hub/#public">知识索引 ↗</a><a href="/handbooks/sdc/design/evidence/contents.json">来源记录 ↗</a></div></aside>
+<div class="smallnav"><select id="chapter" aria-label="选择章节"></select></div>
+<main id="story"><section><h1>另一半脸也有阴影，代码是否把半张脸翻过去了</h1><p>方向图按完整 UV0 采样。左右相似可能发生在资源、坐标、分界判定或投影阶段。单光也出现过，多光方案调整后仍需回到单灯复测。</p><p>当前节点采样完整 UV0，把局部方向图转换到世界空间，再按光向决定每个像素的侧别。单光下另一侧也有暗边的问题，仍需用不对称标记测一次。</p><h2>从方向图读到脸的哪一侧</h2><p>这里沿用项目名称“NPR SDF 脸部阴影”。给定一张方向法线图，运行时根据局部方向与光向决定亮暗。节点 02 用 saturate(UV0) × 尺寸 − 0.5 得到采样位置，夹住四个邻点，在第 0 级逐点解码 BC5，再双线性插值并归一化。先对编码值插值会改变重建的 Z。</p><p>按右、上、前读出 n，重排为 (−nx, nz, ny)，用 WorldToLocal 的转置变换法线。顶点法线与场法线近乎相反时，从中间方向分段过渡，避免直接插值到零。此路径没有把 U 折成半区的操作。原网格左右共用 UV、贴图自己对称和局部轴反向仍须分别查。</p><h2>一盏灯为何也能同时影响两边</h2><p>把光方向去掉沿头顶 Up 的分量。水平长度平方 ≤ 10⁻¹² 时用 Front，否则水平归一化。方向 C = normalize(水平单位向量 + Up)。faceWS · C &gt; 0 时输出正覆盖，其他情况输出负覆盖。左右两个像素若落在同一符号区，会得到同类响应，无需翻转贴图。</p><p>FaceMainLightMask 使用 0 号大气主光。FaceDiffuseLightSide 使用等效方向，方向无效时输出零。两者含义不同。先显示符号，再叠几何投影，最后才看颜色。</p><h2>哪个文件负责哪一段</h2><p>f6edbb27a4bd 将作者侧与引擎侧分开。GameMaterials 的 ToonSkinShadow.ush 提供 ToonSkinFaceMainLightMask，供 Custom 节点调用。SubstrateToonSkinFaceShadow.ush 负责引擎的打包、解包与后来的侧别、方向及回退。早期“只留两个函数”描述的是拆分时的目标。迁移时按当前引用核对，由项目侧引用引擎能力，避免引擎全局着色文件依赖项目插件。</p><h2>怎样排除左右镜像</h2><p>在隔离副本的左脸画一个不对称标记，固定曝光，只转一盏灯，依次取 0°、90°、180°、270°。对照 UV0、方向向量、符号、投影与终帧。标记已复制就回查 UV 岛，向量正确但符号错就查轴，符号正确才查外物与合成。Baker 输出的切线法线先通过网格 TBN 转到同一空间。旧图只能示范对照方式，尚缺该次不对称标记的回归。</p><h2>复核条件</h2><p>单灯下另一侧仍有分界。用单侧标记沿 UV0、方向场、符号和最终投影逐级找出首次重复的位置。</p></section></main></div>
+<dialog id="viewer"><div class="bar"><strong></strong><a class="original" target="_blank" rel="noopener">打开原图 ↗</a><button class="close">关闭</button></div><img alt=""></dialog>
+<dialog id="todo"><div class="bar"><strong>评审要点与复核条件</strong><a href="/handbooks/sdc/design/evidence/review.csv">下载表格 ↗</a><button class="close">关闭</button></div><div id="issues"></div></dialog>
+
+</body></html>

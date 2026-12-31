@@ -1,0 +1,983 @@
+{
+  "project": "SeaSun-SDC-Game",
+  "engine": "44b3202566efd0fcc8d1168c4ed6a8292034fefd",
+  "chapters": [
+    {
+      "id": "sdc-design-direction",
+      "title": "从全身轮廓到眼神，两位角色分别看什么",
+      "source": "https://captainrex0428.github.io/handbooks/sdc/design/direction/",
+      "captures": [
+        "/handbooks/sdc/design/images/Role001-full.webp",
+        "/handbooks/sdc/design/images/Role002-full.webp",
+        "/handbooks/sdc/design/images/Role001-head.webp",
+        "/handbooks/sdc/design/images/Role002-head.webp",
+        "/handbooks/sdc/design/images/Role001-waist.webp",
+        "/handbooks/sdc/design/images/Role002-waist.webp",
+        "/handbooks/sdc/design/images/Role001-leg.webp",
+        "/handbooks/sdc/design/images/Role002-leg.webp"
+      ],
+      "references": [
+        "studio",
+        "overall",
+        "guide"
+      ],
+      "changes": []
+    },
+    {
+      "id": "sdc-design-assembly",
+      "title": "衣服显示异常，先确认角色究竟穿了哪套材质",
+      "source": "https://captainrex0428.github.io/handbooks/sdc/design/assembly/",
+      "captures": [
+        "/handbooks/sdc/design/images/Role001-bust.webp",
+        "/handbooks/sdc/design/images/Role002-bust.webp",
+        "/handbooks/sdc/design/images/skin/editor/actor-detail.png",
+        "/handbooks/sdc/design/images/skin/editor/skin.png"
+      ],
+      "references": [
+        "studio",
+        "overall",
+        "translate",
+        "instance",
+        "parameter"
+      ],
+      "changes": []
+    },
+    {
+      "id": "sdc-design-isolation",
+      "title": "排除自己的阴影，为什么还要保留刘海投脸",
+      "source": "https://captainrex0428.github.io/handbooks/sdc/design/isolation/",
+      "captures": [
+        "/handbooks/sdc/design/images/skin/shadows/sun/compare.png",
+        "/handbooks/sdc/design/images/skin/shadows/sdf/compare.png",
+        "/handbooks/sdc/design/images/skin/shadow.svg"
+      ],
+      "references": [
+        "shadow",
+        "shadowH",
+        "shadowRenderer",
+        "studio",
+        "section",
+        "isolate"
+      ],
+      "changes": [
+        "d50ead5f2e6d",
+        "736571764874",
+        "9e4aa874418e",
+        "8314ad48d8c7"
+      ]
+    },
+    {
+      "id": "sdc-design-projection",
+      "title": "太阳一转，影子为什么歪出去，又多了一层",
+      "source": "https://captainrex0428.github.io/handbooks/sdc/design/projection/",
+      "captures": [
+        "/handbooks/sdc/design/images/skin/shadows/offset/compare.png",
+        "/handbooks/sdc/design/images/skin/shadows/sun/compare.png",
+        "/handbooks/sdc/design/images/skin/shadows/fill/compare.png"
+      ],
+      "references": [
+        "shadow",
+        "local",
+        "measure",
+        "projection",
+        "composite",
+        "studio",
+        "rect"
+      ],
+      "changes": [
+        "70ea36cc5c82",
+        "8314ad48d8c7"
+      ]
+    },
+    {
+      "id": "sdc-design-sdf",
+      "title": "另一半脸也有阴影，代码是否把半张脸翻过去了",
+      "source": "https://captainrex0428.github.io/handbooks/sdc/design/sdf/",
+      "captures": [
+        "/handbooks/sdc/design/images/skin/sdf/090-reference.webp",
+        "/handbooks/sdc/design/images/skin/sdf/090-raw.webp",
+        "/handbooks/sdc/design/images/skin/sdf/270-reference.webp",
+        "/handbooks/sdc/design/images/skin/sdf/270-raw.webp",
+        "/handbooks/sdc/design/images/skin/editor/graph-skin.png"
+      ],
+      "references": [
+        "normal",
+        "mask",
+        "pack",
+        "skintech",
+        "baker",
+        "normalrot",
+        "skinidx"
+      ],
+      "changes": [
+        "f6edbb27a4bd",
+        "afded85f0291"
+      ]
+    },
+    {
+      "id": "sdc-design-lighting",
+      "title": "多盏灯共用一条造型分界，补光怎样照回脸上",
+      "source": "https://captainrex0428.github.io/handbooks/sdc/design/lighting/",
+      "captures": [
+        "/handbooks/sdc/design/images/skin/cases/01-face-1.png",
+        "/handbooks/sdc/design/images/skin/cases/01-face-2.png",
+        "/handbooks/sdc/design/images/skin/editor/fill-detail.png",
+        "/handbooks/sdc/design/images/skin/flow.svg"
+      ],
+      "references": [
+        "equiv",
+        "grid",
+        "pack",
+        "deferred",
+        "resolve",
+        "skintech",
+        "irradiance",
+        "backlight"
+      ],
+      "changes": [
+        "94477d85d95b",
+        "afded85f0291",
+        "b704231ee35c",
+        "cecd4b395210",
+        "634c299bfce2",
+        "eaab8ee83b14"
+      ]
+    },
+    {
+      "id": "sdc-design-specular",
+      "title": "脸用手绘笔触，身体怎样保留 GGX 高光",
+      "source": "https://captainrex0428.github.io/handbooks/sdc/design/specular/",
+      "captures": [
+        "/handbooks/sdc/design/images/Role001-face.webp",
+        "/handbooks/sdc/design/images/Role002-face.webp",
+        "/handbooks/sdc/design/images/skin/strokes/comparison-visible.png",
+        "/handbooks/sdc/design/images/skin/strokes/Role001-natural-details.png",
+        "/handbooks/sdc/design/images/skin/strokes/face1-natural-details.png"
+      ],
+      "references": [
+        "offset",
+        "route",
+        "spec",
+        "skinbsdf",
+        "energy",
+        "uv",
+        "strokes",
+        "skintech",
+        "routing",
+        "skinparams"
+      ],
+      "changes": [
+        "1c66e7196aa5",
+        "cecd4b395210"
+      ]
+    },
+    {
+      "id": "sdc-design-exposure",
+      "title": "GT7 远景发白，角色和场景如何分查",
+      "source": "https://captainrex0428.github.io/handbooks/sdc/design/exposure/",
+      "captures": [
+        "/handbooks/sdc/design/images/skin/cases/03-sun-1.png",
+        "/handbooks/sdc/design/images/skin/cases/03-sun-2.png"
+      ],
+      "references": [
+        "bell",
+        "gray",
+        "suntrial",
+        "deferred",
+        "skintech",
+        "radiometry",
+        "side",
+        "participate",
+        "balance"
+      ],
+      "changes": [
+        "634c299bfce2",
+        "eaab8ee83b14"
+      ]
+    },
+    {
+      "id": "sdc-design-hair",
+      "title": "如何只拓宽逆光发丝，又保住正面发束",
+      "source": "https://captainrex0428.github.io/handbooks/sdc/design/hair/",
+      "captures": [
+        "/handbooks/sdc/design/images/hair/tt/sun5-base.png",
+        "/handbooks/sdc/design/images/hair/tt/sun5-tt32.png",
+        "/handbooks/sdc/design/images/hair/cases/05-offset-1.png",
+        "/handbooks/sdc/design/images/hair/cases/05-offset-2.png",
+        "/handbooks/sdc/design/images/hair/flow.svg"
+      ],
+      "references": [
+        "hairnode",
+        "hairpbr",
+        "hairbsdf",
+        "tt",
+        "hairtech",
+        "hairparams",
+        "hairexp",
+        "lobes",
+        "hairidx"
+      ],
+      "changes": [
+        "81ef04d7b122",
+        "eb8bf1b56485"
+      ]
+    },
+    {
+      "id": "sdc-design-brim",
+      "title": "帽子边缘漏出一圈亮光，后脑却有黑纹",
+      "source": "https://captainrex0428.github.io/handbooks/sdc/design/brim/",
+      "captures": [
+        "/handbooks/sdc/design/images/hair/cases/hat-edge.png",
+        "/handbooks/sdc/design/images/hair/ao/shade-ref.png",
+        "/handbooks/sdc/design/images/hair/ao/shade-tune.png",
+        "/handbooks/sdc/design/images/hair/ao/sun-ref.png",
+        "/handbooks/sdc/design/images/hair/ao/sun-tune.png"
+      ],
+      "references": [
+        "hairlight",
+        "aodata",
+        "hairtech",
+        "work",
+        "hairshadow",
+        "rect",
+        "hairidx"
+      ],
+      "changes": [
+        "81ef04d7b122"
+      ]
+    },
+    {
+      "id": "sdc-design-eye",
+      "title": "转身时，怎样稳住虹膜和眼睛亮点",
+      "source": "https://captainrex0428.github.io/handbooks/sdc/design/eye/",
+      "captures": [
+        "/handbooks/sdc/design/images/Role001-eye.webp",
+        "/handbooks/sdc/design/images/Role002-eye.webp",
+        "/handbooks/sdc/design/images/eye/action/Role001-Sequence.png",
+        "/handbooks/sdc/design/images/eye/action/Role002-Sequence.png",
+        "/handbooks/sdc/design/images/eye/flow.svg"
+      ],
+      "references": [
+        "eyeimpl",
+        "eyenormal",
+        "eyenode",
+        "eyebsdf",
+        "eyecomp",
+        "action",
+        "eyetech",
+        "eyeparams",
+        "eyeframe",
+        "eyeidx"
+      ],
+      "changes": [
+        "ba9785311ed6",
+        "0f8197416c13",
+        "d325295597fa",
+        "fae65f6fd838"
+      ]
+    },
+    {
+      "id": "sdc-design-delivery",
+      "title": "从中性灰棚到作品封面，怎样交付成片",
+      "source": "https://captainrex0428.github.io/handbooks/sdc/design/delivery/",
+      "captures": [
+        "/handbooks/sdc/design/images/Role001-rim.webp",
+        "/handbooks/sdc/design/images/Role002-rim.webp",
+        "/handbooks/sdc/design/images/eye/action/Action-Preview.png"
+      ],
+      "references": [
+        "studio",
+        "guide",
+        "overall",
+        "lookdev",
+        "action",
+        "eyetech",
+        "hairtech",
+        "skintech"
+      ],
+      "changes": []
+    }
+  ],
+  "references": {
+    "overall": {
+      "name": "角色渲染手册 · 整体效果与配置"
+    },
+    "translate": {
+      "name": "扩展材质参数显示名并保持原始参数键"
+    },
+    "instance": {
+      "name": "分阶段回读材质实例参数"
+    },
+    "parameter": {
+      "name": "保留材质参数身份与本地化标签"
+    },
+    "section": {
+      "name": "按网格分段配对投影与接收区域"
+    },
+    "isolate": {
+      "name": "区分外部遮挡、自阴影与轮廓阴影"
+    },
+    "rect": {
+      "name": "核对多灯轮廓与几何可见性的合成"
+    },
+    "baker": {
+      "name": "Nose Toon Normal Baker 0.11.138 · 美术使用手册"
+    },
+    "normalrot": {
+      "name": "按参考光向旋转切线空间法线"
+    },
+    "irradiance": {
+      "name": "多灯脸部分界与补光"
+    },
+    "backlight": {
+      "name": "分离面部明暗分界与逆光补光"
+    },
+    "radiometry": {
+      "name": "角色过曝分层诊断"
+    },
+    "side": {
+      "name": "检验侧光限制对亮暗次序的影响"
+    },
+    "lobes": {
+      "name": "发片背光与发束分层"
+    },
+    "eyeframe": {
+      "name": "眼球动画折射与亮点检查"
+    },
+    "lookdev": {
+      "name": "角色实拍与参数手册交付"
+    },
+    "routing": {
+      "name": "脸身镜面分流与能量检查"
+    },
+    "work": {
+      "name": "未提交差异 · 主光限幅与帽檐行号"
+    },
+    "guide": {
+      "name": "角色图文与独立 Baker 手册"
+    },
+    "shadowH": {
+      "name": "ToonShadowAssetUserData.h",
+      "lines": {
+        "FToonShadowSlotRole": 13
+      }
+    },
+    "shadowRenderer": {
+      "name": "ToonShadowRendering.cpp",
+      "lines": {
+        "ResolveToonShadowGroups": 83,
+        "CVarToonShadowOffsetScale": 42
+      }
+    },
+    "spec": {
+      "name": "SubstrateToonSkinSpecular.ush",
+      "lines": {
+        "ToonSkinUnpackSpecularBlend": 40,
+        "ToonSkinHasAuthoredSpecular": 15
+      }
+    },
+    "pack": {
+      "name": "SubstrateToonSkinFaceShadow.ush",
+      "lines": {
+        "PackToonSkinFaceProfile": 28,
+        "UnpackToonSkinFaceProfile": 38,
+        "ToonSkinDeferredDiffuseMask": 15
+      }
+    },
+    "skinbsdf": {
+      "name": "SubstrateToonSkinBSDF.ush",
+      "lines": {
+        "SubstrateToonSkinEvaluateCommon": 134,
+        "const float Weight = saturate(SpecularRegion)": 184
+      }
+    },
+    "hairbsdf": {
+      "name": "SubstrateToonHairCardBSDF.ush",
+      "lines": {
+        "SubstrateToonHairCardEvaluateDirect": 15,
+        "SubstrateToonHairCardEvaluateEnv": 57
+      }
+    },
+    "eyebsdf": {
+      "name": "SubstrateToonEyeBSDF.ush",
+      "lines": {
+        "ToonEyeEvaluateDirectSpecular": 43
+      }
+    },
+    "resolve": {
+      "name": "ToonSkinFaceIrradiance.usf",
+      "lines": {
+        "ResolveFaceIrradiancePS": 8
+      }
+    },
+    "projection": {
+      "name": "ToonShadowProjection.usf",
+      "lines": {
+        "void ProjectPS": 36
+      }
+    },
+    "composite": {
+      "name": "ToonShadowComposite.usf",
+      "lines": {
+        "float FilterCoverage": 66,
+        "void MainPS": 77
+      }
+    },
+    "deferred": {
+      "name": "SubstrateDeferredLighting.ush",
+      "lines": {
+        "ToonSkinWrappedFaceNoL": 61,
+        "AdaptToonHairCardScatter": 74
+      }
+    },
+    "balance": {
+      "name": "ToonCharacterLightingBalance.cpp",
+      "lines": {
+        "CVarToonCharacterLightingBalance": 24
+      }
+    },
+    "participate": {
+      "name": "ToonCharacterLightingParticipation.ush",
+      "lines": {
+        "float ToonCharacterParticipation": 54
+      }
+    },
+    "eyeidx": {
+      "name": "眼睛 · 实现、资源与复现"
+    },
+    "eyetech": {
+      "name": "眼睛 · 技术说明与公式"
+    },
+    "eyeparams": {
+      "name": "眼睛 · 参数与实拍"
+    },
+    "hairidx": {
+      "name": "头发 · 实现、资源与复现"
+    },
+    "hairtech": {
+      "name": "头发 · 技术说明与公式"
+    },
+    "hairparams": {
+      "name": "头发 · 参数与实拍"
+    },
+    "skinidx": {
+      "name": "皮肤 · 实现、资源与复现"
+    },
+    "skintech": {
+      "name": "皮肤 · 技术说明与公式"
+    },
+    "skinparams": {
+      "name": "皮肤 · 参数与实拍"
+    },
+    "offset": {
+      "name": "Custom 01 · 笔触视角偏移"
+    },
+    "normal": {
+      "name": "Custom 02 · 方向场解码与覆盖"
+    },
+    "route": {
+      "name": "Custom 03 · 脸身路由"
+    },
+    "equiv": {
+      "name": "Custom 04 · 等效光估计"
+    },
+    "hairnode": {
+      "name": "Custom 01 · 发片输出"
+    },
+    "eyenode": {
+      "name": "Custom 02 · 眼部折射与亮点"
+    },
+    "eyenormal": {
+      "name": "Custom 01 · 眼球法线"
+    },
+    "eyeimpl": {
+      "name": "EyeNPR.ush",
+      "lines": {
+        "EyeNPRGeometryFrame": 6,
+        "EyeNPRRefractUV": 23,
+        "EyeNPRFakeHighlight": 38
+      }
+    },
+    "hairpbr": {
+      "name": "HairPBR.ush",
+      "lines": {
+        "HairPBR(": 129
+      }
+    },
+    "grid": {
+      "name": "BasePassForwardLightGrid.ush",
+      "lines": {
+        "GM_GetBasePassVisibleLightCount": 39,
+        "GM_GetForwardLightGridIndex": 79
+      }
+    },
+    "mask": {
+      "name": "ToonSkinShadow.ush",
+      "lines": {
+        "ToonSkinFaceMainLightMask": 30
+      }
+    },
+    "studio": {
+      "name": "双角色原始槽位与棚拍配置"
+    },
+    "local": {
+      "name": "偏移对照 · 局部亮度",
+      "url": "/handbooks/sdc/design/evidence/localized.json"
+    },
+    "measure": {
+      "name": "三帧测量与配置"
+    },
+    "bell": {
+      "name": "钟楼 · 原始两组机位读数",
+      "url": "/handbooks/sdc/design/evidence/final-bell.json"
+    },
+    "gray": {
+      "name": "灰棚 · 48 组记录"
+    },
+    "strokes": {
+      "name": "笔触 · 分区灰度与强度"
+    },
+    "energy": {
+      "name": "历史积分试验 · 适用范围见技术页"
+    },
+    "uv": {
+      "name": "历史 UV 对照"
+    },
+    "tt": {
+      "name": "透射 · 光位与发束区域"
+    },
+    "aodata": {
+      "name": "后脑暗纹读数"
+    },
+    "eyecomp": {
+      "name": "转头 · 眼区配对误差"
+    },
+    "action": {
+      "name": "动作 · 机位与时间"
+    },
+    "shadow": {
+      "name": "阴影隔离与逐段筛选"
+    },
+    "hairshadow": {
+      "name": "头发投射与接收"
+    },
+    "hairlight": {
+      "name": "后脑暗纹与侧逆光原始对照"
+    },
+    "suntrial": {
+      "name": "钟楼历史试验 · 非提交版",
+      "lines": {
+        "SunLimit": 85
+      }
+    },
+    "hairexp": {
+      "name": "发束偏移试验配对清单"
+    }
+  },
+  "media": {
+    "/handbooks/sdc/design/images/Role001-head.webp": {
+      "sha256": "8f4923a34018b5fe6a26a2c3f148bb8710572034eaa1dd18503dc445a00c47ca",
+      "bytes": 374916
+    },
+    "/handbooks/sdc/design/images/Role002-head.webp": {
+      "sha256": "7c0622dd676bf52b380a399b7395a97af417ce2645449f238721821c2db27206",
+      "bytes": 409774
+    },
+    "/handbooks/sdc/design/images/Role001-bust.webp": {
+      "sha256": "ae9d2c02ddd123c1f3f01c11c812f763be06dca0a6209a83eeec0afedec0c299",
+      "bytes": 309086
+    },
+    "/handbooks/sdc/design/images/Role002-bust.webp": {
+      "sha256": "0125986e761360158659a9035cc1c9f921d580eb5ae4328f43a2f2d36ec46f98",
+      "bytes": 337784
+    },
+    "/handbooks/sdc/design/images/Role001-waist.webp": {
+      "sha256": "11c70498ebc0a125387177dacc1c8515ca336af3f97d0ef06cceec5ae4864629",
+      "bytes": 292754
+    },
+    "/handbooks/sdc/design/images/Role002-waist.webp": {
+      "sha256": "52544f2bfbf7086c3e5d3795b5603e55556186b8a07a1855000b88318e4293e2",
+      "bytes": 308196
+    },
+    "/handbooks/sdc/design/images/Role001-full.webp": {
+      "sha256": "535e4f0ed977ce852328a2530bf3ea51c9de6e7e3e9f0aa438e014d5fe52f0d9",
+      "bytes": 175904
+    },
+    "/handbooks/sdc/design/images/Role002-full.webp": {
+      "sha256": "c033d22009995d6efc65c84ed1eb7fa11741466b6e4aedcd9bb13fb1ed2784aa",
+      "bytes": 189078
+    },
+    "/handbooks/sdc/design/images/Role001-leg.webp": {
+      "sha256": "bb509bceacff9e5e0e80f0543333a777f63baf0ce0c0734fe0408347e4038635",
+      "bytes": 195476
+    },
+    "/handbooks/sdc/design/images/Role002-leg.webp": {
+      "sha256": "4cce45f591ba43d44e7a391063eca4297a6ee9383ac91973971141efe5d411bf",
+      "bytes": 197838
+    },
+    "/handbooks/sdc/design/images/Role001-front.webp": {
+      "sha256": "e22adb4b7d6b7590674679eb38dce21fb2fa4cbdf5798c6f067ff43303bbddb2",
+      "bytes": 373504
+    },
+    "/handbooks/sdc/design/images/Role002-front.webp": {
+      "sha256": "eb6a2a3f1680222be2cd7795c8ef0b9257e9421a2d4a8b1a0c46dbbca38d3002",
+      "bytes": 404420
+    },
+    "/handbooks/sdc/design/images/Role001-side.webp": {
+      "sha256": "315edae33273961c7d125b964f527b80a4afc2b8e1bbccb8193a191eb0eb2812",
+      "bytes": 394508
+    },
+    "/handbooks/sdc/design/images/Role002-side.webp": {
+      "sha256": "f97f42df284f6179de60298a9a2c513bd933ff54f51bc55f3c51ca43f8e0c69f",
+      "bytes": 431094
+    },
+    "/handbooks/sdc/design/images/Role001-back.webp": {
+      "sha256": "51c89ba2666dfdc15751fb24a39e4841a26aeb1939e48769820ad96a0df5f92c",
+      "bytes": 370996
+    },
+    "/handbooks/sdc/design/images/Role002-back.webp": {
+      "sha256": "fa120b2316b924ee0af851983b03a9915e2d714a12139d1b8e3c0568205ecd3d",
+      "bytes": 425068
+    },
+    "/handbooks/sdc/design/images/Role001-rim.webp": {
+      "sha256": "de596c2d9eb2e92eab69934d1d929ba1853ff5f65df00c02952dbb88e1fc425e",
+      "bytes": 381814
+    },
+    "/handbooks/sdc/design/images/Role002-rim.webp": {
+      "sha256": "59d5a76685218a78dfbc3049059ffa6f4fe279c61b863140e32c2146da9c2970",
+      "bytes": 415396
+    },
+    "/handbooks/sdc/20261222/Role001.mp4": {
+      "sha256": "a32b9eeca3f529243d67e21749d37e962764195d0f1d6f75bb1bb9cb2ecf9584",
+      "bytes": 7739027
+    },
+    "/handbooks/sdc/20261222/Role001.gif": {
+      "sha256": "c865eaea157b398aba2afa7eeff80fa0e27811287284acd46b32050fed850198",
+      "bytes": 25371413
+    },
+    "/handbooks/sdc/20261222/Role002.mp4": {
+      "sha256": "d4ac2f5dcb3d5836216d33b73b2bd0ada1c95e90d34167613b1f4cd3b20a9c21",
+      "bytes": 8216620
+    },
+    "/handbooks/sdc/20261222/Role002.gif": {
+      "sha256": "79b1edfbcaa8e8c6ebca48c28059f59ac27adf2bbe338e0b4653b3eaa6f22f32",
+      "bytes": 26907150
+    },
+    "/handbooks/sdc/20261222/cards/s09/near-0.webp": {
+      "sha256": "6da49da5346e4e46e3518938d015989e3354219b04425d1f09a20ede7e733bb1",
+      "bytes": 251938
+    },
+    "/handbooks/sdc/20261222/cards/s09/near-1.webp": {
+      "sha256": "8de9ae265fa3a869d2d56bd6265f9dd035a9cf3585557871b12cc59022011392",
+      "bytes": 252246
+    },
+    "/handbooks/sdc/20261222/cards/s09/look-0.webp": {
+      "sha256": "82d5261c0e74a9a715bff172b719494a2ff89401f45f5a4c701211c107c54782",
+      "bytes": 170912
+    },
+    "/handbooks/sdc/20261222/cards/s09/look-1.webp": {
+      "sha256": "c24b85ad60c85f02aa9942092aa370c8254d690b15ea99ccbcc4d22de3335141",
+      "bytes": 171580
+    },
+    "/handbooks/sdc/20261222/cards/s09/move.mp4": {
+      "sha256": "a8c55beda0558d8ec02fc023556c7b4d6c2e8112addf0e630cc889098ed02580",
+      "bytes": 187111
+    },
+    "/handbooks/sdc/20261222/cards/s09/move.gif": {
+      "sha256": "4c85d1de0fb4076343bc976279c2a540a40111b657e2b3c4e5f8183134a008e8",
+      "bytes": 140026
+    },
+    "/handbooks/sdc/20261222/cards/h18/near-0.webp": {
+      "sha256": "ce505cc6785a81fe15ed734fdb784459a561983f3b4ade6cda678780197cc6ac",
+      "bytes": 187322
+    },
+    "/handbooks/sdc/20261222/cards/h18/near-1.webp": {
+      "sha256": "81f94f99fd94b348ddfcc63254e54069625fc55fd8f3f001a4c98c751b546ee2",
+      "bytes": 195740
+    },
+    "/handbooks/sdc/20261222/cards/h18/look-0.webp": {
+      "sha256": "0500468a9d8f9d2ebe6303131f4c358572df2109657b28bbb5e0accab069c91e",
+      "bytes": 160944
+    },
+    "/handbooks/sdc/20261222/cards/h18/look-1.webp": {
+      "sha256": "80228a5634a8546ad98070f2d038caf74dcea80c6e9c3adb6c9e4fad45b58048",
+      "bytes": 165268
+    },
+    "/handbooks/sdc/20261222/cards/h18/move.mp4": {
+      "sha256": "73429ec7779c7d924a4e8dec3f9a4fa9d4730ab122e4ae1e15a4c8576cf51a4d",
+      "bytes": 176792
+    },
+    "/handbooks/sdc/20261222/cards/h18/move.gif": {
+      "sha256": "725a598c553830272d3697b9538e47322cc73d5119238a89319e1af19bd21a2f",
+      "bytes": 173750
+    },
+    "/handbooks/sdc/20261222/cards/e05/near-0.webp": {
+      "sha256": "5cb3b2d06aba8c30fc99b652664726f0295d82823e209f31a65934fe6e707fa9",
+      "bytes": 220142
+    },
+    "/handbooks/sdc/20261222/cards/e05/near-1.webp": {
+      "sha256": "1f038df31bcc71219947a1298c55498bf4c2f3580f61a025bbee34c30cb2b369",
+      "bytes": 220526
+    },
+    "/handbooks/sdc/20261222/cards/e05/look-0.webp": {
+      "sha256": "30e963fd26d35eb1a62edf64a18234ebeb76ef4fcc5385d21467e0cf8d799e33",
+      "bytes": 232734
+    },
+    "/handbooks/sdc/20261222/cards/e05/look-1.webp": {
+      "sha256": "b480a305149eee5aa5928f7943292eb0f7c4b4eecadd19fd28466939ead16aa4",
+      "bytes": 233412
+    },
+    "/handbooks/sdc/20261222/cards/e05/move.mp4": {
+      "sha256": "e3858d927933bde61fbfd56c68be3b9612a0406928c139a8ad9169847590d909",
+      "bytes": 186244
+    },
+    "/handbooks/sdc/20261222/cards/e05/move.gif": {
+      "sha256": "fb7e564e21574becadeb06e4f99febaca333eaefa548ab759d1a399daf76c20c",
+      "bytes": 141937
+    },
+    "/handbooks/sdc/design/images/eye/action/Role001_0100ms_Before.png": {
+      "sha256": "6194b5ee57a18a57b41b027c5b474634399c4eb978aadfb010a71f2f5846a3ea",
+      "bytes": 2244875
+    },
+    "/handbooks/sdc/design/images/eye/action/Role001_0100ms_After.png": {
+      "sha256": "859bc31644905a0aba606852b55c6f1f467867e7d1e2b70813e209bdb3026815",
+      "bytes": 2244875
+    },
+    "/handbooks/sdc/design/images/eye/action/Role001_0760ms_Before.png": {
+      "sha256": "58c980548eba4cfbb78c32c693ab96c3e037268449d93df9bb6bfb8f278451c5",
+      "bytes": 2244875
+    },
+    "/handbooks/sdc/design/images/eye/action/Role001_0760ms_After.png": {
+      "sha256": "a1085be72622f110b350573f8806ba6f55c8e2c22ee28086e2b1a0cc11e5fec3",
+      "bytes": 2244875
+    },
+    "/handbooks/sdc/design/images/eye/action/Role001_0854ms_Before.png": {
+      "sha256": "11e38ff5963acef8d22e6274133c88b0bde3f75fe5ff7722e6ac2c09c6107d9e",
+      "bytes": 3090912
+    },
+    "/handbooks/sdc/design/images/eye/action/Role001_0854ms_After.png": {
+      "sha256": "2f5dd2c90f7a4b430980a34a3b54cf3fd6788143cbb768ec22f20794c4752b4c",
+      "bytes": 3090912
+    },
+    "/handbooks/sdc/design/images/eye/action/Role001_0910ms_Before.png": {
+      "sha256": "cab9316bfb50be5e49105e1256d969bf5544929277513afb0ebdea3166dd35a6",
+      "bytes": 3090912
+    },
+    "/handbooks/sdc/design/images/eye/action/Role001_0910ms_After.png": {
+      "sha256": "951e413950c4c16c521ac46a7664faaf6f662897bee73133880f0bec1a68691f",
+      "bytes": 3090912
+    },
+    "/handbooks/sdc/design/images/eye/action/Role001_1025ms_Before.png": {
+      "sha256": "db280a1e25f238a4ef961f96051dc7cd0ede6691df12cfbc55facc50008e9bcd",
+      "bytes": 3090912
+    },
+    "/handbooks/sdc/design/images/eye/action/Role001_1025ms_After.png": {
+      "sha256": "6a673bb9b004a4a109a385ffcec723db5f60e3ba69d0092eaffdac02deb4d51a",
+      "bytes": 3090912
+    },
+    "/handbooks/sdc/design/images/eye/action/Role002_0100ms_Before.png": {
+      "sha256": "d6491afc70631bc21e7d8a6de866b1ce7d3f05fdf313cc5890c90d8a107b322b",
+      "bytes": 2244875
+    },
+    "/handbooks/sdc/design/images/eye/action/Role002_0100ms_After.png": {
+      "sha256": "1967c45e3c25754632aff5962be738fa5976cba1c61fc25b850b25ef106823e3",
+      "bytes": 2244875
+    },
+    "/handbooks/sdc/design/images/eye/action/Role002_0760ms_Before.png": {
+      "sha256": "08ca7e772f5e957a14db9c35dab8738c4b8512bf056c0fb9b5f100ac68f7f06c",
+      "bytes": 2244875
+    },
+    "/handbooks/sdc/design/images/eye/action/Role002_0760ms_After.png": {
+      "sha256": "1144d53c18af78a46334652513de2a22fd080e8e400d1b4bc3e4523705582d06",
+      "bytes": 2244875
+    },
+    "/handbooks/sdc/design/images/eye/action/Role002_0854ms_Before.png": {
+      "sha256": "cc8d50d530d07ce3793b0bff81a27c0f2f2581076ce6631e1af1a99988aa9075",
+      "bytes": 3090912
+    },
+    "/handbooks/sdc/design/images/eye/action/Role002_0854ms_After.png": {
+      "sha256": "e6ad85c84134c0ea22beb32c1657a180c0de7b86a7673483cdcc1845481864c7",
+      "bytes": 3090912
+    },
+    "/handbooks/sdc/design/images/eye/action/Role002_0910ms_Before.png": {
+      "sha256": "db7bb7a4e65f101f330aca8ff0e6b232c672a9e799c6e2ba58618fa40d67f932",
+      "bytes": 3090912
+    },
+    "/handbooks/sdc/design/images/eye/action/Role002_0910ms_After.png": {
+      "sha256": "ce18e5e9c98ad9598911f47d08c4673f1934085731d12c87f55ae00e5990a871",
+      "bytes": 3090912
+    },
+    "/handbooks/sdc/design/images/eye/action/Role002_1025ms_Before.png": {
+      "sha256": "838e467ed1ac22248f03320f412c7bfdc2c98a6f9ab7b407642ab4ba503097cb",
+      "bytes": 3090912
+    },
+    "/handbooks/sdc/design/images/eye/action/Role002_1025ms_After.png": {
+      "sha256": "5a52382fa68ae6cf3f51cc24664c6f9f52797c0bf7c64c75aa95dc0740076a59",
+      "bytes": 3090912
+    },
+    "/handbooks/sdc/design/images/skin/editor/actor-detail.png": {
+      "sha256": "369ac49d50bcd15d74e9cdef1a5ff727525f783033a717e0183e0181bb41955d",
+      "bytes": 32703
+    },
+    "/handbooks/sdc/design/images/skin/editor/skin.png": {
+      "sha256": "8d395b3059c691b3dcdc0d313267a03b99d0bb02346e0d0a5e6373aea30fb0b6",
+      "bytes": 1523611
+    },
+    "/handbooks/sdc/design/images/skin/shadows/sun/compare.png": {
+      "sha256": "e2f14c9fb03467cbb42d5063197a3af25b2ad6f30bec8a370442fe653c6dcc0e",
+      "bytes": 1210601
+    },
+    "/handbooks/sdc/design/images/skin/shadows/sdf/compare.png": {
+      "sha256": "5024806f0267ba3ef98cdf3a5110d42cfc9c997c7e123cf0e881c24a5b37b4f6",
+      "bytes": 1404102
+    },
+    "/handbooks/sdc/design/images/skin/shadow.svg": {
+      "sha256": "4c0749ae3d4b8154fb25bc6bbda05b27f43abe00801b3ab4f9bc800939c2a34b",
+      "bytes": 4347
+    },
+    "/handbooks/sdc/design/images/Role001-hair.webp": {
+      "sha256": "4474fa8d857cb914930d27c77cecc778cb76db7b24fa2e15c6975186ddd29a05",
+      "bytes": 482850
+    },
+    "/handbooks/sdc/design/images/skin/shadows/offset/compare.png": {
+      "sha256": "4007fb0d47a1d0865d47134e6f0bc79a5ff00dbfc7a7a464a3a955a3a03472c9",
+      "bytes": 1307301
+    },
+    "/handbooks/sdc/design/images/skin/shadows/fill/compare.png": {
+      "sha256": "f8a856a427437f09782c4e4a0db3706397f9ea80224fffd4379158508100ebb5",
+      "bytes": 1172672
+    },
+    "/handbooks/sdc/design/images/skin/sdf/090-reference.webp": {
+      "sha256": "b03127972743f5e961c76385b63249e8fb39445bef790c3018974c2bfbdb3ffd",
+      "bytes": 3106022
+    },
+    "/handbooks/sdc/design/images/skin/sdf/090-raw.webp": {
+      "sha256": "5aad3c12075c31f1cc273a851c3708f65d3dd93583a563caaa0aa954064c5a8c",
+      "bytes": 3060832
+    },
+    "/handbooks/sdc/design/images/skin/sdf/270-reference.webp": {
+      "sha256": "ada49e8ba1ee7b0f1698ba6bb35d9b7fd9d927652c841519182f0da12474f1bd",
+      "bytes": 3064216
+    },
+    "/handbooks/sdc/design/images/skin/sdf/270-raw.webp": {
+      "sha256": "c64d1671d568d440121c98b8f436b99413aff76c3fefa085a20fdc4d502f5977",
+      "bytes": 3028340
+    },
+    "/handbooks/sdc/design/images/skin/editor/graph-skin.png": {
+      "sha256": "900eea6a63a42a7467479fd0e39258b1a579d99bd1a4e7495b911559fbbfba67",
+      "bytes": 914769
+    },
+    "/handbooks/sdc/design/images/Role002-face.webp": {
+      "sha256": "dfe75fa8ca64ba51440e54f045a6871301f711909d117bc272f7d57650de35de",
+      "bytes": 537930
+    },
+    "/handbooks/sdc/design/images/skin/cases/01-face-1.png": {
+      "sha256": "9696479e3ee2ebed826304b2cacda6db806fe42971a7dd706306f31b8a065b06",
+      "bytes": 1045707
+    },
+    "/handbooks/sdc/design/images/skin/cases/01-face-2.png": {
+      "sha256": "0e490e9cfaad8b654cae92144bc1723a49367bb8fe6f73068de6355b3884ce7f",
+      "bytes": 1047630
+    },
+    "/handbooks/sdc/design/images/skin/editor/fill-detail.png": {
+      "sha256": "5fbc5c91b4236b73eb4a44bb78e291cc233d34003ed03a9e134800d0fd87fc85",
+      "bytes": 31939
+    },
+    "/handbooks/sdc/design/images/skin/flow.svg": {
+      "sha256": "397832b29e34a85c104de9ba22f410fd5d533906af0e978847d633f384de9975",
+      "bytes": 5692
+    },
+    "/handbooks/sdc/design/images/Role001-face.webp": {
+      "sha256": "2c33ffd971dce194ae9f524defa2f5540b6e42e1af8c7184ff47e070dad61fca",
+      "bytes": 523706
+    },
+    "/handbooks/sdc/design/images/skin/strokes/comparison-visible.png": {
+      "sha256": "4c8893f456d5ac89a449c2fc6fe83f45d1fd4c0bed684b17fbbaa2002cbf0e18",
+      "bytes": 834896
+    },
+    "/handbooks/sdc/design/images/skin/strokes/Role001-natural-details.png": {
+      "sha256": "22d83858307580a400fee7ab53b4423874b4c850699aa1010d1e52a9772d8913",
+      "bytes": 160806
+    },
+    "/handbooks/sdc/design/images/skin/strokes/face1-natural-details.png": {
+      "sha256": "6bcbce659f1c42a1486b13cd8339f52e01343df565a25c60941855d2468dda65",
+      "bytes": 190475
+    },
+    "/handbooks/sdc/design/images/skin/cases/03-sun-1.png": {
+      "sha256": "c7179a424303736bdec6e563f920cbfab2034225ac6dda2c9b0af4b884394a46",
+      "bytes": 1910337
+    },
+    "/handbooks/sdc/design/images/skin/cases/03-sun-2.png": {
+      "sha256": "c94a08adb90a02c77157fbcde6b1ac81ef174a3ea7bf9f9f94f3ac38ac0ef74b",
+      "bytes": 1914051
+    },
+    "/handbooks/sdc/design/images/hair/tt/sun5-base.png": {
+      "sha256": "6200f7aef4a58f18766113a95ccf0f587a68d220ccba16d04f7ee1f761ee4988",
+      "bytes": 1553371
+    },
+    "/handbooks/sdc/design/images/hair/tt/sun5-tt32.png": {
+      "sha256": "7c549a9f4b79df55115b732b0e80d045a90e977e93efbd6474a939bffcfaa5d5",
+      "bytes": 1558158
+    },
+    "/handbooks/sdc/design/images/hair/cases/05-offset-1.png": {
+      "sha256": "fbb110eac006db7ae5b1972be604f2c8a69e19562041f44ce933782f003f269e",
+      "bytes": 1459759
+    },
+    "/handbooks/sdc/design/images/hair/cases/05-offset-2.png": {
+      "sha256": "1835f232989735f713a5bec907712f6c1f43e6e31cd5cd2d1bc248f7d307bb71",
+      "bytes": 1458247
+    },
+    "/handbooks/sdc/design/images/hair/flow.svg": {
+      "sha256": "092b338a4ffa68996ea59cf6e1f9653f97dfd851cea11e55229493a7de29957d",
+      "bytes": 5651
+    },
+    "/handbooks/sdc/design/images/hair/cases/hat-edge.png": {
+      "sha256": "29dabf202966033e897f978981a3f6ec6cc001bf92f9123fbed14fc8b82b6845",
+      "bytes": 1144017
+    },
+    "/handbooks/sdc/design/images/hair/ao/shade-ref.png": {
+      "sha256": "58a017d36fb768edb8080ba5270a2fd8e1fff4ac2ca0a063741194f6a5b800aa",
+      "bytes": 1361334
+    },
+    "/handbooks/sdc/design/images/hair/ao/shade-tune.png": {
+      "sha256": "c6bed02466950ab6b4672968893b5d416a18cec2e3fc157943980a401cd8ce5e",
+      "bytes": 1325162
+    },
+    "/handbooks/sdc/design/images/hair/ao/sun-ref.png": {
+      "sha256": "854d2acfd30a45ef048e5c4bba38b20be559404fd6273ba4af5bcb4b7839433a",
+      "bytes": 1400361
+    },
+    "/handbooks/sdc/design/images/hair/ao/sun-tune.png": {
+      "sha256": "72578dfd355b8aa3396b1326bdfea70bfcd0737680ed2861f68e1bf02f119849",
+      "bytes": 1374131
+    },
+    "/handbooks/sdc/design/images/Role002-hair.webp": {
+      "sha256": "ff509e693e409edb66b6bf0f0f0b1f20de50b1c81d513428760318a727bdf518",
+      "bytes": 478152
+    },
+    "/handbooks/sdc/design/images/Role001-eye.webp": {
+      "sha256": "19779a7e03ce1462a38cea2fde0ca45f55b4de49b7f8d3e31875e27b56697eab",
+      "bytes": 564902
+    },
+    "/handbooks/sdc/design/images/Role002-eye.webp": {
+      "sha256": "6e13da6e52a2b5d7945107819ee574de91628ee40a0a398412a58c180825c5e7",
+      "bytes": 669450
+    },
+    "/handbooks/sdc/design/images/eye/action/Role001-Sequence.png": {
+      "sha256": "f4d2725b8685ab6b6d9faf2e03efc27bb4e1d9ebdd3f5b9a81ffd7ba94d9fe37",
+      "bytes": 2091505
+    },
+    "/handbooks/sdc/design/images/eye/action/Role002-Sequence.png": {
+      "sha256": "0182079802dd80945bc1a04e2ef38a2507a39b3de9fa016a2589db0e68438fca",
+      "bytes": 2135908
+    },
+    "/handbooks/sdc/design/images/eye/flow.svg": {
+      "sha256": "82596f1bc657b7b2866f81ffa0651be4faff64112ddb9e78dbd9c41946791a9a",
+      "bytes": 5692
+    },
+    "/handbooks/sdc/design/images/eye/action/Action-Preview.png": {
+      "sha256": "8eac37eb7a6a6a4f69d62a744acc1ae5336256a05c963b3548c4ca1ffbb92bb5",
+      "bytes": 1305510
+    }
+  }
+}

@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; media-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; object-src 'none'">
+<title>帽子边缘漏出一圈亮光，后脑却有黑纹 · SeaSun-SDC-Game</title><link rel="canonical" href="https://captainrex0428.github.io/handbooks/sdc/design/brim/"><meta name="description" content="头盔隐藏后拍到的暗纹改善，只回答了发束内部的问题。帽檐这条亮边需要带帽、同机位、逐灯复测。"><link rel="stylesheet" href="/handbooks/sdc/design/style.css"><script defer src="/handbooks/sdc/design/book.js"></script></head>
+<body data-page="sdc-design-brim">
+<header><div><a class="brand" href="/handbooks/sdc/design/"><i></i> SDC <span>角色设计与渲染</span></a><a class="home" href="/hub/#public">知识索引</a><a class="book" href="/handbooks/sdc/design/delivery/">360° 扫光</a><button id="review">复核清单</button></div></header>
+<div class="shell"><aside><div class="label">按问题阅读 <span>12 篇</span></div><nav aria-label="全部章节"></nav>
+<div class="tail"><a href="/hub/#public">知识索引 ↗</a><a href="/handbooks/sdc/design/evidence/contents.json">来源记录 ↗</a></div></aside>
+<div class="smallnav"><select id="chapter" aria-label="选择章节"></select></div>
+<main id="story"><section><h1>帽子边缘漏出一圈亮光，后脑却有黑纹</h1><p>头盔隐藏后拍到的暗纹改善，只回答了发束内部的问题。帽檐这条亮边需要带帽、同机位、逐灯复测。</p><p>无帽对照证实了后脑暗纹可以变柔。盔沿亮线还需要在戴帽、有矩形补光和转头时验证，避免降低整头发丝的亮度。</p><h2>先把两块区域画清楚</h2><p>角色戴帽时出现一条沿帽檐走的亮线，另一个反馈是逆光下后脑发束间出现过重的暗沟。前者跟遮挡边界相邻，后者在头发内部。比较时分别给帽檐下方、后脑中心和未遮挡发束划区域。不要为了消掉亮边把整片头发的高光降掉。</p><h2>12 月 29 日验证到了什么</h2><p>Role002 钟楼离屏记录隐藏了头盔，固定曝光。AOIntensity(UV0)、AOIntensity(UV1)、Scatter 由 0.60 / 0.65 / 0.90 试到 0.42 / 0.32 / 0.65。后脑中央 280 × 210 区域，平均灰度从 107 到 109，P90 − P10 从 39 收到 22。只降低两路 AO 时均值会升至约 134。</p><p>正光下平均约从 184 到 182，发束细分也会变淡。该场景副本缺部分环境与玩法依赖，参数只用于观察，未保存为资产。它支持收细暗纹这一方向，无法证明戴帽亮边已经解决。</p><h2>当前代码里有一个待验想法</h2><p>未提交工作区的 ToonHairBrimCoverage 在支持接触阴影的复杂路径里，沿世界上方向在屏幕上投影约 9 毫米。只接受特定的角色前景材质和接触投射标记，深度差须在 0.25 到 6 厘米之间。再用四次二分估计交界，计算邻近权重。屏幕外或不满足条件时返回零。</p><p>符合条件的矩形灯、有效阴影和 ToonHairCard 才把当前灯的 HAIR_SPECULAR 乘以 1 − 0.96 × coverage，目标是收敛 R 反射，保留 TT 和原有逐灯阴影。这里记录的是代码意图与行号，未获得该改动的完整运行回归。</p><h2>什么证据才够关闭问题</h2><p>保留帽子、发片与相机，分别测试 R、TT、Scatter、PDO、Toon 轮廓和泛光，每次恢复原值。记录 HDR 与显示图，复核反向光、无帽、无矩形灯和无遮挡对照。若亮线只在最终显示扩张，先查后处理。若压暗延伸到其他饰件，检查屏幕深度误判。</p><p>转头、镜头滚转、近远景、出屏和降级 LOD 都要看。边缘要稳定，发梢透光和未遮挡亮带仍在。只拿后脑均值或一张静帧无法完成验收。</p><h2>复核条件</h2><p>戴帽时出现发际亮边。带帽、无帽、非矩形灯及运动对照齐备。盔沿无闪动，未遮挡发束和透光保持。</p></section></main></div>
+<dialog id="viewer"><div class="bar"><strong></strong><a class="original" target="_blank" rel="noopener">打开原图 ↗</a><button class="close">关闭</button></div><img alt=""></dialog>
+<dialog id="todo"><div class="bar"><strong>评审要点与复核条件</strong><a href="/handbooks/sdc/design/evidence/review.csv">下载表格 ↗</a><button class="close">关闭</button></div><div id="issues"></div></dialog>
+
+</body></html>

@@ -1,0 +1,17 @@
+﻿角色,组件网格,LOD,Section,材质槽,实例,父级,普通投射,Toon 投射,排除自投
+Role001,/Game/Players/Role001/Role001.Role001,0,0,0,/Game/Players/Role001/Materials/MI_Role001_hair01.MI_Role001_hair01,/GameMaterials/Material/Character/M_Player_Hair_PBR.M_Player_Hair_PBR,True,Caster,True
+Role001,/Game/Players/Role001/Role001.Role001,0,1,1,/Game/Players/Role001/Materials/MI_Role001_prop01.MI_Role001_prop01,/GameMaterials/Material/Equipment/Core/M_Equipment_Common.M_Equipment_Common,True,None,False
+Role001,/Game/Players/Role001/Role001.Role001,0,2,2,/Game/Players/Role001/Materials/MI_Role001_prop02.MI_Role001_prop02,/GameMaterials/Material/Equipment/Core/M_Equipment_Common.M_Equipment_Common,True,None,False
+Role001,/Game/Players/Role001/Role001.Role001,0,3,3,/Game/Players/Role001/Materials/MI_Role001_face01.MI_Role001_face01,/GameMaterials/Material/Character/M_Player_Skin_BSDF.M_Player_Skin_BSDF,True,None,True
+Role001,/Game/Players/Role001/Role001.Role001,0,4,4,/Game/Players/Role001/Materials/MI_Role001_eye01.MI_Role001_eye01,/GameMaterials/Material/Character/M_Player_Eye_BSDF.M_Player_Eye_BSDF,True,None,False
+Role001,/Game/Players/Role001/Role001.Role001,0,5,5,/Game/Players/Role001/Materials/MI_Role001_body01.MI_Role001_body01,/GameMaterials/Material/Equipment/Core/M_Equipment_Common.M_Equipment_Common,True,None,False
+Role001,/Game/Players/Role001/Role001.Role001,0,6,6,/Game/Players/Role001/Materials/MI_Role001_body03.MI_Role001_body03,/GameMaterials/Material/Equipment/Core/M_Equipment_Common.M_Equipment_Common,True,None,False
+Role001,/Game/Players/Role001/Role001.Role001,0,7,7,/Game/Players/Role001/Materials/MI_Role001_skin01.MI_Role001_skin01,/GameMaterials/Material/Character/M_Player_Skin_BSDF.M_Player_Skin_BSDF,True,None,False
+Role002,/Game/Players/Role002/Role002.Role002,0,0,0,/Game/Players/Role002/Materials/MI_Role002_body03.MI_Role002_body03,/GameMaterials/Material/Equipment/Core/M_Equipment_Common.M_Equipment_Common,True,None,False
+Role002,/Game/Players/Role002/Role002.Role002,0,1,1,/Game/Players/Role002/Materials/MI_Role002_body01.MI_Role002_body01,/GameMaterials/Material/Equipment/Core/M_Equipment_Common.M_Equipment_Common,True,None,False
+Role002,/Game/Players/Role002/Role002.Role002,0,2,2,/Game/Players/Role002/Materials/MI_Role002_skin01.MI_Role002_skin01,/GameMaterials/Material/Character/M_Player_Skin_BSDF.M_Player_Skin_BSDF,True,None,False
+Role002,/Game/Players/Role002/Role002.Role002,0,3,3,/Game/Players/Role002/Materials/MI_Role002_body02.MI_Role002_body02,/GameMaterials/Material/Equipment/Core/M_Equipment_Common.M_Equipment_Common,True,None,False
+Role002,/Game/Players/Role002/Role002.Role002,0,4,4,/Game/Players/Role002/Materials/MI_Role002_face01.MI_Role002_face01,/GameMaterials/Material/Character/M_Player_Skin_BSDF.M_Player_Skin_BSDF,True,None,True
+Role002,/Game/Players/Role002/Role002.Role002,0,5,5,/Game/Players/Role002/Materials/MI_Role002_eye01.MI_Role002_eye01,/GameMaterials/Material/Character/M_Player_Eye_BSDF.M_Player_Eye_BSDF,True,None,False
+Role002,/Game/Players/Role002/Role002.Role002,0,6,6,/Game/Players/Role002/Materials/MI_Role002_hair01.MI_Role002_hair01,/GameMaterials/Material/Character/M_Player_Hair_PBR.M_Player_Hair_PBR,True,Caster,True
+Role002,/Game/Players/Role002/Role002.Role002,0,7,7,/Game/Players/Role002/Materials/MI_Role002_prop01.MI_Role002_prop01,/GameMaterials/Material/Equipment/Core/M_Equipment_Common.M_Equipment_Common,True,None,False

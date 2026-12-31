@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; media-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; object-src 'none'">
+<title>如何只拓宽逆光发丝，又保住正面发束 · SeaSun-SDC-Game</title><link rel="canonical" href="https://captainrex0428.github.io/handbooks/sdc/design/hair/"><meta name="description" content="把发束方向、正面反射、背光透射和局部补光拆开。只想调整一条亮带时，先找对负责它的参数。"><link rel="stylesheet" href="/handbooks/sdc/design/style.css"><script defer src="/handbooks/sdc/design/book.js"></script></head>
+<body data-page="sdc-design-hair">
+<header><div><a class="brand" href="/handbooks/sdc/design/"><i></i> SDC <span>角色设计与渲染</span></a><a class="home" href="/hub/#public">知识索引</a><a class="book" href="/handbooks/sdc/design/delivery/">360° 扫光</a><button id="review">复核清单</button></div></header>
+<div class="shell"><aside><div class="label">按问题阅读 <span>12 篇</span></div><nav aria-label="全部章节"></nav>
+<div class="tail"><a href="/hub/#public">知识索引 ↗</a><a href="/handbooks/sdc/design/evidence/contents.json">来源记录 ↗</a></div></aside>
+<div class="smallnav"><select id="chapter" aria-label="选择章节"></select></div>
+<main id="story"><section><h1>如何只拓宽逆光发丝，又保住正面发束</h1><p>把发束方向、正面反射、背光透射和局部补光拆开。只想调整一条亮带时，先找对负责它的参数。</p><p>把透射粗糙度独立出来后，可以只改变逆光发丝的展宽，保留正面的反射宽度。发束位置偏移属于另一套试验，不能混作同一旋钮。</p><h2>发片先要有方向</h2><p>Attr 的 UV0 依次提供深度、发束 ID、底色 AO 与裁切。UV1 的遮蔽通路单独看。HairPBR 的 Custom 依赖 opacityMask、tangent、PDO 和 BaseColor 四个额外输出，默认 RGB 为零。查引脚连线时只预览默认口会误判。</p><p>先统一根梢色，转动角色看左右两束。亮带横穿发束就查 TangentA/B、ID 和偏移，边缘断裂先隔离 PDO 与透明裁切。把 ShadowIntensity 设零仍有 AO 和真实遮挡，不可用它验证自阴影排除。</p><h2>逆光怎样单独变宽</h2><p>R 是表面反射，TT 是穿过纤维的光，TRT 经过一次内部反射再透出。基础粗糙度 r 影响 R 和 TRT 的宽度，TT 可使用独立粗糙度 b。去掉共同的面积项，三个宽度依次为 r²、b²/2 和 2r²。BacklitRoughness 为 0 时跟随基础值，过小的正值还可能在 R8 存储时量化回零。</p><p>Backlit 影响幅度，BacklitRange 控制视角边缘窗口，BacklitRoughness 负责透射瓣宽。r = 0.20，b 从跟随改到 0.32，TT 的附加宽度由 0.0200 到 0.0512。R 与 TRT 保持原宽度。并非每个实例都暴露了全部输入。</p><h2>哪个角度能看出区别</h2><p>Role002 灰棚偏转 +5° 时，右侧发束的 8 位显示灰度从 127.44 变成 148.69，+15° 时从 155.58 到 155.99。这个参数改变分布，在不同角度表现不同。局部补光冲白时再隔离 AdaptiveScatter，它只在符合条件的逐灯分支衰减散射，不改全局发色。</p><h2>发束高光偏移是另一项试验</h2><p>设计曾把操作简化为 HighlightShift 控整体与 HighlightStagger 控发束间的错位。整体项为 0.12 × clamp(Shift,−1,1)，输入 0.80 时偏移 0.096，作用于 R 和 TRT。不能用它代替 TT 宽度。</p><p>这套偏移配对保存在 87d9f65d70bf 的试验资料里。恢复试验需在副本中同时核对引擎、母材质和 Shader。当前基线不包含这组控件，本轮未恢复暂存改动。</p><h2>复核条件</h2><p>想拓宽背光，又要保留正面亮带。只改 TT 后检查正面 R、次反射 TRT 与逆光发梢。发束偏移单独在配套副本评估。</p></section></main></div>
+<dialog id="viewer"><div class="bar"><strong></strong><a class="original" target="_blank" rel="noopener">打开原图 ↗</a><button class="close">关闭</button></div><img alt=""></dialog>
+<dialog id="todo"><div class="bar"><strong>评审要点与复核条件</strong><a href="/handbooks/sdc/design/evidence/review.csv">下载表格 ↗</a><button class="close">关闭</button></div><div id="issues"></div></dialog>
+
+</body></html>

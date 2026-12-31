@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; media-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; object-src 'none'">
+<title>排除自己的阴影，为什么还要保留刘海投脸 · SeaSun-SDC-Game</title><link rel="canonical" href="https://captainrex0428.github.io/handbooks/sdc/design/isolation/"><meta name="description" content="“自己”由当前接收者与投射者的关系决定。共享同一母材质的两个人仍要互相遮挡，刘海也必须能压到脸上。"><link rel="stylesheet" href="/handbooks/sdc/design/style.css"><script defer src="/handbooks/sdc/design/book.js"></script></head>
+<body data-page="sdc-design-isolation">
+<header><div><a class="brand" href="/handbooks/sdc/design/"><i></i> SDC <span>角色设计与渲染</span></a><a class="home" href="/hub/#public">知识索引</a><a class="book" href="/handbooks/sdc/design/delivery/">360° 扫光</a><button id="review">复核清单</button></div></header>
+<div class="shell"><aside><div class="label">按问题阅读 <span>12 篇</span></div><nav aria-label="全部章节"></nav>
+<div class="tail"><a href="/hub/#public">知识索引 ↗</a><a href="/handbooks/sdc/design/evidence/contents.json">来源记录 ↗</a></div></aside>
+<div class="smallnav"><select id="chapter" aria-label="选择章节"></select></div>
+<main id="story"><section><h1>排除自己的阴影，为什么还要保留刘海投脸</h1><p>“自己”由当前接收者与投射者的关系决定。共享同一母材质的两个人仍要互相遮挡，刘海也必须能压到脸上。</p><p>每个接收面都要知道光被谁挡住了。先按角色归属分组，再按发片和脸的分段筛选。这样能排除发片自身投影，保留刘海投脸以及另一个角色的遮挡。</p><h2>为什么共享材质里不能直接写 0 和 1</h2><p>假设 A 和 B 共用一套头发材质。站在 A 的接收像素上看，A 是自身，B 是外物。换 B 做接收方，答案立刻反转。把这两个值理解成比较之后的结果是合理的，把固定值写在共享材质上就丢失了接收者信息。相同标签、同一张贴图或相同 Skeleton 都不能替代这次比较。</p><p>最初测试里 head 和 hair_fapian 是独立 Actor。各自排除自投后，头发投到脸上仍应保留。若组件后来按附件分组，还要查 Owner 根、LightingAttachmentRoot 和有效的阴影分组。场景树里看似独立即可互投的推断需要再查分组。</p><h2>方案如何演进</h2><p>2026-10-29 的 d50ead5f2e6d 增加材质与实例可控的 ExcludeSelfDynamicShadow，按直接 Actor 归属构建外部投射者集合。接收区域通过模板筛选替换，沿用标准阴影图集并限制每灯组数和 texel。这是理解旧开关的入口。</p><p>12 月的 736571764874 将骨骼网格的投射分区细到 Section，方向光可复用 Dynamic Inset 深度。9e4aa874418e 将接收控制细到 Section 并扩展逐灯路径。8314ad48d8c7 处理脸部轮廓的逐灯权重与重复发影。迁移到当前基线时应先查这些分段数据。</p><h2>同一角色里怎么配</h2><p>刘海按头发处理，发片段打开普通投射并设 Toon Caster，脸段的 Toon 投射角色为 None。两段按拍摄记录都排除自投。None 描述投射角色，脸是否接收还要查 Receive Shadows、Toon Preferred 或 Geometry Only 和当前光支持的路径。</p><p>同 Section 自投应可排除，同组不同 Section 保留发投脸，独立角色与环境仍应遮挡。分别拿头发、脸、另一名角色和外部遮挡物验一次。若把发片 Cast Shadow 整体关掉，刘海与地面的阴影可能一起消失，无法据此证明自投开关有效。</p><h2>开关前后几乎没差别</h2><p>用 OldLibraryTest_SunLGK 重建早期问题时记录 head、hair_fapian 的实际归属。只切一项，读回当前 LOD、Section 来源、实例静态开关和逐灯结果。先确定有一块应被排除的自投，再观察对应像素。没有自投覆盖时，开关画面相同是合理结果。</p><h2>复核条件</h2><p>共享材质和同骨架的角色能否互投。同源自投可排除，刘海投脸、独立角色互投和环境遮挡都保留。</p></section></main></div>
+<dialog id="viewer"><div class="bar"><strong></strong><a class="original" target="_blank" rel="noopener">打开原图 ↗</a><button class="close">关闭</button></div><img alt=""></dialog>
+<dialog id="todo"><div class="bar"><strong>评审要点与复核条件</strong><a href="/handbooks/sdc/design/evidence/review.csv">下载表格 ↗</a><button class="close">关闭</button></div><div id="issues"></div></dialog>
+
+</body></html>

@@ -7,6 +7,16 @@ export const characterName = '角色渲染手册'
 export const characterSlug = key => 'sync-sdc-character-'+key
 export const characterPath = key => '/hub/pages/'+characterSlug(key)+'/'
 
+const designKeys = new Set(['direction','assembly','isolation','projection','sdf','lighting','specular','exposure','hair','brim','eye','delivery'])
+
+export function sdcDesignPath({projectId,entry}) {
+  if (projectId !== sdcProject || entry?.type !== 'knowledge' || entry.version !== 1) return
+  const key = entry.knowledgeId?.slice('sdc-design-'.length)
+  if (!designKeys.has(key) || entry.knowledgeId !== 'sdc-design-'+key) return
+  const path = '/handbooks/sdc/design/'+key+'/'
+  if (entry.source === 'https://captainrex0428.github.io'+path) return path
+}
+
 const materialTranslationIds = new Set(['stable-parameter-key-display-metadata','ue-material-translation-001'])
 
 export function sdcChapter(row) {

@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; media-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; object-src 'none'">
+<title>衣服显示异常，先确认角色究竟穿了哪套材质 · SeaSun-SDC-Game</title><link rel="canonical" href="https://captainrex0428.github.io/handbooks/sdc/design/assembly/"><meta name="description" content="两位角色都有 body03，位置却完全不同。按网格、LOD、Section、材质槽和实例逐层核对，能在调整光照前排除一类装配错误。"><link rel="stylesheet" href="/handbooks/sdc/design/style.css"><script defer src="/handbooks/sdc/design/book.js"></script></head>
+<body data-page="sdc-design-assembly">
+<header><div><a class="brand" href="/handbooks/sdc/design/"><i></i> SDC <span>角色设计与渲染</span></a><a class="home" href="/hub/#public">知识索引</a><a class="book" href="/handbooks/sdc/design/delivery/">360° 扫光</a><button id="review">复核清单</button></div></header>
+<div class="shell"><aside><div class="label">按问题阅读 <span>12 篇</span></div><nav aria-label="全部章节"></nav>
+<div class="tail"><a href="/hub/#public">知识索引 ↗</a><a href="/handbooks/sdc/design/evidence/contents.json">来源记录 ↗</a></div></aside>
+<div class="smallnav"><select id="chapter" aria-label="选择章节"></select></div>
+<main id="story"><section><h1>衣服显示异常，先确认角色究竟穿了哪套材质</h1><p>两位角色都有 body03，位置却完全不同。按网格、LOD、Section、材质槽和实例逐层核对，能在调整光照前排除一类装配错误。</p><p>换角色时按部位认材质。Role001 的槽 0 是头发，Role002 的槽 0 是衣服。先读回当前网格、LOD 和实例覆盖，再决定要改哪一层。</p><h2>先回答“改的是屏幕上哪一块”</h2><p>画册里的两个 Actor 均开启 Toon Character 与 Cast Shadow，Toon Shadow Role Source 取 Asset。先查场景组件对材质的覆盖，再查网格资产的 LOD0 引用和 Section 对应关系。只看母材质缩略图、实例文件名或当前选中的资产，都不能证明视口用了它。</p><p>Role001 曾因材质错误暂停拍摄，之后衣服也被要求修正。旧图可用于说明排查缘由，成片应回到修正后的双角色记录。这里可以还原拍摄时的绑定，缺少那次错绑前的逐槽快照，无法断言错误具体来自哪个覆盖操作。</p><h2>从 LOD0 的 16 行读回开始</h2><p>Role001 的头发、脸、眼睛和身体皮肤依次是 0、3、4、7。Role002 依次是 6、4、5、2。Role001 的 0 号是刘海所在的头发，Role002 的 0 号是 body03。跨角色复制裸索引会直接改到另一种材质。</p><p>装备段在这组快照里使用 M_Equipment_Common。脸与身体共用 M_Player_Skin_BSDF，头发使用 M_Player_Hair_PBR，眼睛使用 M_Player_Eye_BSDF。Section 与槽号碰巧相同只描述本组记录。排查远景跳变时切到实际 LOD，重新读取映射和覆盖。</p><h2>怎么判断修正成功</h2><p>冻结机位、曝光和姿态，分别拍替换前、使用正确绑定后、撤回覆盖后的样子。检查衣料和金属有没有串用皮肤参数，头发和脸有没有丢失投射关系。实例参数还要查 Override 是否开启、父级有效值、纹理路径、采样 UV 和压缩设置。</p><p>同名参数跨项目迁移时保留原始键，界面中文说明用 Translation 等显示元数据。该做法也适用于眼睛里历史拼写 Hightlight。先拿一项参数验证保存、重开和继承，避免整批改键使已有覆盖失联。</p><h2>协作边界</h2><p>展示棚可以临时覆盖，但恢复时要同时检查材质、Section 标志和灯。该轮角色材质交付的约定是 SVN 只提交明确改过的母材质，引擎代码走 Git。它仅适用于当时的任务，拍摄修正不自动产生任何资产提交。</p><h2>复核条件</h2><p>远景或切 LOD 后衣服、皮肤改变。记录实际 Section 与实例覆盖，恢复原装配后差异能随之恢复。</p></section></main></div>
+<dialog id="viewer"><div class="bar"><strong></strong><a class="original" target="_blank" rel="noopener">打开原图 ↗</a><button class="close">关闭</button></div><img alt=""></dialog>
+<dialog id="todo"><div class="bar"><strong>评审要点与复核条件</strong><a href="/handbooks/sdc/design/evidence/review.csv">下载表格 ↗</a><button class="close">关闭</button></div><div id="issues"></div></dialog>
+
+</body></html>

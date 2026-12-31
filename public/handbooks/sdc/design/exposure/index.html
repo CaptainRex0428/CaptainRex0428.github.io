@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; media-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; object-src 'none'">
+<title>GT7 远景发白，角色和场景如何分查 · SeaSun-SDC-Game</title><link rel="canonical" href="https://captainrex0428.github.io/handbooks/sdc/design/exposure/"><meta name="description" content="钟楼 97° 的历史对照表明，角色侧可以明显降低太阳漫反射。最终画面的脸仍接近白色。先把两个镜头的量分开，再讨论调整责任。"><link rel="stylesheet" href="/handbooks/sdc/design/style.css"><script defer src="/handbooks/sdc/design/book.js"></script></head>
+<body data-page="sdc-design-exposure">
+<header><div><a class="brand" href="/handbooks/sdc/design/"><i></i> SDC <span>角色设计与渲染</span></a><a class="home" href="/hub/#public">知识索引</a><a class="book" href="/handbooks/sdc/design/delivery/">360° 扫光</a><button id="review">复核清单</button></div></header>
+<div class="shell"><aside><div class="label">按问题阅读 <span>12 篇</span></div><nav aria-label="全部章节"></nav>
+<div class="tail"><a href="/hub/#public">知识索引 ↗</a><a href="/handbooks/sdc/design/evidence/contents.json">来源记录 ↗</a></div></aside>
+<div class="smallnav"><select id="chapter" aria-label="选择章节"></select></div>
+<main id="story"><section><h1>GT7 远景发白，角色和场景如何分查</h1><p>钟楼 97° 的历史对照表明，角色侧可以明显降低太阳漫反射。最终画面的脸仍接近白色。先把两个镜头的量分开，再讨论调整责任。</p><p>钟楼试验压低了角色的太阳漫反射，近景显示仍接近白色。两套镜头不能直接解释距离变化，下一步要和场景 TA 一起读回曝光、泛光和角色光照平衡。</p><h2>哪些假设已经有了约束</h2><p>早期反馈是角色走入场景后，近处正常、远处脸过曝。恢复 GGX、关闭直接镜面、限制手绘能量分别改变不同环节。仅凭一张白色截图无法指定漫反射、高光或自动曝光中的任何一项为唯一原因。先在固定曝光下保留同一姿态与光位，再追踪颜色从线性场景进入显示的每一步。</p><h2>侧光试验究竟改了哪部分</h2><p>首轮单靠夹角压制容易把多灯脸压平，用户对脸部效果也提出了异议。后续试验仅限制亮侧太阳漫反射，保留补光比例。以 Sun 为考虑主光漫反射缩放的到地照度亮度，Total 为等效光亮度。两者为正时，f = saturate((Total − Sun) / Sun)，否则回退为 1。</p><p>设 c 为脸朝向和主光方向在水平面上的夹角余弦，h² = |F.xy|² × |L.xy|²。上限为 saturate(max(c + 0.5, f) / 1.5)。以 0.75 × smoothstep(0,0.25,h²) 将原权重向较小值混合。竖直退化时减弱限制，不改 SDF 符号。该路径在当前工作区有差异，不能按提交版行为交接。</p><h2>如何读懂钟楼实拍</h2><p>Role001 半身脸颊的太阳漫反射线性 Y 在 97° 从 3.0000 变为 1.6230，下降约 45.9%。另一近景机位保留泛光的 PNG 显示亮度从 251.37 变为 246.29，按原始精度相减约 5.09 码。试验后同一近景关闭泛光读到 235.74。三者观察的环节不同。</p><p>两角色灰棚共 48 个光位的共同覆盖像素中，历史记录的直接光最大差为 0。仍有少量覆盖或方向变化。不能把它推广为所有镜头完全相同，也不能用钟楼两种取景直接计算远近曝光曲线。</p><h2>发给场景 TA 的复测条件</h2><p>角色侧提供同一帧的太阳漫反射、局部补光、镜面、透射与真实阴影，核对 LOD 和 UV 的变化。场景侧记录主光照度与方向、EV100、自动曝光范围、预曝光换算、局部曝光、泛光和色调映射。锁定这些量后仅改变距离，最后恢复自动曝光复拍。</p><p>还要记录 Toon Character 的光照平衡是否生效。引擎中有基于屏幕投影高度和距离的参与权重。若目标工程启用该路径，用 r.Toon.CharacterLightingBalance.Debug 的 1、3、4 分别观察参与遮罩、EV 修正与前后对比。本组历史数据缺相应读回，这是一项复测条件。</p><p>共同记录脸颊、腹部和灰卡的同口径读数。若线性值稳定而输出抬升，继续查显示链。若漫反射在显示前已过高，回到逐灯权重。最终需要两位角色在近中远景都保住脸部层次，避免先把整个场景压暗。</p><h2>复核条件</h2><p>GT7 距离改变时脸上层次丢失。同一光位仅改距离，脸、腹部与灰卡读数可解释，自动曝光恢复后复拍两人。</p></section></main></div>
+<dialog id="viewer"><div class="bar"><strong></strong><a class="original" target="_blank" rel="noopener">打开原图 ↗</a><button class="close">关闭</button></div><img alt=""></dialog>
+<dialog id="todo"><div class="bar"><strong>评审要点与复核条件</strong><a href="/handbooks/sdc/design/evidence/review.csv">下载表格 ↗</a><button class="close">关闭</button></div><div id="issues"></div></dialog>
+
+</body></html>

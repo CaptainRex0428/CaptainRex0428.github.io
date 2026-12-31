@@ -1,7 +1,7 @@
 ---
 import {formatLabels} from '@/scripts/hub-presentation.mjs'
 import {pagePath} from '@/data/hub-manual.mjs'
-import {sdcChapter,characterPath} from '@/data/sdc-collection.mjs'
+import {sdcChapter,characterPath,sdcDesignPath} from '@/data/sdc-collection.mjs'
 import {photo} from '@/data/character-reader.mjs'
 import {turntable,highlights} from '@/data/baker-guide.mjs'
 import BakerFrame from './BakerFrame.astro'
@@ -9,6 +9,7 @@ import BakerFrame from './BakerFrame.astro'
 const {page,related,headings,character,tool} = Astro.props
 const {entry} = page.row
 const chapter = sdcChapter(page.row)
+const design = sdcDesignPath(page.row)
 const baker = chapter?.pinned && chapter.collection==='baker'
 const illustrated = baker && chapter.key==='usage'
 const shots = {overall:'bust',hair:'hair',skin:'face',eye:'eye'}
@@ -32,6 +33,7 @@ const subjects = [{id:'hair',label:'头发'},{id:'skin',label:'皮肤'},{id:'eye
         :entry.summary}</p>
       <div class="sdc-actions">
         <a href="#manual">开始阅读 ↓</a>
+        {design && <a href={design}>查看图文与实拍 →</a>}
         {other && <a href={other.href}>{other.label}</a>}
         {part==='overall' && <a href="#sweep">主光 360° 扫光</a>}
       </div>

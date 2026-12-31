@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; media-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; object-src 'none'">
+<title>太阳一转，影子为什么歪出去，又多了一层 · SeaSun-SDC-Game</title><link rel="canonical" href="https://captainrex0428.github.io/handbooks/sdc/design/projection/"><meta name="description" content="同一张脸上可以同时看到造型分界、发片轮廓和真实几何遮挡。让它们逐个出现，才能知道应该动哪一个参数。"><link rel="stylesheet" href="/handbooks/sdc/design/style.css"><script defer src="/handbooks/sdc/design/book.js"></script></head>
+<body data-page="sdc-design-projection">
+<header><div><a class="brand" href="/handbooks/sdc/design/"><i></i> SDC <span>角色设计与渲染</span></a><a class="home" href="/hub/#public">知识索引</a><a class="book" href="/handbooks/sdc/design/delivery/">360° 扫光</a><button id="review">复核清单</button></div></header>
+<div class="shell"><aside><div class="label">按问题阅读 <span>12 篇</span></div><nav aria-label="全部章节"></nav>
+<div class="tail"><a href="/hub/#public">知识索引 ↗</a><a href="/handbooks/sdc/design/evidence/contents.json">来源记录 ↗</a></div></aside>
+<div class="smallnav"><select id="chapter" aria-label="选择章节"></select></div>
+<main id="story"><section><h1>太阳一转，影子为什么歪出去，又多了一层</h1><p>同一张脸上可以同时看到造型分界、发片轮廓和真实几何遮挡。让它们逐个出现，才能知道应该动哪一个参数。</p><p>太阳转动会改变轮廓的屏幕方向。我们逐灯检查发片的几何影和造型影是否被重复使用，再用同机位的还原帧判断偏移到底扩大了多少。</p><h2>先让多出来的那条边消失一次</h2><p>固定角色、时间系统和相机，只转方向光。先单独保留太阳、再只开补光、最后恢复双灯。每组保留强度 0、1、还原 0 三帧。在同一像素分别看亮暗标签、几何剪影、Toon 覆盖以及最终颜色。单灯也见双边时，继续切换 Geometry Only 与 Toon Preferred，暂时排除某个投射 Section 后再恢复。</p><p>若一条边随发片投射强度消失，另一条仍跟随脸的朝向，继续查 SDF 与几何遮挡。两条都跟发片走时，查几何替换是否命中，以及同一遮挡是否被二次相乘。仅凭两层明暗无法推导出“能量守恒产生了边界”。</p><h2>斜向外泛从哪里查</h2><p>沿当前灯的屏幕方向读取 Section 偏移、OffsetScale 和每厘米像素量。检查偏移长度的像素上下限，随后检查接收平面的斜率和两面深度。相机距离、俯仰、裁切边与投射物离脸的距离都会影响观感。最终可见性为 1 − saturate(Strength) × Coverage × SkinLightWeight，材质不再乘第二次相同阴影。</p><p>在 70ea36cc5c82 的 −48° 机位，全灯 OffsetScale 从 0.05 到 0.10，局部变暗像素从 10,301 增至 18,510。0.10 时单主光有 22,696，单左前灯为 0。该取景可用来查偏移带来的覆盖扩张，无法据此概括所有灯型。</p><p>统计取 1800 × 1350 画面内 x ∈ [620,910)、y ∈ [595,755)。以 8 位 Rec.709 显示亮度计算，只有 B 比 min(A,A′) 低超过 4 个码值才计入。不同灯组有不同底色，计数不能相加。</p><h2>何时才考虑加图</h2><p>先查 Dynamic Inset 的深度复用与每灯预算。r.Shadow.SectionFiltered.MaxTexels 的默认值为 2,097,152，按每动态灯限制，0 表示不限。按每 texel 独占 4 字节估算约 8 MiB，实际还取决于图集、重用和分配。先查降级、裁切和重复消费，再决定是否额外分配。</p><h2>展示棚曾经关过什么</h2><p>讨论里只临时关过 body03 的普通投影，保留刘海投射。该槽同时含后脑饰件和衣服。会话记录的鼻梁与脸颊差值为 38.74 → 1.80 → 38.73，缺该组原帧与独立采样记录，只作定位线索。12 月 22 日两位角色的 body03 均开启普通投影。</p><h2>复核条件</h2><p>转太阳后轮廓外泛、同一发片出现双影。逐灯区分几何与轮廓，确认外部遮挡保留，同一配对只消费一次可见度。</p></section></main></div>
+<dialog id="viewer"><div class="bar"><strong></strong><a class="original" target="_blank" rel="noopener">打开原图 ↗</a><button class="close">关闭</button></div><img alt=""></dialog>
+<dialog id="todo"><div class="bar"><strong>评审要点与复核条件</strong><a href="/handbooks/sdc/design/evidence/review.csv">下载表格 ↗</a><button class="close">关闭</button></div><div id="issues"></div></dialog>
+
+</body></html>

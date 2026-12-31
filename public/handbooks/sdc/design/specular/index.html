@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; media-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; object-src 'none'">
+<title>脸用手绘笔触，身体怎样保留 GGX 高光 · SeaSun-SDC-Game</title><link rel="canonical" href="https://captainrex0428.github.io/handbooks/sdc/design/specular/"><meta name="description" content="脸用 UV1 上画好的笔触控制直接镜面，身体保留正常 GGX。IsFace 负责选择路径，Specular Region 保留笔触形状。鼻尖偏暗还需按输入逐层确认。"><link rel="stylesheet" href="/handbooks/sdc/design/style.css"><script defer src="/handbooks/sdc/design/book.js"></script></head>
+<body data-page="sdc-design-specular">
+<header><div><a class="brand" href="/handbooks/sdc/design/"><i></i> SDC <span>角色设计与渲染</span></a><a class="home" href="/hub/#public">知识索引</a><a class="book" href="/handbooks/sdc/design/delivery/">360° 扫光</a><button id="review">复核清单</button></div></header>
+<div class="shell"><aside><div class="label">按问题阅读 <span>12 篇</span></div><nav aria-label="全部章节"></nav>
+<div class="tail"><a href="/hub/#public">知识索引 ↗</a><a href="/handbooks/sdc/design/evidence/contents.json">来源记录 ↗</a></div></aside>
+<div class="smallnav"><select id="chapter" aria-label="选择章节"></select></div>
+<main id="story"><section><h1>脸用手绘笔触，身体怎样保留 GGX 高光</h1><p>脸用 UV1 上画好的笔触控制直接镜面，身体保留正常 GGX。IsFace 负责选择路径，Specular Region 保留笔触形状。鼻尖偏暗还需按输入逐层确认。</p><p>用 IsFace 选脸或身体，用 UV1 采样 Highlight 的红通道来控制笔触。脸上没有笔触的地方不会冒出直接 GGX，画上去的亮点从直接漫反射里分出相应份额，身体照常响应 GGX。</p><h2>为什么曾经把 GGX 加回来</h2><p>场景中脸与腹部表现不同，恢复 GGX 后观感得到改善，于是提出“是否少了能量分配”。恢复一整套镜面模型同时改变了形状、粗糙度响应和漫反射保留量。该试验能指出值得排查的通路，无法单凭观感认定过曝只来自手绘增量。</p><p>设计定稿要求脸的直接镜面只呈现画好的笔触。身体要沿视角与法线产生连续高光，哪怕同一张贴图画到了腹部。保留身体的 GGX、Smith 可见性和 Fresnel，脸走手绘分配。眼睛材质独立处理。</p><h2>零和负一必须分开</h2><p>IsFace.G &gt; 0.5 的区域输出 saturate(Highlight.R × FaceSpecularIntensity)，其余输出 −1。解包后 −1 选身体 GGX，0 表示脸部此处没有笔触。若把 0 也回退到 GGX，所有没画的脸区都可能重新出现硬亮斑。旧格式的浮点负号含有标记，须先解包再解释。</p><p>Highlight 固定使用 UV1。ViewStrength 根据相机方向产生有符号的位移，最大长度还受 FaceSpecularMaxUVOffset 和 0.01 UV 限制。先把位移设零确认原图位置，之后再评估转头时的跟随。方向图用 UV0，二者分开检查。</p><h2>手绘镜面如何参与能量分配</h2><p>令 W 为最终笔触权重，f 为钳到 [0,1] 的 F0 分量。分配 R = W × f / (f + 0.04 × (1 − f))。脸部直接漫反射保留 1 − R，手绘直接镜面为 R × ProjectedNoL × Vs × FalloffColor / π。Vs 受真实可见性限制，完全遮挡时为零。W = 1、f = 0.04 时分给镜面约 51.02%。该比例只描述此处的直接光分配，无法约束最终屏幕的曝光。</p><h2>同一母材质，一张脸为什么没有笔触</h2><p>核对实例覆盖、实际 LOD、UV1 三角形面积、IsFace 绿通道，再把原图、纯黑、纯白、原图依次送入。只看镜面 HDR 与全光显示的同一块皮肤。白图无响应要查分支、F0 和可见性，白图有响应再看采样位置、通道和 Mip。历史 Role001 出现过 UV1 退化。</p><p>12 月 3 日固定 EV 8 的历史记录中，强度为 2 时，眼下与唇部差值的 p99 在 face1 为 9.53、15.38，在 Role001 为 1.74、3.29。这个分区没有覆盖鼻尖，鼻尖偏暗仍要单独测笔触、底色、方向法线和投影。</p><h2>复核条件</h2><p>鼻尖被压暗、同母材质一张脸笔触不显。原图、黑图、白图再还原，独立记录鼻尖 HDR 与显示差，腹部 GGX 不受影响。</p></section></main></div>
+<dialog id="viewer"><div class="bar"><strong></strong><a class="original" target="_blank" rel="noopener">打开原图 ↗</a><button class="close">关闭</button></div><img alt=""></dialog>
+<dialog id="todo"><div class="bar"><strong>评审要点与复核条件</strong><a href="/handbooks/sdc/design/evidence/review.csv">下载表格 ↗</a><button class="close">关闭</button></div><div id="issues"></div></dialog>
+
+</body></html>

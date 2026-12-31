@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; media-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; object-src 'none'">
+<title>多盏灯共用一条造型分界，补光怎样照回脸上 · SeaSun-SDC-Game</title><link rel="canonical" href="https://captainrex0428.github.io/handbooks/sdc/design/lighting/"><meta name="description" content="用一致的方向控制脸部亮暗造型，各盏灯保留自己的颜色、衰减和可见性。太阳转到脑后时，面前的补光仍要对脸有贡献。"><link rel="stylesheet" href="/handbooks/sdc/design/style.css"><script defer src="/handbooks/sdc/design/book.js"></script></head>
+<body data-page="sdc-design-lighting">
+<header><div><a class="brand" href="/handbooks/sdc/design/"><i></i> SDC <span>角色设计与渲染</span></a><a class="home" href="/hub/#public">知识索引</a><a class="book" href="/handbooks/sdc/design/delivery/">360° 扫光</a><button id="review">复核清单</button></div></header>
+<div class="shell"><aside><div class="label">按问题阅读 <span>12 篇</span></div><nav aria-label="全部章节"></nav>
+<div class="tail"><a href="/hub/#public">知识索引 ↗</a><a href="/handbooks/sdc/design/evidence/contents.json">来源记录 ↗</a></div></aside>
+<div class="smallnav"><select id="chapter" aria-label="选择章节"></select></div>
+<main id="story"><section><h1>多盏灯共用一条造型分界，补光怎样照回脸上</h1><p>用一致的方向控制脸部亮暗造型，各盏灯保留自己的颜色、衰减和可见性。太阳转到脑后时，面前的补光仍要对脸有贡献。</p><p>脸部共用一个代表方向，保持造型分界稳定。每盏灯仍有自己的颜色、阴影和能量。逆光时让正面补光参考脸朝向，身体继续逐灯着色。</p><h2>为什么要共享方向</h2><p>直接让每盏灯单独在脸上画一道造型边界，补光增加时会出现互相竞争的分区。共享方向让鼻梁和脸颊对同一组灯有一致的判断。身体仍走原有逐灯路径，外物投影也保留各自的几何关系。</p><p>Base Pass 在像素处估计 RGB，在物体中心汇集方向。灯通道、半径、锥角、矩形灯辐照各自筛选。用未投影颜色的亮度 w 加权，A = ΣwL，B = Σ(w/r)，方向光的倒距离为 0。R 是物体半径。限制 B′ = min(B, |A| / max(5R, 0.0001))，等效光源至少退到约五倍半径以外。</p><p>对 A + (中心 − 像素)B′ 做有效性检查后归一化为 E。合向量过小返回零，防止相反灯相互抵消时方向乱跳。材质写入方向、颜色及侧别，延迟光阶段读取已有 SurfaceShadow。</p><h2>为什么背光不能把正面补光也压黑</h2><p>令 F 为脸前向，L 为本灯的漫反射方向，P = E · L。早期只依赖 P，后方太阳占优时，前方补光会和它相反。eaab8ee83b14 在背光半球引入 a = smoothstep(0,1,−F · E)，令 W = saturate((lerp(P,F · L,a) + 0.5) / 2.25)。亮侧响应再乘本灯可见性。</p><p>例如太阳在正后、补光在正前，P = −1，F · L = 1，a = 1。该权重从 0 恢复到约 0.667。完全遮挡时乘可见性后仍是 0。该算例忽略衰减和光色。</p><h2>暗侧为什么放到最后</h2><p>设 e 为当前灯非负的暗侧漫反射能量。逐通道累计 T = Σe 和 Q = Σ[e × (1 − clamp(P,−1,1))]，最后取 min(T,Q)。两灯各给 1，P 分别为 +1 和 −1，总结果是 2。若逐灯先取小值再求和只剩 1。已拆出的漫反射不可在常规路径再加一遍。</p><h2>运行条件</h2><p>r.ToonSkin.FaceIrradiance 需核对 SM6、Substrate 材质缓冲、标准延迟、复杂 tile 与全灯支持。关闭或排列不支持时查旧路径。两张全尺寸 PF_FloatRGBA 约 16 字节每像素，1080p 约 31.64 MiB，4K UHD 约 126.56 MiB。仅估计存储，平台耗时未测。</p><h2>复核条件</h2><p>逆光补光和暗侧在多灯下失真。开关前方补光，分界连续，身体仍逐灯，零可见性不漏光。</p></section></main></div>
+<dialog id="viewer"><div class="bar"><strong></strong><a class="original" target="_blank" rel="noopener">打开原图 ↗</a><button class="close">关闭</button></div><img alt=""></dialog>
+<dialog id="todo"><div class="bar"><strong>评审要点与复核条件</strong><a href="/handbooks/sdc/design/evidence/review.csv">下载表格 ↗</a><button class="close">关闭</button></div><div id="issues"></div></dialog>
+
+</body></html>
