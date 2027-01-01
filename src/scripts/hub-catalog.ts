@@ -75,7 +75,12 @@ const docs = new Map(Array.from(document.querySelectorAll<HTMLAnchorElement>('#h
 }))
 // These are library shortcuts to existing public pages, not new index entries.
 export const libraryShortcuts:HubItem[]=[]
-for(const {row,path} of docs.values()){
+for(const {row,path,kind} of docs.values()){
+  if(kind==='workflow'&&row.entry.type==='knowledge'){
+    libraryShortcuts.push({id:'workflow-'+row.id,type:'workflow',title:row.entry.title,scope:'published',
+      description:row.entry.summary,url:path,author:row.projectId,tags:[row.entry.section,row.entry.scenario]})
+    continue
+  }
   const chapter=sdcChapter(row)
   if(!chapter?.resource||!chapter.pinned||row.entry.type!=='knowledge')continue
   libraryShortcuts.push({id:row.entry.knowledgeId,type:chapter.resource==='workflow'?'workflow':'tool',

@@ -22,6 +22,7 @@ const topics=[
   [/^pdf/,'文档处理'],[/^jupyter/,'数据分析']
 ]
 const lexicon=[
+  [2,'n8n',/\bn8n\b/i],[3,'RSS',/\bRSS\b/i],
   [1,'C++',/C\+\+|ProjectA\b/i],[1,'计算机图形学',/渲染|着色|图形学|光线追踪|shader|ray tracing/i],
   [1,'前端开发',/\b(?:Astro|CSS|HTML|MDX)\b|前端|网页/i],[1,'技术美术',/EasyTA|技术美术/i],
   [2,'Unreal Engine',/\b(?:UE(?:[45](?:\.\d+)*)?|Unreal Engine(?: [45])?)\b|虚幻引擎|ProjecT?UT/i],
@@ -53,7 +54,7 @@ export function classify(row,meta={}){
   const text=[e.title,e.summary,e.type==='asset'?e.id:'',...meta.tags??[]].join(' ')
   const tags=new Map()
   const put=(group,label)=>{if(label&&!tags.has(label))tags.set(label,{id:label,label,group:groups[group]})}
-  const topic=rule.topic??({'baker':'法线烘焙','character':'角色渲染','material-translation':'材质工具'})[chapter?.collection]
+  const topic=rule.topic??(parsePresentation(e.body)?.kind==='workflow'?'工作流设计':undefined)??({'baker':'法线烘焙','character':'角色渲染','material-translation':'材质工具'})[chapter?.collection]
     ??topics.find(([re])=>re.test(native))?.[1]??'待归类'
   if(topic!=='待归类')put(0,topic)
   if(chapter?.collection==='material-translation')put(2,'Unreal Engine')
@@ -79,7 +80,7 @@ export function buildCatalog(rows,indexSha256,native=new Map(),pages=new Set()){
   const tags=new Map()
   const entries=rows.map(row=>{
     const meta=row.projectId===siteProject&&native.get(row.entry.knowledgeId)
-    const result=classify(row,meta||{page:pages.has(row.id)||/^\[hub:(?:article|prompt|solution|render:eye)\]/.test(row.entry.body)})
+    const result=classify(row,meta||{page:pages.has(row.id)||/^\[hub:(?:article|prompt|solution|workflow|render:eye)\]/.test(row.entry.body)})
     for(const tag of result.tags){
       if(tags.has(tag.id)&&tags.get(tag.id).group!==tag.group)throw Error('Ambiguous tag '+tag.id)
       tags.set(tag.id,tag)

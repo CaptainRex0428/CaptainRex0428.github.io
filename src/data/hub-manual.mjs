@@ -34,7 +34,7 @@ export function localPages(site,docs,publishable) {
     if (m.published !== true || m.visibility !== 'public') continue
     const marker = '[hub:'+(m.kind==='render'?'render:'+m.renderer:m.kind)+']'
     if (!/^[a-z][a-z0-9-]{0,59}$/.test(slug) || slug.startsWith('sync-') || ids.has(slug) ||
-      !['prompt','article','solution','render'].includes(m.kind) ||
+      !['prompt','article','solution','workflow','render'].includes(m.kind) ||
       (m.kind==='render'?m.renderer!=='eye':m.renderer!==undefined) ||
       !parsePresentation(marker+'\n'+body) ||
       !['verified','adopted'].includes(m.validation) ||
@@ -55,6 +55,7 @@ export function localPages(site,docs,publishable) {
       body:marker+'\n'+body,source:new URL(pagePath(slug),site).href,related:m.related??[],capabilities:m.capabilities??[],
       validation:m.validation,visibility:'public',level:'reviewed',createdAt:m.createdAt
     }
+    if (m.kind==='workflow'&&(!publishable(entry)||m.section!=='工作流库')) throw Error('Invalid Hub workflow '+slug)
     if (!publishable(entry)) {
       entry.body = index
       if (!publishable(entry)) entry.body = index.split('\n').slice(0,3).join('\n')

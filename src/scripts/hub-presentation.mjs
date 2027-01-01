@@ -1,10 +1,11 @@
+import {parseWorkflow} from './hub-workflow.mjs'
 // One explicit marker on its own line. No links, HTML, script or component names are evaluated.
 export function parsePresentation(value) {
   if (typeof value!=='string') return null
-  const match = /^\[hub:(prompt|article|solution|render:eye)\]\r?\n/.exec(value)
+  const match = /^\[hub:(prompt|article|solution|workflow|render:eye)\]\r?\n/.exec(value)
   if (!match) return null
   const body = value.slice(match[0].length)
-  if (!body.trim()) return null
+  if (!body.trim() || (match[1]==='workflow'&&!parseWorkflow(body))) return null
   return {kind:match[1].split(':')[0], body}
 }
 
@@ -37,4 +38,4 @@ export function splitBlocks(body) {
   return blocks
 }
 
-export const formatLabels = {prompt:'提示词',article:'文章',solution:'解决方案',render:'交互演示'}
+export const formatLabels = {workflow:'工作流',prompt:'提示词',article:'文章',solution:'解决方案',render:'交互演示'}

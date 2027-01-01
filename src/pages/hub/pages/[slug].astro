@@ -1,6 +1,7 @@
 ---
 import '@/styles/global.css'
 import '@/styles/hub-page.css'
+import '@/styles/hub-workflow.css'
 import '@/styles/sdc-manual.css'
 import {isSdcManual} from '@/data/hub-identity.mjs'
 import SdcCover from '@/components/hub/SdcCover.astro'
@@ -37,7 +38,7 @@ const character = chapter?.pinned && chapter.collection==='character' && related
 const edition = character ? await readCharacter(chapter.key) : null
 const illustrated = baker && chapter.key==='usage'
 const title = baker?chapter.title:e.title
-const blocks = kind==='prompt'||edition?[]:baker?bakerBlocks(body):splitBlocks(body)
+const blocks = kind==='workflow'||kind==='prompt'||edition?[]:baker?bakerBlocks(body):splitBlocks(body)
 const headings = edition?.headings ?? blocks.map((block,i)=>({...block,id:'p'+i})).filter(b=>b.type==='h2'||b.type==='h3')
 ---
 <!doctype html>
@@ -90,6 +91,7 @@ const headings = edition?.headings ?? blocks.map((block,i)=>({...block,id:'p'+i}
           </div>
           <noscript>请启用 JavaScript 来调整光源和粗糙度。</noscript>
         </section>}
+        {kind==='workflow' && <div id="workflow"><pre>{body}</pre></div>}
         {kind==='prompt' && <div class="prompt">
           <pre id="prompt">{body}</pre><button id="copy">复制提示词</button>
           <span role="status" aria-live="polite"></span>
@@ -130,6 +132,17 @@ const headings = edition?.headings ?? blocks.map((block,i)=>({...block,id:'p'+i}
     </main>
     <script>
       import {drawEye} from '@/scripts/hub-eye.mjs'
+      import {parseWorkflow,workflowPanel} from '@/scripts/hub-workflow.mjs'
+      const host=document.querySelector('#workflow')
+      if(host){
+        const flow=parseWorkflow(host.textContent?.trim())
+        if(flow)host.replaceChildren(workflowPanel(flow,(tag:string,text='',cls='')=>{
+          const el=document.createElement(tag)
+          el.className=cls
+          el.textContent=text
+          return el
+        }))
+      }
       const copy = document.querySelector<HTMLButtonElement>('#copy')
       if(copy) copy.onclick = async ()=>{
         const status = document.querySelector('[role="status"]')!
