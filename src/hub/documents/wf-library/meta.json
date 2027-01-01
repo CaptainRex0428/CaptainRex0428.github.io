@@ -1,0 +1,16 @@
+{
+  "kind": "workflow",
+  "title": "如何搭建可检索的工作流库",
+  "summary": "借鉴 n8n 工作流库的组织方式。把来源、版本、连线检查和运行证据分开记录，方便按目标和所需工具查找。",
+  "published": true,
+  "visibility": "public",
+  "home": false,
+  "validation": "adopted",
+  "createdAt": "2027-01-01T22:00:00.000Z",
+  "section": "工作流库",
+  "scenario": "工程与开发",
+  "assetType": "工程实现",
+  "related": [
+    "hub-wf-rss-editorial"
+  ]
+}

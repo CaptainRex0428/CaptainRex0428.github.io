@@ -1,0 +1,16 @@
+{
+  "kind": "workflow",
+  "title": "将 RSS 新文章整理成待审摘要",
+  "summary": "从 RSS 订阅源筛出新文章，保留原文依据。遇到重复、缺正文或写入失败时，分别处理。",
+  "published": true,
+  "visibility": "public",
+  "home": false,
+  "validation": "adopted",
+  "createdAt": "2027-01-01T22:00:00.000Z",
+  "section": "工作流库",
+  "scenario": "工程与开发",
+  "assetType": "工程实现",
+  "related": [
+    "hub-wf-library"
+  ]
+}

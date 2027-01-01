@@ -97,3 +97,29 @@ test('retain history, expose exactly one current location',async()=>{
   assert.deepEqual(await approved(data),[next])
   assert.deepEqual(data.catalog.entries.map(e=>e.id),[next.id])
 })
+
+test('structured workflows stay searchable, portable and private to the Hub navigation',async()=>{
+  const {parseWorkflow}=await import('../src/scripts/hub-workflow.mjs')
+  const output=json('dist/hub/index.json')
+  const all=await approved(output)
+  const hub=readFileSync('dist/hub/index.html','utf8')
+  const home=readFileSync('dist/index.html','utf8')
+  for(const [id,status,tag] of [['wf-library','checked','n8n'],['wf-rss-editorial','reference','RSS']]){
+    const row=all.find(r=>r.projectId===siteProject&&r.entry.knowledgeId==='hub-'+id)
+    const meta=output.catalog.entries.find(c=>c.id===row.id)
+    assert.equal(meta.format,'工作流')
+    assert.equal(meta.section,'工作流库')
+    assert.equal(meta.topic,'工作流设计')
+    assert.ok(meta.tags.includes(tag))
+    const {body}=row.entry
+    const marker='[hub:workflow]\n'
+    assert.ok(body.startsWith(marker))
+    const flow=parseWorkflow(body.slice(marker.length))
+    assert.equal(flow.id,id)
+    assert.equal(flow.status,status)
+    assert.equal(parseWorkflow(JSON.stringify({...flow,steps:[{...flow.steps[0],after:[flow.steps[0].id]}]})),null)
+    const url='/hub/pages/'+id+'/'
+    assert.ok(hub.includes(url)&&!home.includes(url))
+    assert.ok(readFileSync('dist'+url+'index.html','utf8').includes(flow.trigger))
+  }
+})
