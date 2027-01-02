@@ -2,6 +2,10 @@
 import '@/styles/hub-studio.css'
 import '@/styles/hub-page.css'
 import '@/styles/hub-workflow.css'
+import {publishedPages} from '@/data/hub-docs'
+import {pagePath} from '@/data/hub-manual.mjs'
+
+const published=(await publishedPages(Astro.site!)).filter(p=>p.kind==='workflow')
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -21,18 +25,37 @@ import '@/styles/hub-workflow.css'
       <h1>RestArt Workflow</h1>
       <p class="standfirst">点步骤编辑，用「预演」试走不同分支。点击「保存」后，流程会留在当前浏览器。</p>
       <div id="workflow"><noscript>请启用 JavaScript 打开工作台。</noscript></div>
+      {published.length>0 && <div class="studio-references" aria-label="库内工作流">
+        <strong>库内工作流</strong>
+        {published.map(p=><a href={pagePath(p.slug)} target="_blank" rel="noopener noreferrer">{p.row.entry.title} ↗</a>)}
+      </div>}
     </article>
   </main>
   <script>
     import {workflowStudio} from '@/scripts/hub-workflow.mjs'
     const host=document.querySelector('#workflow')!
-    const mode=location.hash==='#new'?'new':location.hash==='#library'?'library':'demo'
-    host.replaceChildren(workflowStudio((tag:string,text='',cls='')=>{
+    const node=(tag:string,text='',cls='')=>{
       const el=document.createElement(tag)
       el.className=cls
       el.textContent=text
       return el
-    },'studio',mode))
+    }
+    let activeHash=location.hash
+    function showStudio(){
+      const route=location.hash.slice(1)
+      const mode=/^(?:new|library|templates(?:\/[A-Za-z][A-Za-z0-9_-]{0,63})?)$/.test(route)?route:'demo'
+      host.replaceChildren(workflowStudio(node,'studio',mode))
+      activeHash=location.hash
+    }
+    showStudio()
+    window.addEventListener('hashchange',()=>{
+      const panel=host.firstElementChild as HTMLElement & {canLeave?:()=>boolean}
+      if(panel.canLeave&&!panel.canLeave()){
+        history.replaceState(null,'',location.pathname+location.search+activeHash)
+        return
+      }
+      showStudio()
+    })
   </script>
 </body>
 </html>

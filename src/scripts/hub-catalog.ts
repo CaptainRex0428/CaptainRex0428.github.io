@@ -74,6 +74,7 @@ const docs = new Map(Array.from(document.querySelectorAll<HTMLAnchorElement>('#h
   return [row.id,{row,kind:a.dataset.kind!,path:a.getAttribute('href')!,image:a.querySelector('img')?.src,builtIn:a.dataset.builtIn==='true',terms:a.textContent}] as const
 }))
 // These are library shortcuts to existing public pages, not new index entries.
+export const publishedWorkflows=Array.from(docs.values()).filter(page=>page.kind==='workflow')
 export const libraryShortcuts:HubItem[]=[]
 for(const {row,path,kind} of docs.values()){
   if(kind==='workflow'&&row.entry.type==='knowledge'){
@@ -415,6 +416,12 @@ function tree(rows:Card[],o:Options){
         if(!box.isConnected||list.some(c=>c.temporary))return
         if(box.open)expanded.add(id);else expanded.delete(id)
         persist()
+      }
+      if(label==='工作流库'&&document.body.dataset.view!=='home'){
+        const templates=link('/hub/pages/workflow-studio/#templates','工作流模板')
+        templates.className='directory-leaf workflow-template-link'
+        templates.onclick=()=>document.body.classList.remove('show-side')
+        box.append(templates)
       }
       branch(box,list,depth+1,[...path,label])
       parent.append(box)

@@ -1,7 +1,8 @@
 import { readProjects,type ProjectRow,type Relation } from './hub-projects';
 import { ready } from './hub-public';
-import { workspace, persist, filters, resetFilters, bookmark, historyId, type Card, openRecord, libraryShortcuts } from './hub-catalog';
+import { workspace, persist, filters, resetFilters, bookmark, historyId, type Card, openRecord, libraryShortcuts, publishedWorkflows } from './hub-catalog';
 import { items, type HubItem } from '@/data/hub';
+import {workflowTemplates} from './hub-workflow.mjs';
 
 const kinds = {skill:'技能',plugin:'插件',tool:'工具',project:'项目',knowledge:'知识',workflow:'工作流',component:'组件'};
 const origins = {all:'全部来源',site:'本站使用',maintenance:'维护记录',published:'本站内容',reference:'外部参考',local:'本地添加'};
@@ -500,6 +501,43 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer();});
 
+const workflowStudioUrl='/hub/pages/workflow-studio/';
+function workflowShelf(){
+  const studio=workflowStudioUrl;
+  const shelf=node('section','','workflow-shelf');
+  const actions=node('div','','workflow-links');
+  const studioLink=link(studio,'RestArt Workflow');
+  studioLink.prepend(icon('workflow'));
+  actions.append(studioLink,link(studio+'#new','新建流程'),link(studio+'#library','我的流程'));
+  const heading=node('div','','workflow-head');
+  const title=node('h2');
+  title.append(link(studio+'#templates','工作流模板'));
+  const browse=link(studio+'#templates','查看全部 '+workflowTemplates.length+' 份');
+  browse.append(icon('arrow'));
+  heading.append(title,browse);
+  const cards=node('div','','workflow-picks');
+  for(const {direction,flow} of workflowTemplates.slice(0,3)){
+    const a=link(studio+'#templates/'+encodeURIComponent(flow.id));
+    const label=node('small');
+    label.append(icon('workflow'),node('span',direction),node('span',flow.steps.length+' 步'));
+    a.append(label,node('strong',flow.title),icon('chevron'));
+    cards.append(a);
+  }
+  shelf.append(actions,heading,cards);
+  if(publishedWorkflows.length){
+    const references=node('div','','workflow-references');
+    references.append(node('h2','库内工作流'));
+    for(const {row,path} of publishedWorkflows){
+      const a=link(path,row.entry.title);
+      a.append(icon('chevron'));
+      references.append(a);
+    }
+    shelf.append(references);
+  }
+  shelf.append(node('h2','相关资料'));
+  return shelf;
+}
+
 function route() {
   el('#catalog').replaceChildren();
   el<HTMLDialogElement>('#record-dialog').close();
@@ -512,7 +550,7 @@ function route() {
   const ref=path==='repo'?repos.find(r=>r.title.toLowerCase()===key?.toLowerCase()):undefined;
   const view=Object.hasOwn(titles,path)||p||ref?path:'home';
   input.placeholder=view==='home'?'搜索标题、来源或标签':view==='public'?'搜索公开索引':'搜索文章、资源和记录';
-  const title=p?.title || ref?.title || titles[view];
+  const title=view==='library'&&key==='workflow'?'工作流库':p?.title || ref?.title || titles[view];
   const crumb=el('#crumb');
   document.title=title+' | CaptainRex';
   if(view==='search'&&key)filters.query=key;
@@ -553,11 +591,15 @@ function route() {
     host?.replaceChildren();
     const opts=catalogOptions();
     const shown=workspace(host,opts,view,key);
-    if(host&&view==='library'&&key==='workflow'){
-      const studio='/hub/pages/workflow-studio/';
-      const actions=node('div','','project-controls');
-      actions.append(link(studio,'RestArt Workflow','choose-list'),link(studio+'#new','新建流程'),link(studio+'#library','我的流程'));
-      host.prepend(actions);
+    if(host&&view==='library'){
+      if(key==='workflow')host.prepend(workflowShelf());
+      else if(!key){
+        const links=node('div','','workflow-links');
+        const library=link('#library/workflow','工作流库');
+        library.prepend(icon('workflow'));
+        links.append(library,link(workflowStudioUrl+'#templates','工作流模板'));
+        host.prepend(links);
+      }
     }
     if(view==='projects'){
       const controls=node('div','','project-controls');

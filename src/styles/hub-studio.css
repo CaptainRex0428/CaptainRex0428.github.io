@@ -11,3 +11,11 @@ a{color:var(--accent);text-decoration:none}
 button,input,textarea,select{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer}
 [hidden]{display:none!important}
+.studio-references{display:flex;gap:8px 22px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--gray-300);margin-top:18px}
+.studio-references a{color:var(--gray-100)}
+.studio-references a:hover,.studio-references a:focus-visible{color:var(--accent-light)}
+@media(max-width:640px){
+ .studio-references{display:grid;gap:4px;font-size:13px}
+ .wf-studio article .standfirst{margin-bottom:12px}
+ .wf-studio .hub-flow{margin-top:14px}
+}

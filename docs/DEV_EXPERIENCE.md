@@ -137,3 +137,39 @@
 - 预演原来只把审批识别为必须明确答复的节点。
 - 复核和审批都只接受明确的通过或拒绝，界面分别显示「通过」和「放行」。拒绝后不再推进后续步骤。
 - 两条示例分支各自验证两处复核，覆盖暂停、继续、拒绝和全通过。状态只留在预演期间。
+
+## EX-020｜切换模板后的原版与副本
+
+- 从条目页连续打开不同模板时，还原或复制原版会取到最早打开的流程。
+- 页面入口与当前模板共用了同一份原版引用，切换画布后只更新了步骤。
+- 单独保留页面入口。每次选择模板时同时更新原版、分类和标签，复制时分配新 ID，并将状态设为 reference。
+- 回归覆盖连续切换、复制 JSON、编辑副本、保存、还原、新建时复制原版和返回原条目。复制 JSON 保留原始结构与核验状态，副本不继承交接权限。
+
+市场新增或更新公开工作流后，先按市场仓库 `docs/WORKFLOW_SOURCES.md` 生成并验证 Manager 与 Sync。两个仓库同级时，在本站根目录执行下面的 PowerShell 命令核对共用面板和样式。默认只读。需要更新本站时，先确认两份站点文件没有未保留的修改，并通过同步门，再将末行的 `node --input-type=module` 改成 `node --input-type=module - --write`。写入范围限于两个带标记的共用区块，站点导出和入口保持独立。
+
+```powershell
+@'
+import {readFileSync,writeFileSync} from 'node:fs'
+const read=f=>readFileSync(f,'utf8').replaceAll('\r','')
+const dir='../RestArtToolSet/plugins/'
+for(const [file,src,tag] of [['src/scripts/hub-workflow.mjs','hub.js','// BEGIN HUB WORKFLOW PANEL'],['src/styles/hub-workflow.css','hub.css','/* BEGIN HUB WORKFLOW */']]){
+ const section=f=>{
+  const s=read(f),end=tag.replace('BEGIN','END')
+  if(s.split(tag).length!==2||s.split(end).length!==2)throw Error(f)
+  return s.slice(s.indexOf(tag),s.indexOf(end)+end.length)
+ }
+ const master=section(dir+'turing-manager/'+src),sync=section(dir+'turing-sync/template/index.html')
+ if(master!==sync)throw Error('Manager and Sync differ: '+file)
+ const current=section(file)
+ if(current!==master&&process.argv.includes('--write'))writeFileSync(file,read(file).replace(current,()=>master))
+ if(section(file)!==master)throw Error('Projection differs: '+file)
+ console.log('OK',file)
+}
+'@|node --input-type=module
+```
+
+同级工作副本可在本站根目录运行以下只读校验，核对市场生成的模板、版本、来源摘要和站点内容。单仓测试另用已核验快照，构建不依赖其他仓库。 逐项核对通过后，再按实际变更更新 `scripts/hub-workflow-templates.test.mjs` 的数量、状态分布和 `JSON.stringify(workflowTemplates)` 的 SHA-256。运行 `node --test scripts/*.test.mjs` 与 `npm.cmd run build`，复核离线包和三端复制、编辑、粘贴。
+
+```powershell
+node --input-type=module -e "import {templateRows} from '../RestArtToolSet/build-workflow-index.mjs';import {workflowTemplates} from './src/scripts/hub-workflow.mjs';import assert from 'node:assert/strict';assert.deepEqual(workflowTemplates,templateRows())"
+```
