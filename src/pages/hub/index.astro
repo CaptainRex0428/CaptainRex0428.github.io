@@ -67,7 +67,7 @@ const icons = {
     <nav>
       {[
         ['home','home','知识工作台'],['search','search','搜索资料'],['favorites','star','我的收藏'],
-        ['recent','clock','最近阅读'],['graph','graph','关联网络'],
+        ['recent','clock','最近阅读'],['graph','graph','关联网络'],['library/workflow','workflow','工作流'],
       ].map(([path,icon,name]) => <a href={'#'+path}><svg><use href={'#ico-'+icon}/></svg>{name}<span></span></a>)}
     </nav>
     <div class="side-label">知识库目录<a href="#articles" title="全部文章" aria-label="全部文章"><svg><use href="#ico-list"/></svg></a></div>
@@ -93,6 +93,7 @@ const icons = {
       <input type="search" id="query" aria-label="搜索资料" placeholder="搜索文章、资源和记录" autocomplete="off"/>
       <kbd>/</kbd>
     </label>
+    <a class="workflow-shortcut" href="#library/workflow"><svg aria-hidden="true"><use href="#ico-workflow"/></svg>工作流</a>
     <button id="new" class="primary" aria-label="添加引用"><svg><use href="#ico-add"/></svg><span>添加引用</span></button>
     <button id="toc-btn" aria-controls="rail" hidden><svg><use href="#ico-list"/></svg>目录</button>
   </header>
