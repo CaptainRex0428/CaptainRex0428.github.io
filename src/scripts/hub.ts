@@ -553,6 +553,12 @@ function route() {
     host?.replaceChildren();
     const opts=catalogOptions();
     const shown=workspace(host,opts,view,key);
+    if(host&&view==='library'&&key==='workflow'){
+      const studio='/hub/pages/workflow-studio/';
+      const actions=node('div','','project-controls');
+      actions.append(link(studio,'RestArt Workflow','choose-list'),link(studio+'#new','新建流程'),link(studio+'#library','我的流程'));
+      host.prepend(actions);
+    }
     if(view==='projects'){
       const controls=node('div','','project-controls');
       const choose=node('button','打开本地项目清单','choose-list');

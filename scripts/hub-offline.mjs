@@ -1,4 +1,4 @@
-import {readFileSync, realpathSync, writeFileSync} from 'node:fs';
+import {existsSync, readFileSync, realpathSync, writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {gzipSync} from 'node:zlib';
 import {join, sep} from 'node:path';
@@ -81,6 +81,7 @@ function add(ref, base = '/') {
 }
 
 add('/hub/');
+if(existsSync(join(root,'hub/pages/workflow-studio/index.html')))add('/hub/pages/workflow-studio/');
 add('/hub/index.json');
 const index=JSON.parse(cache.get('/hub/index.json'));
 if(index.schema!==2||index.catalog?.indexSha256!==sha(JSON.stringify({schema:1,items:index.items})))throw Error('Mismatched Hub catalog');

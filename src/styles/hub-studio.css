@@ -1,0 +1,13 @@
+/* The standalone studio uses local font fallbacks, including in the offline package. */
+:root{
+ --accent:#ff8c00;--accent-light:#ffa733;--gray-100:#e8e8ec;--gray-300:#a8a8b8;
+ --bg-border-light:#2a2a3a;--bg-elevated:#13131a;--bg-elevated-2:#1a1a24;
+ --text-primary:#e8e8e8;--font-mono:'JetBrains Mono',monospace
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a0a0f;color:var(--text-primary);font:16px/1.7 'Noto Sans SC',Inter,system-ui,sans-serif}
+strong,b{font-weight:600}
+a{color:var(--accent);text-decoration:none}
+button,input,textarea,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+[hidden]{display:none!important}
