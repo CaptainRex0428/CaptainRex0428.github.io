@@ -93,3 +93,8 @@
   .hub-page #reset{grid-area:1/2/3/3}
   .hub-page p,.hub-page li,.hub-page .standfirst{font-size:16px}
 }
+
+.hub-page main:has(#workflow){width:min(1200px,92vw);display:block;margin-top:32px}
+.hub-page main:has(#workflow) aside{position:static;max-height:none}
+.hub-page main:has(#workflow) .standfirst{margin-bottom:24px}
+.hub-page main:has(#workflow) h1{margin:10px 0}
