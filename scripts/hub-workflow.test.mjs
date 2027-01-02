@@ -1,10 +1,38 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {parseWorkflow,orderWorkflow,flowLayout,workflowText,readWorkflowFile} from '../src/scripts/hub-workflow.mjs'
+import {createHash} from 'node:crypto'
+import {parseWorkflow,orderWorkflow,flowLayout,workflowText,readWorkflowFile,workflowHandoff,rssReviewExample} from '../src/scripts/hub-workflow.mjs'
 
 const source=parseWorkflow(readFileSync(new URL('../src/hub/documents/wf-library/body.md',import.meta.url),'utf8').trim())
 
+test('handoff binds the original version and graph including failure text, without leaking the text',async()=>{
+ const code=await workflowHandoff(source)
+ assert.equal(code,'hub-n8n:v1:wf-library:1.0.0:22b363537326985ea7ce5abf7662e3b00b6e7f5548a9c5d75a84ba948377600a')
+ const rss=parseWorkflow(readFileSync(new URL('../src/hub/documents/wf-rss-editorial/body.md',import.meta.url),'utf8').trim())
+ assert.equal(await workflowHandoff(rss),'hub-n8n:v1:wf-rss-editorial:1.0.0:a0fbb2c22ad81af097de0c0712c3120eb7e9e3ff0d1d97c9b816ba245d4e27e7')
+ const edited=structuredClone(source)
+ edited.steps[0].failure+='new'
+ assert.notEqual(await workflowHandoff(edited),code)
+ assert.equal(await workflowHandoff({...source,position:[80,30]}),code)
+})
+test('fixed n8n example is the approved inactive fixture, three samples in and two distinct records out',()=>{
+ const sample=rssReviewExample()
+ const bytes=JSON.stringify(sample)
+ assert.equal(createHash('sha256').update(bytes).digest('hex'),'a48f4cbdddfd141a38e1759c3e63e5b2fb3ec9d44f99d3a32cf14e8a4f07c567')
+ assert.equal(sample.settings.saveManualExecutions,true)
+ assert.equal(sample.settings.saveDataSuccessExecution,'all')
+ const base=structuredClone(sample)
+ Object.assign(base.settings,{saveManualExecutions:false,saveDataSuccessExecution:'none'})
+ assert.equal(createHash('sha256').update(JSON.stringify(base)).digest('hex'),'68c5c80c058507cd4f3c60ffdcff0d68d0bb4c0339d499ed82f97a8464e7f934')
+ assert.equal(sample.active,false)
+ const parsed=readWorkflowFile(bytes).flow
+ assert.equal(parsed.steps.length,6)
+ assert.equal(parsed.steps.flatMap(s=>s.after).length,7)
+ const rows=sample.nodes.filter(n=>n.type==='n8n-nodes-base.set').map(n=>n.parameters.jsonOutput)
+ assert.equal(rows.length,3)
+ assert.equal(new Set(rows).size,2)
+})
 test('levels center parallel branches horizontally and vertically',()=>{
  const [start,a,b,end]=flowLayout(source,false)
  assert.equal(a[0],b[0])
